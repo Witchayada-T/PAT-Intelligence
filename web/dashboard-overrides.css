@@ -1,0 +1,13 @@
+/* Executive home begins with decisions; collector diagnostics live in analyst tools. */
+main > .notice,
+main > .stats {
+  display: none;
+}
+
+.primary-nav {
+  position: static;
+}
+
+textarea {
+  resize: none;
+}

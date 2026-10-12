@@ -2,6 +2,13 @@
 import json,subprocess,sys,threading,time,urllib.request,webbrowser
 from pathlib import Path
 
+def server_ready():
+ try:
+  opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
+  with opener.open('http://127.0.0.1:8080/api/auth/status',timeout=1) as response:data=json.load(response)
+  return 'authenticated' in data and 'setup_needed' in data
+ except (OSError,ValueError):return False
+
 def server_command(root,python):
  binary=next((p for p in (root/'pat-intelligence.exe',root/'dist/pat-intelligence.exe') if p.is_file()),None)
  if binary is None:raise FileNotFoundError('Go executable missing. In a source checkout build dist/pat-intelligence.exe, or use the complete Windows app ZIP.')
@@ -22,6 +29,8 @@ def open_when_ready(process):
 
 def main():
  root=Path(__file__).resolve().parent
+ if server_ready():
+  print('PAT Intelligence is already running. Opening the website.',flush=True);webbrowser.open('http://localhost:8080');return 0
  print('Starting PAT Go server. Keep this window open.',flush=True)
  try:
   process=subprocess.Popen(server_command(root,sys.executable),cwd=root)

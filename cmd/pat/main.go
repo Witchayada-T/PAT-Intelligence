@@ -104,9 +104,56 @@ func (a *app) handler() http.Handler {
 			}
 			args = append(args, "--day", day)
 		}
+		period := r.URL.Query().Get("period")
+		if period == "" {
+			period = "active"
+		}
+		port := r.URL.Query().Get("port")
+		if port == "" {
+			port = "all"
+		}
+		validPeriod := map[string]bool{"active": true, "24h": true, "7d": true, "30d": true, "year": true}
+		validPort := map[string]bool{"all": true, "laem_chabang": true, "bangkok": true, "regional": true}
+		if !validPeriod[period] || !validPort[port] {
+			respond(w, 400, map[string]string{"error": "Invalid dashboard filter"})
+			return
+		}
+		args = append(args, "--period", period, "--port", port)
 		out, err := a.command(args...)
 		if err != nil {
 			respond(w, 500, map[string]string{"error": err.Error()})
+			return
+		}
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.Write(out)
+	})
+	mux.HandleFunc("/api/actions", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == "GET" {
+			out, err := a.jsonCommand("actions", map[string]string{"action": "list"})
+			if err != nil {
+				respond(w, 500, map[string]string{"error": err.Error()})
+				return
+			}
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
+			w.Write(out)
+			return
+		}
+		if r.Method != "POST" || r.Header.Get("X-PAT-Request") != "local" {
+			respond(w, 403, map[string]string{"error": "Invalid request"})
+			return
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, 100000)
+		var req map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req == nil {
+			respond(w, 400, map[string]string{"error": "Invalid action request"})
+			return
+		}
+		u := userOf(r)
+		req["_actor_id"] = u.ID
+		req["_admin"] = u.Role == "admin"
+		out, err := a.jsonCommand("actions", req)
+		if err != nil {
+			respond(w, 400, map[string]string{"error": err.Error()})
 			return
 		}
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")

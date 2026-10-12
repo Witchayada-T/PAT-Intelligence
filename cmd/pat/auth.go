@@ -265,8 +265,8 @@ func (a *app) protected(next http.Handler) http.Handler {
 			return
 		}
 		if u.Role != "admin" {
-			allowed := r.Method == "GET" && (path == "/api/articles" || path == "/api/brief" || path == "/api/indicators" || path == "/api/state" || path == "/api/usage" || path == "/api/guide" || path == "/api/user-guide" || path == "/api/support/file")
-			allowed = allowed || (r.Method == "POST" && (path == "/api/assistant" || path == "/api/economy" || path == "/api/auth/logout" || path == "/api/auth/password"))
+			allowed := r.Method == "GET" && (path == "/api/articles" || path == "/api/brief" || path == "/api/indicators" || path == "/api/state" || path == "/api/usage" || path == "/api/guide" || path == "/api/user-guide" || path == "/api/support/file" || path == "/api/actions")
+			allowed = allowed || (r.Method == "POST" && (path == "/api/assistant" || path == "/api/economy" || path == "/api/auth/logout" || path == "/api/auth/password" || path == "/api/actions"))
 			if !allowed {
 				respond(w, 403, map[string]string{"error": "Administrator access required"})
 				return

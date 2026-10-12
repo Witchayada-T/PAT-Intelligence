@@ -172,11 +172,12 @@ def main():
  sub=commands.add_parser('crawl');sub.add_argument('--sources',default='config/sources.json');sub.add_argument('--limit',type=int,default=20)
  sub=commands.add_parser('search');sub.add_argument('query');sub.add_argument('--limit',type=int,default=50)
  sub=commands.add_parser('list');sub.add_argument('--query',default='');sub.add_argument('--page',type=int,default=1);sub.add_argument('--scope',choices=['relevant','general','maritime','all'],default='relevant')
- sub=commands.add_parser('brief');sub.add_argument('--day')
+ sub=commands.add_parser('brief');sub.add_argument('--day');sub.add_argument('--period',choices=['active','24h','7d','30d','year'],default='active');sub.add_argument('--port',choices=['all','laem_chabang','bangkok','regional'],default='all')
  sub=commands.add_parser('auth');sub.add_argument('--input',required=True)
  sub=commands.add_parser('assistant');sub.add_argument('--input',required=True)
  sub=commands.add_parser('economy');sub.add_argument('--input',required=True)
  sub=commands.add_parser('support');sub.add_argument('--input',required=True)
+ sub=commands.add_parser('actions');sub.add_argument('--input',required=True)
  commands.add_parser('indicators')
  commands.add_parser('refresh-indicators')
  commands.add_parser('assessments')
@@ -228,6 +229,13 @@ def main():
    else:raise ValueError('Unknown authentication action')
    print(json.dumps(result))
   except (ValueError,KeyError) as e:print(str(e),file=__import__('sys').stderr);raise SystemExit(1)
+ elif args.command=='actions':
+  from .actions import listing,mutate
+  request=json.loads(Path(args.input).read_text(encoding='utf-8'))
+  try:
+   result=listing(c) if request.get('action')=='list' else dict(id=mutate(c,request))
+   print(json.dumps(result,ensure_ascii=False))
+  except (ValueError,KeyError,TypeError) as e:print(str(e),file=__import__('sys').stderr);raise SystemExit(1)
  elif args.command=='assistant':
   from .assistant import prepare,ask,save,history,settings,configure,review,approved
   request=json.loads(Path(args.input).read_text(encoding='utf-8'))
@@ -283,7 +291,7 @@ def main():
    print(str(e),file=__import__('sys').stderr);raise SystemExit(1)
  elif args.command=='brief':
   from .briefing import daily
-  print(json.dumps(daily(c,args.day),ensure_ascii=False))
+  print(json.dumps(daily(c,args.day,args.period,args.port),ensure_ascii=False))
  elif args.command=='list':
   term='%'+args.query+'%';page=max(1,args.page)
   predicate={'relevant':"screening IN ('direct','industry_candidate')",'general':"screening='general'",'maritime':"screening!='general' AND (screening='direct' OR reasons LIKE '%การเดินเรือ%' OR reasons LIKE '%ค่าระวาง%' OR reasons LIKE '%ท่าเรือ%' OR reasons LIKE '%เส้นทางเดินเรือ%')",'all':'1=1'}[args.scope]
