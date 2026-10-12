@@ -32,8 +32,10 @@ func (a *app) command(args ...string) ([]byte, error) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, a.python, append([]string{"-m", "collector"}, args...)...)
+	cmd := exec.CommandContext(ctx, a.python, append([]string{"-X", "utf8", "-m", "collector"}, args...)...)
 	cmd.Dir = a.root
+	// Python pipes can default to Windows legacy encodings; HTTP JSON is UTF-8.
+	cmd.Env = append(os.Environ(), "PYTHONIOENCODING=utf-8", "PYTHONUTF8=1")
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	out, err := cmd.Output()

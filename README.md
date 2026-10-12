@@ -65,3 +65,7 @@ Source preference: Thai PBS, Nation Thailand, Daily News, Bangkok Post, NYT, BBC
 ## Shared website / mobile deployment
 
 Dockerfile and compose.yaml package Python, Go and the mobile web interface together. Caddy provides HTTPS and pilot authentication; SQLite uses a persistent volume. See [deployment instructions](docs/DEPLOYMENT.md). The container seeds collected metadata only on a new volume. No public deployment or native mobile app is claimed.
+
+## Windows Thai headline encoding fix
+
+The server forces UTF-8 for Python subprocess output independently of Windows code pages. If you installed an older version and Thai headlines look garbled, stop its launcher, replace only `pat-intelligence.exe` with the executable from `PAT-Windows-UTF8-Fix.zip`, restart `Start-PAT.bat`, and refresh the browser. Keep your existing `data` directory; do not overwrite its database with a packaged seed. This fixes output encoding, not translation of genuine English headlines.

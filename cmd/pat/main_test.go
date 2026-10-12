@@ -1,10 +1,13 @@
 package main
 
 import (
+	"encoding/json"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"testing"
+	"unicode/utf8"
 )
 
 func TestHostedAccessAndMutationProtection(t *testing.T) {
@@ -41,5 +44,38 @@ func TestScheduledJobDoesNotDuplicateActiveJob(t *testing.T) {
 	a.scheduledCollection()
 	if calls != 1 || a.busy {
 		t.Fatal("job state did not settle")
+	}
+}
+
+func TestPythonThaiOutputIgnoresLegacyWindowsEncoding(t *testing.T) {
+	python, err := exec.LookPath("python3")
+	if err != nil {
+		python, err = exec.LookPath("python")
+	}
+	if err != nil {
+		t.Skip("Python unavailable")
+	}
+	root := t.TempDir()
+	module := filepath.Join(root, "collector")
+	os.Mkdir(module, 0700)
+	os.WriteFile(filepath.Join(module, "__init__.py"), nil, 0600)
+	os.WriteFile(filepath.Join(module, "__main__.py"), []byte("import json\nprint(json.dumps({'title':'ข่าวท่าเรือแหลมฉบัง'},ensure_ascii=False))\n"), 0600)
+	t.Setenv("PYTHONIOENCODING", "cp874")
+	a := &app{root: root, python: python}
+	out, err := a.command("list")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !utf8.Valid(out) {
+		t.Fatal("Python output is not UTF-8")
+	}
+	var got struct {
+		Title string `json:"title"`
+	}
+	if err := json.Unmarshal(out, &got); err != nil {
+		t.Fatal(err)
+	}
+	if got.Title != "ข่าวท่าเรือแหลมฉบัง" {
+		t.Fatalf("Thai text corrupted: %q", got.Title)
 	}
 }
