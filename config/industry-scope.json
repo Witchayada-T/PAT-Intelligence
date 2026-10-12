@@ -37,7 +37,18 @@
         "container ship",
         "shipping alliance",
         "port call",
-        "carrier alliance"
+        "carrier alliance",
+        "vessels",
+        "seafarer",
+        "container vessel",
+        "liner shipping",
+        "terminal capacity",
+        "container throughput",
+        "teu",
+        "ปริมาณตู้",
+        "ท่าเทียบเรือ",
+        "ท่าเรือ",
+        "คลังสินค้า"
       ],
       "requires": []
     },
@@ -54,7 +65,13 @@
         "drewry",
         "scfi",
         "baltic dry",
-        "freightos"
+        "freightos",
+        "wci",
+        "fbx",
+        "freight index",
+        "bunker fuel",
+        "container rates",
+        "ค่าระวางเรือ"
       ],
       "requires": []
     },

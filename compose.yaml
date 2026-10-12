@@ -3,6 +3,9 @@ services:
     build: .
     restart: unless-stopped
     environment:
+      PAT_GPT_API_KEY: ${PAT_GPT_API_KEY:-}
+      PAT_GPT_MODEL: ${PAT_GPT_MODEL:-gpt-5-mini}
+      PAT_GPT_DAILY_LIMIT: ${PAT_GPT_DAILY_LIMIT:-20}
       PAT_ALLOWED_HOSTS: ${PAT_DOMAIN:?Set PAT_DOMAIN in .env}
     volumes:
       - pat_data:/app/data

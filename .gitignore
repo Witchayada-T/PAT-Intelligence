@@ -6,3 +6,5 @@ dist/
 .env.*
 !.env.example
 downloads/data/thai-pbs-archive-discovery.jsonl
+.pat-backups/
+.pat-update-*/

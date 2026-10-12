@@ -42,7 +42,7 @@ func TestScheduledJobDoesNotDuplicateActiveJob(t *testing.T) {
 	}
 	a.busy = false
 	a.scheduledCollection()
-	if calls != 1 || a.busy {
+	if calls != 2 || a.busy {
 		t.Fatal("job state did not settle")
 	}
 }

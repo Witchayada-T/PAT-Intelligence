@@ -116,6 +116,7 @@ def collect(c, sources):
  failed=False
  summary={'inserted':0,'updated':0,'duplicate':0,'outside_window':0,'disabled_sources':0,'failed_sources':0}
  for source in sorted(sources,key=lambda s:s.get('priority',100)):
+  if source.get('kind') in ('reference','indicator_reference'):continue
   run=c.execute('INSERT INTO runs(source,started_at,status) VALUES(?,?,?)',(source['name'],now(),'running')).lastrowid;c.commit()
   try:
    if not source.get('enabled'):
@@ -165,8 +166,12 @@ def main():
  sub=commands.add_parser('enqueue');sub.add_argument('file');sub.add_argument('--sources',default='config/sources.json')
  sub=commands.add_parser('crawl');sub.add_argument('--sources',default='config/sources.json');sub.add_argument('--limit',type=int,default=20)
  sub=commands.add_parser('search');sub.add_argument('query');sub.add_argument('--limit',type=int,default=50)
- sub=commands.add_parser('list');sub.add_argument('--query',default='');sub.add_argument('--page',type=int,default=1);sub.add_argument('--scope',choices=['relevant','general','all'],default='relevant')
+ sub=commands.add_parser('list');sub.add_argument('--query',default='');sub.add_argument('--page',type=int,default=1);sub.add_argument('--scope',choices=['relevant','general','maritime','all'],default='relevant')
  sub=commands.add_parser('brief');sub.add_argument('--day')
+ commands.add_parser('indicators')
+ commands.add_parser('refresh-indicators')
+ commands.add_parser('assessments')
+ sub=commands.add_parser('assess');sub.add_argument('--input',required=True)
  commands.add_parser('status')
  args=p.parse_args();c=db(args.db)
  if args.command in ('enqueue','crawl'):
@@ -175,12 +180,32 @@ def main():
   if args.command=='enqueue': print(json.dumps({'queued':enqueue(c,args.file,sources)}))
   else: raise SystemExit(1 if crawl(c,sources,max(1,min(args.limit,100))) else 0)
  elif args.command=='import': print(json.dumps(import_archive(c,args.file)))
+ elif args.command=='indicators':
+  from .indicators import listing
+  print(json.dumps(dict(items=listing(c)),ensure_ascii=False))
+ elif args.command=='refresh-indicators':
+  from .indicators import refresh
+  result=refresh(c);print(json.dumps(result,ensure_ascii=False))
+  if any(r['status']=='failed' for r in result):raise SystemExit(1)
+ elif args.command=='assessments':
+  from .analysis import listing
+  print(json.dumps(listing(c),ensure_ascii=False))
+ elif args.command=='assess':
+  from .analysis import generate,review
+  request=json.loads(Path(args.input).read_text(encoding='utf-8'))
+  try:
+   if request['action']=='generate':ident=generate(c,int(request['article_id']),request.get('context',''))
+   elif request['action']=='review':ident=review(c,int(request['id']),request['reviewer'],request['payload'],request['status'],request.get('context',''))
+   else:raise ValueError('Invalid action')
+   print(json.dumps(dict(id=ident)))
+  except (ValueError,KeyError) as e:
+   print(str(e),file=__import__('sys').stderr);raise SystemExit(1)
  elif args.command=='brief':
   from .briefing import daily
   print(json.dumps(daily(c,args.day),ensure_ascii=False))
  elif args.command=='list':
   term='%'+args.query+'%';page=max(1,args.page)
-  predicate={'relevant':"screening IN ('direct','industry_candidate')",'general':"screening='general'",'all':'1=1'}[args.scope]
+  predicate={'relevant':"screening IN ('direct','industry_candidate')",'general':"screening='general'",'maritime':"screening!='general' AND (screening='direct' OR reasons LIKE '%การเดินเรือ%' OR reasons LIKE '%ค่าระวาง%' OR reasons LIKE '%ท่าเรือ%' OR reasons LIKE '%เส้นทางเดินเรือ%')",'all':'1=1'}[args.scope]
   where='('+predicate+') AND (title LIKE ? OR excerpt LIKE ?)'
   total=c.execute('SELECT count(*) FROM articles WHERE '+where,(term,term)).fetchone()[0]
   rows=c.execute('SELECT * FROM articles WHERE '+where+' ORDER BY (language="th") DESC,published_at DESC LIMIT 20 OFFSET ?',(term,term,(page-1)*20))

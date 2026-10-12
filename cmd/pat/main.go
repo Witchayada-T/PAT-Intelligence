@@ -92,6 +92,73 @@ func (a *app) handler() http.Handler {
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.Write(out)
 	})
+	mux.HandleFunc("/api/indicators", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != "GET" {
+			http.Error(w, "Method not allowed", 405)
+			return
+		}
+		out, err := a.command("indicators")
+		if err != nil {
+			respond(w, 500, map[string]string{"error": err.Error()})
+			return
+		}
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.Write(out)
+	})
+	mux.HandleFunc("/api/assessments", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == "GET" {
+			out, err := a.command("assessments")
+			if err != nil {
+				respond(w, 500, map[string]string{"error": err.Error()})
+				return
+			}
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
+			w.Write(out)
+			return
+		}
+		if r.Method != "POST" {
+			http.Error(w, "Method not allowed", 405)
+			return
+		}
+		if r.Header.Get("X-PAT-Request") != "local" {
+			http.Error(w, "Invalid request", 403)
+			return
+		}
+		a.mu.Lock()
+		if a.busy {
+			a.mu.Unlock()
+			respond(w, 409, map[string]string{"error": "Another job is running"})
+			return
+		}
+		a.busy = true
+		a.mu.Unlock()
+		defer func() { a.mu.Lock(); a.busy = false; a.mu.Unlock() }()
+		r.Body = http.MaxBytesReader(w, r.Body, 100000)
+		var content json.RawMessage
+		if err := json.NewDecoder(r.Body).Decode(&content); err != nil {
+			respond(w, 400, map[string]string{"error": "Invalid assessment request"})
+			return
+		}
+		f, err := os.CreateTemp(filepath.Join(a.root, "data"), "assessment-*.json")
+		if err != nil {
+			respond(w, 500, map[string]string{"error": "Cannot save request"})
+			return
+		}
+		defer os.Remove(f.Name())
+		if _, err = f.Write(content); err != nil {
+			f.Close()
+			respond(w, 500, map[string]string{"error": "Cannot save request"})
+			return
+		}
+		f.Close()
+		out, err := a.command("assess", "--input", f.Name())
+		if err != nil {
+			respond(w, 400, map[string]string{"error": err.Error()})
+			return
+		}
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.Write(out)
+	})
 	mux.HandleFunc("/api/articles", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "GET" {
 			http.Error(w, "Method not allowed", 405)
@@ -105,7 +172,7 @@ func (a *app) handler() http.Handler {
 		if scope == "" {
 			scope = "relevant"
 		}
-		if scope != "relevant" && scope != "general" && scope != "all" {
+		if scope != "relevant" && scope != "general" && scope != "all" && scope != "maritime" {
 			respond(w, 400, map[string]string{"error": "Invalid news scope"})
 			return
 		}
@@ -136,6 +203,9 @@ func (a *app) handler() http.Handler {
 		a.busy = true
 		a.mu.Unlock()
 		args := []string{"collect"}
+		if r.URL.Query().Get("kind") == "indicators" {
+			args = []string{"refresh-indicators"}
+		}
 		var temp string
 		if r.URL.Query().Get("kind") == "import" {
 			r.Body = http.MaxBytesReader(w, r.Body, 10<<20)
@@ -215,6 +285,12 @@ func (a *app) scheduledCollection() {
 	a.busy = true
 	a.mu.Unlock()
 	out, err := a.command("collect")
+	indicators, indicatorError := a.command("refresh-indicators")
+	if indicatorError != nil {
+		out = append(out, []byte(" Indicators: failed; see market panel.")...)
+	} else {
+		out = append(out, indicators...)
+	}
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	a.busy = false

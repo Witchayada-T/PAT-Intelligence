@@ -12,7 +12,9 @@
     "page_delay_seconds": 2,
     "type": "news_sitemap",
     "metadata_only": true,
-    "website_url": "https://www.thaipbs.or.th/"
+    "website_url": "https://www.thaipbs.or.th/",
+    "tier": "ข่าวไทย",
+    "access_method": "เว็บไซต์อ้างอิง / ช่องทางข้อมูลตามสิทธิใช้งาน"
   },
   {
     "name": "Nation Thailand",
@@ -25,7 +27,9 @@
       "www.nationthailand.com"
     ],
     "page_delay_seconds": 2,
-    "website_url": "https://www.nationthailand.com/"
+    "website_url": "https://www.nationthailand.com/",
+    "tier": "ข่าวไทย",
+    "access_method": "เว็บไซต์อ้างอิง / ช่องทางข้อมูลตามสิทธิใช้งาน"
   },
   {
     "name": "Daily News",
@@ -38,7 +42,9 @@
       "www.dailynews.co.th"
     ],
     "page_delay_seconds": 2,
-    "website_url": "https://www.dailynews.co.th/"
+    "website_url": "https://www.dailynews.co.th/",
+    "tier": "ข่าวไทย",
+    "access_method": "เว็บไซต์อ้างอิง / ช่องทางข้อมูลตามสิทธิใช้งาน"
   },
   {
     "name": "Bangkok Post",
@@ -52,7 +58,9 @@
     ],
     "page_delay_seconds": 2,
     "metadata_only": true,
-    "website_url": "https://www.bangkokpost.com/"
+    "website_url": "https://www.bangkokpost.com/",
+    "tier": "ข่าวไทย",
+    "access_method": "เว็บไซต์อ้างอิง / ช่องทางข้อมูลตามสิทธิใช้งาน"
   },
   {
     "name": "New York Times",
@@ -65,7 +73,9 @@
       "www.nytimes.com"
     ],
     "page_delay_seconds": 2,
-    "website_url": "https://www.nytimes.com/"
+    "website_url": "https://www.nytimes.com/",
+    "tier": "ข่าวเศรษฐกิจโลก",
+    "access_method": "เว็บไซต์อ้างอิง / ช่องทางข้อมูลตามสิทธิใช้งาน"
   },
   {
     "name": "BBC World",
@@ -79,7 +89,9 @@
     ],
     "page_delay_seconds": 2,
     "metadata_only": true,
-    "website_url": "https://www.bbc.com/news/world"
+    "website_url": "https://www.bbc.com/news/world",
+    "tier": "ข่าวเศรษฐกิจโลก",
+    "access_method": "เว็บไซต์อ้างอิง / ช่องทางข้อมูลตามสิทธิใช้งาน"
   },
   {
     "name": "BBC Business",
@@ -88,7 +100,9 @@
     "metadata_only": true,
     "feed_url": "https://feeds.bbci.co.uk/news/business/rss.xml",
     "rights_basis": "Publisher public RSS metadata for local pilot; no full-text or redistribution license asserted",
-    "website_url": "https://www.bbc.com/news/business"
+    "website_url": "https://www.bbc.com/news/business",
+    "tier": "ข่าวเศรษฐกิจโลก",
+    "access_method": "เว็บไซต์อ้างอิง / ช่องทางข้อมูลตามสิทธิใช้งาน"
   },
   {
     "name": "PAT",
@@ -101,7 +115,9 @@
       "www.port.co.th"
     ],
     "page_delay_seconds": 2,
-    "website_url": "https://www.port.co.th/"
+    "website_url": "https://www.port.co.th/",
+    "tier": "ทางการ",
+    "access_method": "เว็บไซต์อ้างอิง / ช่องทางข้อมูลตามสิทธิใช้งาน"
   },
   {
     "name": "Global Times",
@@ -114,6 +130,382 @@
       "www.globaltimes.cn"
     ],
     "page_delay_seconds": 2,
-    "website_url": "https://www.globaltimes.cn/"
+    "website_url": "https://www.globaltimes.cn/",
+    "tier": "ข่าวเศรษฐกิจโลก",
+    "access_method": "เว็บไซต์อ้างอิง / ช่องทางข้อมูลตามสิทธิใช้งาน"
+  },
+  {
+    "name": "EIA · Oil and energy",
+    "website_url": "https://www.eia.gov/petroleum/",
+    "purpose": "ราคาน้ำมันดิบและพลังงาน",
+    "priority": 20,
+    "kind": "indicator_reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "tier": "ข้อมูลตลาด",
+    "access_method": "เว็บไซต์อ้างอิง / ช่องทางข้อมูลตามสิทธิใช้งาน"
+  },
+  {
+    "name": "World Bank · Commodity Markets",
+    "website_url": "https://www.worldbank.org/en/research/commodity-markets",
+    "purpose": "สินค้าโภคภัณฑ์และราคาพลังงาน",
+    "priority": 21,
+    "kind": "indicator_reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "tier": "ข้อมูลตลาด",
+    "access_method": "เว็บไซต์อ้างอิง / ช่องทางข้อมูลตามสิทธิใช้งาน"
+  },
+  {
+    "name": "WTO · Global Trade Outlook",
+    "website_url": "https://www.wto.org/english/res_e/statis_e/statis_e.htm",
+    "purpose": "อุปสงค์การค้าและการค้าสินค้าโลก",
+    "priority": 22,
+    "kind": "indicator_reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "tier": "ทางการ",
+    "access_method": "เว็บไซต์อ้างอิง / ช่องทางข้อมูลตามสิทธิใช้งาน"
+  },
+  {
+    "name": "UNCTAD · Maritime Transport",
+    "website_url": "https://unctad.org/topic/transport-and-trade-logistics",
+    "purpose": "ความต้องการขนส่งและปริมาณการค้าทางเรือ",
+    "priority": 23,
+    "kind": "indicator_reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "tier": "ทางการ",
+    "access_method": "เว็บไซต์อ้างอิง / ช่องทางข้อมูลตามสิทธิใช้งาน"
+  },
+  {
+    "name": "IEA · Oil Market Report",
+    "website_url": "https://www.iea.org/reports/oil-market-report",
+    "purpose": "อุปสงค์และอุปทานน้ำมัน",
+    "priority": 24,
+    "kind": "indicator_reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "tier": "ข้อมูลตลาด",
+    "access_method": "เว็บไซต์อ้างอิง / ช่องทางข้อมูลตามสิทธิใช้งาน"
+  },
+  {
+    "name": "Drewry · World Container Index",
+    "website_url": "https://www.drewry.co.uk/supply-chain-advisors/supply-chain-expertise/world-container-index-assessed-by-drewry",
+    "purpose": "ค่าระวางตู้สินค้า",
+    "priority": 25,
+    "kind": "indicator_reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "tier": "ข้อมูลตลาด",
+    "access_method": "เว็บไซต์อ้างอิง / ช่องทางข้อมูลตามสิทธิใช้งาน"
+  },
+  {
+    "name": "Ministry of Commerce · Thai Trade",
+    "website_url": "https://tradereport.moc.go.th/",
+    "purpose": "การส่งออกนำเข้าและความต้องการสินค้าไทย",
+    "priority": 26,
+    "kind": "indicator_reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "tier": "ทางการ",
+    "access_method": "เว็บไซต์อ้างอิง / ช่องทางข้อมูลตามสิทธิใช้งาน"
+  },
+  {
+    "name": "Bank of Thailand · Statistics",
+    "website_url": "https://www.bot.or.th/en/statistics.html",
+    "purpose": "ค่าเงินและเศรษฐกิจไทย",
+    "priority": 27,
+    "kind": "indicator_reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "tier": "ทางการ",
+    "access_method": "เว็บไซต์อ้างอิง / ช่องทางข้อมูลตามสิทธิใช้งาน"
+  },
+  {
+    "name": "Royal Thai Government",
+    "website_url": "https://www.thaigov.go.th/",
+    "tier": "ทางการ",
+    "access_method": "เว็บไซต์และ API ทางการ",
+    "kind": "reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "priority": 50
+  },
+  {
+    "name": "Royal Gazette",
+    "website_url": "https://ratchakitcha.soc.go.th/",
+    "tier": "ทางการ",
+    "access_method": "เว็บไซต์และเอกสารทางการ",
+    "kind": "reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "priority": 50
+  },
+  {
+    "name": "Fiscal Policy Office",
+    "website_url": "https://www.fpo.go.th/",
+    "tier": "ทางการ",
+    "access_method": "เว็บไซต์และ API ทางการ",
+    "kind": "reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "priority": 50
+  },
+  {
+    "name": "NESDC",
+    "website_url": "https://www.nesdc.go.th/",
+    "tier": "ทางการ",
+    "access_method": "เว็บไซต์และ API ทางการ",
+    "kind": "reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "priority": 50
+  },
+  {
+    "name": "Thai Customs",
+    "website_url": "https://www.customs.go.th/",
+    "tier": "ทางการ",
+    "access_method": "เว็บไซต์และ API ทางการ",
+    "kind": "reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "priority": 50
+  },
+  {
+    "name": "IMF",
+    "website_url": "https://www.imf.org/en/Data",
+    "tier": "ทางการ",
+    "access_method": "เว็บไซต์และ API ทางการ",
+    "kind": "reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "priority": 50
+  },
+  {
+    "name": "กรุงเทพธุรกิจ",
+    "website_url": "https://www.bangkokbiznews.com/",
+    "tier": "ข่าวไทย",
+    "access_method": "RSS หรือบริการรวมข่าวที่มีลิขสิทธิ์",
+    "kind": "reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "priority": 50
+  },
+  {
+    "name": "ประชาชาติธุรกิจ",
+    "website_url": "https://www.prachachat.net/",
+    "tier": "ข่าวไทย",
+    "access_method": "RSS หรือบริการรวมข่าวที่มีลิขสิทธิ์",
+    "kind": "reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "priority": 50
+  },
+  {
+    "name": "ฐานเศรษฐกิจ",
+    "website_url": "https://www.thansettakij.com/",
+    "tier": "ข่าวไทย",
+    "access_method": "RSS หรือบริการรวมข่าวที่มีลิขสิทธิ์",
+    "kind": "reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "priority": 50
+  },
+  {
+    "name": "ไทยรัฐ",
+    "website_url": "https://www.thairath.co.th/",
+    "tier": "ข่าวไทย",
+    "access_method": "RSS หรือบริการรวมข่าวที่มีลิขสิทธิ์",
+    "kind": "reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "priority": 50
+  },
+  {
+    "name": "แนวหน้า",
+    "website_url": "https://www.naewna.com/",
+    "tier": "ข่าวไทย",
+    "access_method": "RSS หรือบริการรวมข่าวที่มีลิขสิทธิ์",
+    "kind": "reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "priority": 50
+  },
+  {
+    "name": "InfoQuest",
+    "website_url": "https://www.infoquest.co.th/",
+    "tier": "ข่าวไทย",
+    "access_method": "บริการข่าวที่มีลิขสิทธิ์",
+    "kind": "reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "priority": 50
+  },
+  {
+    "name": "Lloyd’s List",
+    "website_url": "https://www.lloydslist.com/",
+    "tier": "ข่าวเดินเรือ",
+    "access_method": "RSS / สมาชิกหรือสิทธิใช้งานที่รองรับ",
+    "kind": "reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "priority": 50
+  },
+  {
+    "name": "JOC",
+    "website_url": "https://www.joc.com/",
+    "tier": "ข่าวเดินเรือ",
+    "access_method": "สมาชิกหรือสิทธิใช้งานที่รองรับ",
+    "kind": "reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "priority": 50
+  },
+  {
+    "name": "Splash247",
+    "website_url": "https://splash247.com/",
+    "tier": "ข่าวเดินเรือ",
+    "access_method": "RSS หรือช่องทางที่ผู้เผยแพร่อนุญาต",
+    "kind": "feed_candidate",
+    "enabled": true,
+    "pages_enabled": false,
+    "priority": 50,
+    "feed_url": "https://splash247.com/feed/",
+    "metadata_only": true,
+    "rights_basis": "Public RSS metadata pilot; no full-text or redistribution entitlement asserted",
+    "verification_status": "First fetch required; cloud proxy blocked verification"
+  },
+  {
+    "name": "Seatrade Maritime",
+    "website_url": "https://www.seatrade-maritime.com/",
+    "tier": "ข่าวเดินเรือ",
+    "access_method": "RSS / สมาชิกหรือสิทธิใช้งานที่รองรับ",
+    "kind": "reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "priority": 50
+  },
+  {
+    "name": "Container News",
+    "website_url": "https://container-news.com/",
+    "tier": "ข่าวเดินเรือ",
+    "access_method": "RSS หรือช่องทางที่ผู้เผยแพร่อนุญาต",
+    "kind": "feed_candidate",
+    "enabled": true,
+    "pages_enabled": false,
+    "priority": 50,
+    "feed_url": "https://container-news.com/feed/",
+    "metadata_only": true,
+    "rights_basis": "Public RSS metadata pilot; no full-text or redistribution entitlement asserted",
+    "verification_status": "First fetch required; cloud proxy blocked verification"
+  },
+  {
+    "name": "gCaptain",
+    "website_url": "https://gcaptain.com/",
+    "tier": "ข่าวเดินเรือ",
+    "access_method": "RSS หรือช่องทางที่ผู้เผยแพร่อนุญาต",
+    "kind": "feed_candidate",
+    "enabled": true,
+    "pages_enabled": false,
+    "priority": 50,
+    "feed_url": "https://gcaptain.com/feed/",
+    "metadata_only": true,
+    "rights_basis": "Public RSS metadata pilot; no full-text or redistribution entitlement asserted",
+    "verification_status": "First fetch required; cloud proxy blocked verification"
+  },
+  {
+    "name": "Port Technology",
+    "website_url": "https://www.porttechnology.org/",
+    "tier": "ข่าวเดินเรือ",
+    "access_method": "RSS / สมาชิกหรือสิทธิใช้งานที่รองรับ",
+    "kind": "feed_candidate",
+    "enabled": true,
+    "pages_enabled": false,
+    "priority": 50,
+    "feed_url": "https://www.porttechnology.org/feed/",
+    "metadata_only": true,
+    "rights_basis": "Public RSS metadata pilot; no full-text or redistribution entitlement asserted",
+    "verification_status": "First fetch required; cloud proxy blocked verification"
+  },
+  {
+    "name": "Reuters",
+    "website_url": "https://www.reuters.com/",
+    "tier": "ข่าวเศรษฐกิจโลก",
+    "access_method": "สมาชิกหรือ API ที่ได้รับอนุญาต",
+    "kind": "reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "priority": 50
+  },
+  {
+    "name": "Bloomberg",
+    "website_url": "https://www.bloomberg.com/",
+    "tier": "ข่าวเศรษฐกิจโลก",
+    "access_method": "สมาชิกหรือ API ที่ได้รับอนุญาต",
+    "kind": "reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "priority": 50
+  },
+  {
+    "name": "Nikkei Asia",
+    "website_url": "https://asia.nikkei.com/",
+    "tier": "ข่าวเศรษฐกิจโลก",
+    "access_method": "สมาชิกหรือ API ที่ได้รับอนุญาต",
+    "kind": "reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "priority": 50
+  },
+  {
+    "name": "Financial Times",
+    "website_url": "https://www.ft.com/",
+    "tier": "ข่าวเศรษฐกิจโลก",
+    "access_method": "สมาชิกหรือ API ที่ได้รับอนุญาต",
+    "kind": "reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "priority": 50
+  },
+  {
+    "name": "Freightos",
+    "website_url": "https://www.freightos.com/",
+    "tier": "ข้อมูลตลาด",
+    "access_method": "API หรือรายงานตามสิทธิใช้งาน",
+    "kind": "reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "priority": 50
+  },
+  {
+    "name": "Linerlytica",
+    "website_url": "https://www.linerlytica.com/",
+    "tier": "ข้อมูลตลาด",
+    "access_method": "API หรือรายงานตามสิทธิใช้งาน",
+    "kind": "reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "priority": 50
+  },
+  {
+    "name": "Sea-Intelligence",
+    "website_url": "https://www.sea-intelligence.com/",
+    "tier": "ข้อมูลตลาด",
+    "access_method": "API หรือรายงานตามสิทธิใช้งาน",
+    "kind": "reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "priority": 50
+  },
+  {
+    "name": "Baltic Exchange",
+    "website_url": "https://www.balticexchange.com/",
+    "tier": "ข้อมูลตลาด",
+    "access_method": "API หรือรายงานตามสิทธิใช้งาน",
+    "kind": "reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "priority": 50
   }
 ]

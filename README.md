@@ -95,3 +95,11 @@ Screening now follows the uploaded requirements A2/B2/B4: see `docs/industry-scr
 ## Daily PAT performance briefing
 
 The Thai “สรุปประจำวัน” view groups that Bangkok calendar day's screened evidence under revenue, cost, cargo and reputation, with citations and a review question for each dimension. `python -m collector brief --day YYYY-MM-DD` provides the same output. It is a deterministic review draft, not an AI summary or approved performance-impact analysis. Headline-only evidence, missing PAT baselines and unreviewed impacts are explicit. Empty stored evidence does not imply no real-world events. AI/analyst-reviewed analysis remains outstanding.
+
+## GPT and reviewer workflow
+
+See [GPT setup](docs/GPT-ANALYSIS.md). Configure PAT_GPT_API_KEY locally on the backend; no live GPT analysis is claimed until a call succeeds. The existing UI includes GPT drafts, editable local reviews, append-only history, and approved examples reused in later prompts. This is example reuse, not model fine-tuning. Approved unchanged-source assessments appear in the daily briefing. The complete source tiers and oil/trade/demand references are clickable; unconnected indicators never appear as live prices.
+
+## Update your local Windows folder
+
+Cloud changes are pushed to GitHub, not directly to your PC. Place the latest package in `C:\PAT` once. Thereafter close the running app and double-click `Update-PAT.bat` in that folder. Python downloads the current update, checks its SHA-256, backs up application files, merges source configuration while preserving activation/access settings, and leaves `data` unchanged. Restart Start-PAT.bat afterward. GitHub must be accessible; a private repository may require an authenticated download instead. No account token is embedded in the updater.
