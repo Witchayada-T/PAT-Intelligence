@@ -346,27 +346,29 @@
     "name": "Lloyd’s List",
     "website_url": "https://www.lloydslist.com/",
     "tier": "ข่าวเดินเรือ",
-    "access_method": "RSS / สมาชิกหรือสิทธิใช้งานที่รองรับ",
+    "access_method": "RSS หรือหน้าเว็บสาธารณะที่เข้าถึงได้ · ไม่ใช้ API key · เนื้อหาสมาชิกตามสิทธิ",
     "kind": "reference",
     "enabled": false,
     "pages_enabled": false,
-    "priority": 50
+    "priority": 50,
+    "api_key_required": false
   },
   {
     "name": "JOC",
     "website_url": "https://www.joc.com/",
     "tier": "ข่าวเดินเรือ",
-    "access_method": "สมาชิกหรือสิทธิใช้งานที่รองรับ",
+    "access_method": "RSS หรือหน้าเว็บสาธารณะที่เข้าถึงได้ · ไม่ใช้ API key · เนื้อหาสมาชิกตามสิทธิ",
     "kind": "reference",
     "enabled": false,
     "pages_enabled": false,
-    "priority": 50
+    "priority": 50,
+    "api_key_required": false
   },
   {
     "name": "Splash247",
     "website_url": "https://splash247.com/",
     "tier": "ข่าวเดินเรือ",
-    "access_method": "RSS หรือช่องทางที่ผู้เผยแพร่อนุญาต",
+    "access_method": "RSS หรือหน้าเว็บสาธารณะที่เข้าถึงได้ · ไม่ใช้ API key · เนื้อหาสมาชิกตามสิทธิ",
     "kind": "feed_candidate",
     "enabled": true,
     "pages_enabled": false,
@@ -374,23 +376,25 @@
     "feed_url": "https://splash247.com/feed/",
     "metadata_only": true,
     "rights_basis": "Public RSS metadata pilot; no full-text or redistribution entitlement asserted",
-    "verification_status": "First fetch required; cloud proxy blocked verification"
+    "verification_status": "First fetch required; cloud proxy blocked verification",
+    "api_key_required": false
   },
   {
     "name": "Seatrade Maritime",
     "website_url": "https://www.seatrade-maritime.com/",
     "tier": "ข่าวเดินเรือ",
-    "access_method": "RSS / สมาชิกหรือสิทธิใช้งานที่รองรับ",
+    "access_method": "RSS หรือหน้าเว็บสาธารณะที่เข้าถึงได้ · ไม่ใช้ API key · เนื้อหาสมาชิกตามสิทธิ",
     "kind": "reference",
     "enabled": false,
     "pages_enabled": false,
-    "priority": 50
+    "priority": 50,
+    "api_key_required": false
   },
   {
     "name": "Container News",
     "website_url": "https://container-news.com/",
     "tier": "ข่าวเดินเรือ",
-    "access_method": "RSS หรือช่องทางที่ผู้เผยแพร่อนุญาต",
+    "access_method": "RSS หรือหน้าเว็บสาธารณะที่เข้าถึงได้ · ไม่ใช้ API key · เนื้อหาสมาชิกตามสิทธิ",
     "kind": "feed_candidate",
     "enabled": true,
     "pages_enabled": false,
@@ -398,13 +402,14 @@
     "feed_url": "https://container-news.com/feed/",
     "metadata_only": true,
     "rights_basis": "Public RSS metadata pilot; no full-text or redistribution entitlement asserted",
-    "verification_status": "First fetch required; cloud proxy blocked verification"
+    "verification_status": "Public RSS and robots verified on 2026-10-12",
+    "api_key_required": false
   },
   {
     "name": "gCaptain",
     "website_url": "https://gcaptain.com/",
     "tier": "ข่าวเดินเรือ",
-    "access_method": "RSS หรือช่องทางที่ผู้เผยแพร่อนุญาต",
+    "access_method": "RSS หรือหน้าเว็บสาธารณะที่เข้าถึงได้ · ไม่ใช้ API key · เนื้อหาสมาชิกตามสิทธิ",
     "kind": "feed_candidate",
     "enabled": true,
     "pages_enabled": false,
@@ -412,13 +417,14 @@
     "feed_url": "https://gcaptain.com/feed/",
     "metadata_only": true,
     "rights_basis": "Public RSS metadata pilot; no full-text or redistribution entitlement asserted",
-    "verification_status": "First fetch required; cloud proxy blocked verification"
+    "verification_status": "First fetch required; cloud proxy blocked verification",
+    "api_key_required": false
   },
   {
     "name": "Port Technology",
     "website_url": "https://www.porttechnology.org/",
     "tier": "ข่าวเดินเรือ",
-    "access_method": "RSS / สมาชิกหรือสิทธิใช้งานที่รองรับ",
+    "access_method": "RSS หรือหน้าเว็บสาธารณะที่เข้าถึงได้ · ไม่ใช้ API key · เนื้อหาสมาชิกตามสิทธิ",
     "kind": "feed_candidate",
     "enabled": true,
     "pages_enabled": false,
@@ -426,7 +432,8 @@
     "feed_url": "https://www.porttechnology.org/feed/",
     "metadata_only": true,
     "rights_basis": "Public RSS metadata pilot; no full-text or redistribution entitlement asserted",
-    "verification_status": "First fetch required; cloud proxy blocked verification"
+    "verification_status": "First fetch required; cloud proxy blocked verification",
+    "api_key_required": false
   },
   {
     "name": "Reuters",

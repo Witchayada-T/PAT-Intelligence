@@ -48,7 +48,14 @@
         "ปริมาณตู้",
         "ท่าเทียบเรือ",
         "ท่าเรือ",
-        "คลังสินค้า"
+        "คลังสินค้า",
+        "lng carrier",
+        "inland shipping",
+        "logistics center",
+        "logistics centre",
+        "supply chain logistics",
+        "maersk",
+        "t.s. lines"
       ],
       "requires": []
     },
@@ -85,7 +92,9 @@
         "red sea",
         "suez",
         "strait of hormuz",
-        "south china sea"
+        "south china sea",
+        "hormuz",
+        "black sea"
       ],
       "requires": [
         "shipping",

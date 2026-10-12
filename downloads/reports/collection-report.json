@@ -50,6 +50,13 @@
       "url": "https://rss.nytimes.com/services/xml/rss/nyt/World.xml",
       "status": "failed",
       "error": "<urlopen error Tunnel connection failed: 403 Forbidden>"
+    },
+    {
+      "source": "Container News",
+      "status": "success",
+      "discovered": 10,
+      "verified_robots": true,
+      "method": "Public RSS metadata without API key"
     }
   ],
   "observed_coverage": [
@@ -75,7 +82,7 @@
     }
   ],
   "notes": [
-    "98 stored public metadata records; all classified general under the requirement-grounded screening update. No approved strategic assessments.",
+    "Stored public metadata records: 108; includes 10 live Container News RSS records. Screening is not approved impact analysis.",
     "101658 Thai PBS archive URLs are exported separately; their article relevance and publication dates remain unverified.",
     "Historical search, NYT, Daily News and Nation feed availability remain incomplete; no complete archive claim."
   ]

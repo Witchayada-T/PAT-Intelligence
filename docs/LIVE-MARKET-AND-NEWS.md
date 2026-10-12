@@ -13,3 +13,7 @@ The new Windows updater can automate package download/application from the fixed
 ## Thai-first public price pages
 
 User supplied EPPO retail fuel prices, Trading Economics Brent and Bloomberg Energy. These are now references in the source registry and market panel, with EPPO first. A public table can be collected without an API key after its actual format, dates, fuel grades, units and acquisition restrictions are verified. All three page checks and EPPO robots.txt failed at the cloud egress proxy with tunnel 403; this is not evidence that the publisher requires a password/API. No HTML selectors or prices are guessed. EPPO's THB/litre retail prices must remain distinct from Brent spot/futures benchmarks, bunker fuel and actual PAT procurement prices. Page extraction remains blocked until the page content can be inspected.
+
+## Maritime RSS verification update — 12 October 2026
+
+Container News homepage, robots.txt and https://container-news.com/feed/ returned HTTP 200. Robots permits collection, and RSS parsed 10 dated records. They were stored as headline/link/date metadata with no API key. Other publisher homepage checks: Lloyd’s List, JOC and Seatrade failed at proxy tunnel403; Splash247, gCaptain and Port Technology returned HTTP403. Earlier blanket RSS-blocked statements are historical; Container News is now a verified working metadata connector. Successful RSS access is not a full-text redistribution license or a minute-by-minute price feed.
