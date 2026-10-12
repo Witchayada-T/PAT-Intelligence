@@ -287,6 +287,25 @@ func TestBrowserURLUsesSelectedLocalPort(t *testing.T) {
 	}
 }
 
+func TestLegacyLaunchersAreArchivedOutsideActiveFolder(t *testing.T) {
+	root := t.TempDir()
+	for _, name := range []string{"Open-PAT.vbs", "setup_admin.py"} {
+		if err := os.WriteFile(filepath.Join(root, name), []byte("legacy"), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	archiveLegacyLaunchers(root)
+	for _, name := range []string{"Open-PAT.vbs", "setup_admin.py"} {
+		if _, err := os.Stat(filepath.Join(root, name)); !os.IsNotExist(err) {
+			t.Fatalf("obsolete launcher still active: %s", name)
+		}
+		matches, err := filepath.Glob(filepath.Join(root, ".pat-backups", "*", "legacy-launchers", name))
+		if err != nil || len(matches) != 1 {
+			t.Fatalf("obsolete launcher not archived: %s", name)
+		}
+	}
+}
+
 func TestPartialCollectionFailureKeepsSuccessfulSummary(t *testing.T) {
 	a := &app{runner: func(args ...string) ([]byte, error) {
 		switch args[0] {

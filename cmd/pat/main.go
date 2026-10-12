@@ -592,6 +592,38 @@ func browserURL(address string) string {
 	return "http://" + net.JoinHostPort(host, port)
 }
 
+var legacyLaunchers = []string{
+	"setup_admin.py",
+	"Start-PAT.bat",
+	"Start-PAT-Quiet.bat",
+	"Open-PAT.vbs",
+	"Stop-PAT.vbs",
+	"launch_pat.py",
+}
+
+func archiveLegacyLaunchers(root string) {
+	backup := ""
+	for _, name := range legacyLaunchers {
+		obsolete := filepath.Join(root, name)
+		info, err := os.Stat(obsolete)
+		if err != nil || !info.Mode().IsRegular() {
+			continue
+		}
+		if backup == "" {
+			backup = filepath.Join(root, ".pat-backups", time.Now().Format("20060102-150405"), "legacy-launchers")
+			if err := os.MkdirAll(backup, 0700); err != nil {
+				log.Printf("Cannot archive old launch scripts: %v", err)
+				return
+			}
+		}
+		if err := os.Rename(obsolete, filepath.Join(backup, name)); err != nil {
+			log.Printf("Cannot archive obsolete %s: %v", name, err)
+		} else {
+			log.Printf("Archived obsolete launcher: %s", name)
+		}
+	}
+}
+
 func startupFailure(root string, err error) {
 	log.Printf("Startup failed: %v", err)
 	if runtime.GOOS != "windows" {
@@ -636,6 +668,7 @@ func main() {
 		if output, err := os.OpenFile(filepath.Join(absolute, "data", "pat-intelligence.log"), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0600); err == nil {
 			log.SetOutput(output)
 		}
+		archiveLegacyLaunchers(absolute)
 	}
 	url := browserURL(*listen)
 	if running(url) {
