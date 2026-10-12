@@ -1,3 +1,10 @@
-# Superseded files
+# Archived alternatives and standalone exports
 
-`updates/PAT-Windows-UTF8-Fix.zip` is retained for history only. Its encoding fix is included in the current full applications and `downloads/updates/PAT-Windows-Update.zip`. Use the current packages instead.
+These files are retained for reference only. Use the single current package: ../downloads/PAT-Intelligence-Windows.zip.
+
+- apps/: old Docker package.
+- updates/: superseded update/bootstrap/encoding ZIPs.
+- data/: standalone historical-discovery exports.
+- reports/: previous collection reports.
+
+Executable source, Docker build files and the required seed data remain active elsewhere in the repository.

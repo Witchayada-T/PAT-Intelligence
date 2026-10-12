@@ -6,11 +6,7 @@ data
 __pycache__
 **/__pycache__
 dist
-downloads/apps
-downloads/updates
-downloads/reports
-downloads/data/*
-!downloads/data/collected-news.jsonl
+downloads
 unused
 tests
 docs

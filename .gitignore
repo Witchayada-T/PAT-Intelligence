@@ -5,6 +5,6 @@ dist/
 .env
 .env.*
 !.env.example
-downloads/data/thai-pbs-archive-discovery.jsonl
+unused/data/thai-pbs-archive-discovery.jsonl
 .pat-backups/
 .pat-update-*/

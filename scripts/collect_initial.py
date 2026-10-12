@@ -63,11 +63,11 @@ def main():
  except Exception as e:results.append(dict(source='Thai PBS news sitemap',status='failed',error=str(e)))
  for name,address in [('BBC World','https://feeds.bbci.co.uk/news/world/rss.xml'),('BBC Business','https://feeds.bbci.co.uk/news/business/rss.xml'),('Bangkok Post Business','https://www.bangkokpost.com/rss/data/business.xml'),('NYT World','https://rss.nytimes.com/services/xml/rss/nyt/World.xml')]:
   r=collect_feed(c,name,address);results.append(r);print(json.dumps(r,ensure_ascii=False),flush=True)
- output=ROOT/'downloads'/'data';output.mkdir(parents=True,exist_ok=True)
- (ROOT/'downloads'/'reports').mkdir(parents=True,exist_ok=True)
+ output=ROOT/'seed';output.mkdir(parents=True,exist_ok=True)
+ (ROOT/'reports').mkdir(parents=True,exist_ok=True)
  with (output/'collected-news.jsonl').open('w',encoding='utf-8') as f:
   for row in c.execute('SELECT * FROM articles ORDER BY published_at'): f.write(json.dumps(dict(row),ensure_ascii=False)+'\n')
  report=dict(retrieved_at=now(),requested_start='2015-01-01',requested_end=now()[:10],complete_archive=False,method='Public feed/sitemap discovery metadata only; no article-page scraping',results=results,observed_coverage=[dict(r) for r in c.execute('SELECT publisher,substr(published_at,1,4) year,count(*) records FROM articles GROUP BY publisher,year')])
- (ROOT/'downloads'/'reports'/'collection-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+ (ROOT/'reports'/'collection-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
  print('Stored records:',c.execute('SELECT count(*) FROM articles').fetchone()[0])
 if __name__=='__main__': main()

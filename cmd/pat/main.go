@@ -313,6 +313,14 @@ func main() {
 	}
 	os.MkdirAll(filepath.Join(absolute, "data"), 0700)
 	a := &app{root: absolute, python: *python, last: "No collection job started", hosts: strings.Split(*hosts, ",")}
+	if _, err := os.Stat(filepath.Join(absolute, "data", "news.sqlite3")); os.IsNotExist(err) {
+		seed := filepath.Join(absolute, "seed", "collected-news.jsonl")
+		if _, err := os.Stat(seed); err == nil {
+			if _, err := a.command("import", seed); err != nil {
+				log.Fatal("Initial data import failed: ", err)
+			}
+		}
+	}
 	if *interval > 0 {
 		go func() {
 			ticker := time.NewTicker(*interval)

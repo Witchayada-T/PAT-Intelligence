@@ -1,10 +1,7 @@
-# Which download do I need?
+# Download only PAT-Intelligence-Windows.zip
 
-| Folder | Purpose |
-|---|---|
-| [apps](apps/) | Complete applications. Choose Windows ZIP if you cannot use Docker; choose Local-Docker ZIP if Docker Desktop is available. |
-| [updates](updates/) | Small updates for existing installations. Preserve your data folder. |
-| [data](data/) | News metadata and historical URL-discovery exports, not another application. |
-| [reports](reports/) | Collection results, failures and coverage limitations. |
+This is the only current download. It includes the application, launcher and updater. Requires Python 3.11+; no Docker.
 
-Start with **apps/PAT-Intelligence-Windows.zip** for Windows without Docker. Install Python 3.11+, extract and run Start-PAT.bat. You do not need to download every folder.
+Extract into C:\PAT, run Start-PAT.bat, then open http://127.0.0.1:8080. The ZIP contains no data database; existing records are preserved. New installations import the bundled seed once. For future updates close the app and run Update-PAT.bat.
+
+Alternative packages and standalone exports are archived in ../unused/ and are not needed for normal use.

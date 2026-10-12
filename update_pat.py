@@ -2,9 +2,9 @@
 import hashlib,json,os,shutil,sys,tempfile,urllib.request,zipfile
 from pathlib import Path
 from datetime import datetime
-BASE='https://raw.githubusercontent.com/Witchayada-T/PAT-Intelligence/main/downloads/updates/'
+BASE='https://raw.githubusercontent.com/Witchayada-T/PAT-Intelligence/main/'
 ROOT=Path(__file__).resolve().parent
-PACKAGE='PAT-Windows-Update.zip'
+PACKAGE='downloads/PAT-Intelligence-Windows.zip'
 
 def source_merge(old,new):
  by_name={item['name']:item for item in old}
@@ -28,7 +28,7 @@ def main():
  print('Close the PAT terminal and browser before updating. Your data folder will be preserved.')
  archive=fetch(BASE+PACKAGE)
  if len(archive)>20_000_000:raise ValueError('Unexpected package size')
- expected=fetch(BASE+PACKAGE+'.sha256').decode().split()[0]
+ expected=fetch(BASE+'release/windows.sha256').decode().split()[0]
  if len(expected)!=64 or hashlib.sha256(archive).hexdigest()!=expected:raise ValueError('Package checksum failed; no files changed')
  with tempfile.TemporaryDirectory(prefix='.pat-update-',dir=ROOT) as temp:
   stage=Path(temp);archive_path=stage/'package.zip';archive_path.write_bytes(archive)
