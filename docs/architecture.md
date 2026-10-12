@@ -1,11 +1,9 @@
-# Deployable collector architecture
+# Local Windows architecture
 
-CodebaseDesign workflow applied. The current product is a collection pilot, not the completed executive impact system.
+PAT Intelligence uses one local Windows application package. The packaged Go executable serves the browser interface and authenticated API on `127.0.0.1:8080`. Python owns news collection, screening, quantitative imports and AI-analysis orchestration. SQLite stores evidence, accounts, approvals, action history and settings under the installation's `data` folder.
 
-The application module has one browser-facing interface: read state/articles and request a collection/import job. Its implementation hides Python invocation, job exclusion, timeout, persistent storage paths and output handling. The command seam accepts an injected runner for tests; production uses the Python subprocess adapter. The same interface serves the desktop website and mobile PWA. No separate mobile data store or AI credential exists in clients.
+The browser never receives publisher credentials or AI keys. Go enforces authentication and roles, serializes background jobs, and invokes Python with the exact Windows interpreter selected by the launcher. One administrator manages sources, imports, reviews and accounts; ordinary users read approved information and work within their permitted actions.
 
-Deployment is a second module: Compose/Caddy hide HTTPS, pilot authentication and persistence behind one public hostname. Only Caddy publishes host ports; Go is internal on the Docker network. Shared pilot Basic authentication is deliberately limited to a trusted small team, not organizational roles or a production permission model. All authenticated pilot users can collect/import. Organizational SSO and role authorization are future work.
+`Start-PAT.bat` performs first-time administrator setup and shows diagnostic output. `Open-PAT.vbs` is the normal one-click launcher after setup. `Stop-PAT.vbs` stops the packaged Go process. Scheduled collection runs only while the local application is running.
 
-Python owns screening, normalized records, SQLite transactions and feed/sitemap parsing. Jobs are serialized by the Go module within one instance. SQLite and its volume require a single app instance; do not scale horizontally. Source-specific collection failures remain data, not silent success. The 30-minute scheduler and manual jobs share exclusion state.
-
-Initial seed is public headline/date/link metadata only. Thai PBS archive inventory is URL discovery, not article publication evidence or a relevance-qualified archive. No article body crawling, translation, impact analysis or full-history completeness is claimed.
+Each installation has an independent SQLite database. Moving or copying program files does not merge data between computers. Updates preserve the `data` folder and source configuration. Previous public-hosting and container designs are archived under `unused/hosting/` and are outside the active release.

@@ -17,7 +17,7 @@ if not exist config\sources.json goto missing
 if exist pat-intelligence.exe goto backend_ready
 if exist dist\pat-intelligence.exe goto backend_ready
 if exist cmd\pat\main.go (
- echo Backend source is present, but the Go executable has not been built.
+ echo PAT application source is present, but the Windows executable has not been built.
  echo From a source checkout run: go build -o dist/pat-intelligence.exe ./cmd/pat
  echo Or use the Windows application ZIP, which already contains the executable.
  pause
@@ -36,7 +36,7 @@ rem Use the actual Python executable rather than a Windows Store alias.
 pause
 exit /b
 :missing
-echo Backend files are missing from this folder. Extract the complete current Windows app ZIP.
+echo PAT application files are missing from this folder. Extract the complete current Windows app ZIP.
 echo Expected: pat-intelligence.exe, collector, config, web and setup_admin.py.
 echo A web folder alone cannot run the app.
 pause

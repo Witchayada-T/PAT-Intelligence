@@ -2,9 +2,12 @@
 
 These files are retained for reference only. Use the single current package: ../downloads/PAT-Intelligence-Windows.zip.
 
-- apps/: old Docker package.
+- hosting/docker/: archived Docker, Render, Caddy and Ubuntu deployment files.
+- hosting/docs/: archived VPS, Render and free-hosting research.
+- hosting/packages/: old Docker package.
+- platforms/: archived non-Windows launchers.
 - updates/: superseded update/bootstrap/encoding ZIPs.
 - data/: standalone historical-discovery exports.
 - reports/: previous collection reports.
 
-Executable source, Docker build files and the required seed data remain active elsewhere in the repository.
+The active release is the local Windows package. Application source and required seed data remain active elsewhere in the repository.

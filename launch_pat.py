@@ -31,13 +31,13 @@ def main():
  root=Path(__file__).resolve().parent
  if server_ready():
   print('PAT Intelligence is already running. Opening the website.',flush=True);webbrowser.open('http://localhost:8080');return 0
- print('Starting PAT Go server. Keep this window open.',flush=True)
+ print('Starting PAT Intelligence. Keep this window open.',flush=True)
  try:
   process=subprocess.Popen(server_command(root,sys.executable),cwd=root)
   threading.Thread(target=open_when_ready,args=(process,),daemon=True).start()
   try:code=process.wait()
   except KeyboardInterrupt:process.terminate();code=process.wait()
  except OSError as error:print('Backend could not start:',error,file=sys.stderr);code=1
- if code:print('Backend stopped with an error. Read the message above.',file=sys.stderr)
+ if code:print('PAT Intelligence stopped with an error. Read the message above.',file=sys.stderr)
  return code
 if __name__=='__main__':raise SystemExit(main())
