@@ -24,9 +24,10 @@ for number,address in enumerate(links,1):
  except Exception as e:
   c.rollback();c.execute('INSERT OR REPLACE INTO archive_windows VALUES(?,?,?,?)',(address,'failed',0,str(e)));c.commit();print(address,str(e),flush=True)
  time.sleep(1)
-folder=ROOT/'downloads';folder.mkdir(exist_ok=True)
+folder=ROOT/'downloads'/'data';folder.mkdir(parents=True,exist_ok=True)
+(ROOT/'downloads'/'reports').mkdir(parents=True,exist_ok=True)
 with (folder/'thai-pbs-archive-discovery.jsonl').open('w',encoding='utf-8') as f:
  for row in c.execute('SELECT * FROM discovery_urls ORDER BY last_modified'): f.write(json.dumps(dict(row),ensure_ascii=False)+'\n')
 report={'complete_news_archive':False,'note':'URL discovery only, last_modified is not publication date; relevance unknown until article extraction. Only publisher-advertised monthly files included.','requested_start':'2015-01-01','retrieved_at':now(),'discovered_urls':c.execute('SELECT count(*) FROM discovery_urls').fetchone()[0],'windows':[dict(r) for r in c.execute('SELECT * FROM archive_windows ORDER BY url')]}
-(folder/'archive-discovery-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
+(ROOT/'downloads'/'reports'/'archive-discovery-report.json').write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
 print('Discovery URLs',report['discovered_urls'])

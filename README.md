@@ -31,7 +31,7 @@ Deterministic keyword screening separates direct PAT/port mentions, broader indu
 
 Local SQLite is in ignored `data/news.sqlite3`. Records retain citations, source times, retrieval times, provenance, rights declarations, reasons and text revisions. No automatic age-based deletion. Rights-specific retention must be configured before production. Unknown article language is `und`; this simple detector is not a translation service. Feed errors are logged and return a nonzero collection exit code. Enabled feeds require all records to have valid dates and evidence; malformed batches roll back.
 
-Initial cloud requests failed with proxy 403. After network settings propagated, Thai PBS robots/homepage and BBC World RSS returned 200. Thai PBS /news/rss returned 404 and its robots rules prohibit search crawling; Daily News returned 403. Source-specific permission and discovery remain unresolved. Do not disable TLS validation. See `docs/research-sources.md` for source candidates and limitations.
+Initial cloud requests failed with proxy 403. After network settings propagated, Thai PBS robots/homepage and BBC World RSS returned 200. Thai PBS /news/rss returned 404 and its robots rules prohibit search crawling; Daily News returned 403. Source-specific permission and discovery remain unresolved. Do not disable TLS validation. See `docs/research/news-sources.md` for source candidates and limitations.
 
 ## Standalone local website
 
@@ -68,4 +68,22 @@ Dockerfile and compose.yaml package Python, Go and the mobile web interface toge
 
 ## Windows Thai headline encoding fix
 
-The server forces UTF-8 for Python subprocess output independently of Windows code pages. If you installed an older version and Thai headlines look garbled, stop its launcher, replace only `pat-intelligence.exe` with the executable from `PAT-Windows-UTF8-Fix.zip`, restart `Start-PAT.bat`, and refresh the browser. Keep your existing `data` directory; do not overwrite its database with a packaged seed. This fixes output encoding, not translation of genuine English headlines.
+The server forces UTF-8 for Python subprocess output independently of Windows code pages. If you installed an older version and Thai headlines look garbled, stop its launcher, replace only `pat-intelligence.exe` with the executable from `PAT-Windows-Update.zip`, restart `Start-PAT.bat`, and refresh the browser. Keep your existing `data` directory; do not overwrite its database with a packaged seed. This fixes output encoding, not translation of genuine English headlines.
+
+## Repository folders
+
+- `collector/`: Python collection and screening.
+- `cmd/pat/`: Go website backend and tests.
+- `web/`: browser interface and PWA assets.
+- `config/`: source configuration.
+- `deploy/`: container startup and HTTPS proxy configuration.
+- `scripts/`: initial collection and archive-discovery jobs.
+- `tests/`: Python tests.
+- `docs/`: deployment/architecture guides; `docs/research/` contains source research.
+- `downloads/apps/`: complete Windows and Docker packages.
+- `downloads/updates/`: updates for existing users.
+- `downloads/data/`: metadata and archive-discovery exports.
+- `downloads/reports/`: exact coverage and collection results.
+- `unused/`: superseded packages, preserved for reference.
+
+Build configuration and launchers remain at the root so normal Go and Docker commands still work.

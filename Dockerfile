@@ -11,7 +11,7 @@ COPY --from=build /pat /usr/local/bin/pat
 COPY collector ./collector
 COPY web ./web
 COPY config ./config
-COPY downloads/collected-news.jsonl ./seed/news.jsonl
+COPY downloads/data/collected-news.jsonl ./seed/news.jsonl
 COPY deploy/entrypoint.sh /usr/local/bin/start-pat
 RUN mkdir /app/data && chown -R pat:pat /app && chmod 755 /usr/local/bin/start-pat
 USER pat

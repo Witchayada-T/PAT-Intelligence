@@ -1,8 +1,8 @@
 __pycache__/
-data/
+/data/
 *.pyc
 dist/
 .env
 .env.*
 !.env.example
-downloads/thai-pbs-archive-discovery.jsonl
+downloads/data/thai-pbs-archive-discovery.jsonl

@@ -44,11 +44,11 @@ Visit the same HTTPS domain on the phone. On supported Android browsers use Inst
 
 ## Initial data and sources
 
-A new volume is seeded once from `downloads/collected-news.jsonl` (98 public metadata records collected during initial setup). Existing volumes are never overwritten. General records are explicitly classified as general; they must not be interpreted as PAT impacts. Additional records may arrive later.
+A new volume is seeded once from `downloads/data/collected-news.jsonl` (98 public metadata records collected during initial setup). Existing volumes are never overwritten. General records are explicitly classified as general; they must not be interpreted as PAT impacts. Additional records may arrive later.
 
 Source order is Thai PBS → Nation Thailand → Daily News → Bangkok Post → NYT → BBC. Relevant global reports are retained as additional evidence, not dropped because Thai coverage exists. Thai PBS current news sitemap, Bangkok Post Business RSS, and BBC feeds were fetched successfully. Nation's guessed RSS route returned HTML; Daily News and NYT checks failed. Pending connectors remain disabled; the UI must expose their status. Publisher feed endpoints are metadata-only; no full text rights are asserted.
 
-`downloads/thai-pbs-archive-discovery.jsonl` contains 101,658 advertised article URLs from 117 monthly files (April 2015–December 2024). It is **not** 101,658 collected or relevant articles. January–March 2015, 2025–2026 archive gaps and full publication/relevance validation remain outstanding. Current news sitemap covers recent metadata through 12 October 2026. Later article extraction must obey source restrictions. Never substitute last-modification date for publication date.
+`downloads/data/thai-pbs-archive-discovery.jsonl` contains 101,658 advertised article URLs from 117 monthly files (April 2015–December 2024). It is **not** 101,658 collected or relevant articles. January–March 2015, 2025–2026 archive gaps and full publication/relevance validation remain outstanding. Current news sitemap covers recent metadata through 12 October 2026. Later article extraction must obey source restrictions. Never substitute last-modification date for publication date.
 
 ## Backup, restore and updates
 
