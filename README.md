@@ -4,21 +4,23 @@ Thai-first news collection website with a Go backend and Python collector. The i
 
 ## Local Windows application — the active delivery route
 
-Download **[PAT-Intelligence-Windows.zip](downloads/PAT-Intelligence-Windows.zip)** only. Install Python 3.11+ with “Add Python to PATH”, extract into `C:\PAT`, and run `Start-PAT.bat`. On first launch, privately create your sole administrator account in the terminal (password: 12+ characters). Keep the terminal open, visit http://127.0.0.1:8080 and sign in. Create user accounts inside จัดการผู้ใช้. Run Install-Import-Tools.bat once for Excel/PDF imports.
+Download **[PAT-Intelligence-Windows.zip](downloads/PAT-Intelligence-Windows.zip)** only. Install Python 3.11+ with “Add Python to PATH”, extract into `C:\PAT`, and double-click `pat-intelligence.exe`. The browser opens automatically. On first launch, create the sole administrator in the browser, then create ordinary accounts inside จัดการผู้ใช้. Run Install-Import-Tools.bat once only when Excel/PDF imports are needed.
 
-After the first administrator setup, double-click `Open-PAT.vbs`. It starts the packaged Go application without a visible terminal and opens the dashboard; repeated clicks reuse the running application. Double-click `Stop-PAT.vbs` when you want to stop it. `Start-PAT.bat` remains the diagnostic launcher when startup details are needed.
+For normal use, double-click `pat-intelligence.exe`. Repeated clicks reuse the running application and reopen the dashboard. To stop it, sign in as administrator, open บัญชีของฉัน, and select ปิดโปรแกรม PAT. Startup problems open a local help page and are recorded in `data/pat-intelligence.log`.
 
 Every Windows installation uses the same application logic but keeps its own local SQLite data, accounts, approvals and settings. The application runs only while that computer is on. It does not require Docker, Ubuntu, a VPS, a domain or a public server.
 
 If you cloned this repository with Git Bash, run `./Install-PAT-Windows.bat` from the repository terminal. It verifies the bundled ZIP and installs or repairs the runnable app in `C:\PAT` without another download. Existing `C:\PAT\data`, accounts, approvals and source settings are preserved. Keep the Git checkout in a separate folder such as `C:\PAT-source`.
 
-The package includes the launcher and `Update-PAT.bat`. Close the app and run the updater for future versions. It checks a package checksum, backs up replaced files, merges source settings and preserves `data`. No working database is packaged; a new installation imports public metadata from `seed/collected-news.jsonl` once. Existing databases are not replaced.
+The package includes the application executable and `Update-PAT.bat`. Close the app and run the updater for future versions. It checks a package checksum, backs up replaced files, moves old launch scripts into `.pat-backups`, merges source settings and preserves `data`. No working database is packaged; a new installation imports public metadata from `seed/collected-news.jsonl` once. Existing databases are not replaced.
+
+When upgrading from the earlier BAT/VBS release, use its `Stop-PAT.vbs` once to stop the old process, then run `Update-PAT.bat`. The existing updater recognizes the retained `pat-intelligence.exe` filename. After the update, open only that executable; the obsolete launch scripts are archived automatically.
 
 Alternative ZIPs and standalone exports are in `unused/`, for reference only. The single current download is in `downloads/`.
 
 ## Startup or collector problems
 
-Run `Start-PAT.bat` from the full extracted Windows package. The launcher checks backend files and finds Windows Python (`python` or `py -3`), then gives Go the actual interpreter path. Startup errors stay visible instead of closing the window. Ubuntu/WSL Python is a separate runtime.
+Double-click `pat-intelligence.exe` from the full extracted Windows package. The application checks Windows Python, starts locally, and opens the browser. Ubuntu/WSL Python is a separate runtime and does not replace Windows Python.
 
 If collection appears absent, run `Check-Collector.bat` in that same folder. It runs Python collection independently of the main application and saves `data/collector-check.json`, without AI calls or login. It prints each source as work proceeds. Source failure details also appear on the website. Automatic collection checks due modules immediately at startup when scheduling is enabled; it no longer waits for the first timer tick. Full article-body crawling remains a separate rights-checked operation; active news connectors collect permitted feed/sitemap metadata.
 
@@ -54,4 +56,4 @@ python -m collector collect
 python -m collector brief
 ```
 
-Windows distribution is cross-built with `GOOS=windows GOARCH=amd64 go build -o dist/pat-intelligence.exe ./cmd/pat`, then `python scripts/package.py`. The app serves localhost by default; source keys stay on the backend. Generated working databases are ignored. Run `python setup_admin.py` before starting the Go application directly. The Windows launcher handles this automatically.
+Windows distribution is cross-built as a GUI application with `GOOS=windows GOARCH=amd64 go build -ldflags "-H=windowsgui" -o dist/pat-intelligence.exe ./cmd/pat`, then `python scripts/package.py`. The app serves localhost, opens the browser, performs first-administrator setup in the browser, and keeps source keys in the local backend. Generated working databases are ignored.

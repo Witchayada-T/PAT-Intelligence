@@ -1,6 +1,89 @@
-/* Hide private controls, while server middleware remains the authority. */
-window.PATReady=(async()=>{const form=document.getElementById('login-form');form.onsubmit=async e=>{e.preventDefault();const button=form.querySelector('button');button.disabled=true;document.getElementById('login-error').textContent='';try{const r=await fetch('/api/auth/login',{method:'POST',headers:{'X-PAT-Request':'local','Content-Type':'application/json'},body:JSON.stringify({username:document.getElementById('login-user').value,password:document.getElementById('login-password').value})});if(!r.ok)throw Error('เข้าสู่ระบบไม่สำเร็จ ตรวจชื่อ รหัสผ่าน หรือรอแล้วลองอีกครั้ง');document.getElementById('login-password').value='';location.reload()}catch(e){document.getElementById('login-error').textContent=e.message}finally{button.disabled=false}};
-try{const r=await fetch('/api/auth/status');const d=await r.json();window.PATAuthenticated=d.authenticated;if(!d.authenticated){document.getElementById('login-screen').hidden=false;document.getElementById('hosted-setup').hidden=!(d.setup_needed&&d.setup_available);if(d.setup_needed&&d.setup_available)document.getElementById('local-setup-hint').textContent='ผู้ดูแลสร้างบัญชีครั้งแรกด้านล่าง จากนั้นสร้างบัญชีให้ผู้ใช้งาน';return}window.PATRole=d.user.role;window.PATUsername=d.user.username;document.getElementById('signed-in').textContent=d.user.username+' · '+(d.user.role==='admin'?'ผู้ดูแล':'ผู้ใช้งาน')+(d.demo?' · สาธิตในเครื่อง':'');if(d.user.role!=='admin'){for(const view of ['settings','accounts','support','archive','analysis','reports'])document.querySelector('[data-view="'+view+'"]').hidden=true;document.getElementById('collect').hidden=true;for(const b of document.querySelectorAll('[data-admin-only]'))b.hidden=true}document.getElementById('app-shell').hidden=false}catch{document.getElementById('login-screen').hidden=false;document.getElementById('login-error').textContent='เชื่อมต่อโปรแกรม PAT ไม่ได้'}
+/* Authentication and first-time setup for the local Windows application. */
+const loginForm=document.getElementById('login-form');
+const setupForm=document.getElementById('setup-form');
+const setupPanel=document.getElementById('first-setup');
+
+loginForm.onsubmit=async event=>{
+  event.preventDefault();
+  const button=loginForm.querySelector('button');
+  button.disabled=true;
+  document.getElementById('login-error').textContent='';
+  try{
+    const response=await fetch('/api/auth/login',{
+      method:'POST',
+      headers:{'X-PAT-Request':'local','Content-Type':'application/json'},
+      body:JSON.stringify({
+        username:document.getElementById('login-user').value,
+        password:document.getElementById('login-password').value
+      })
+    });
+    if(!response.ok)throw Error('เข้าสู่ระบบไม่สำเร็จ ตรวจชื่อ รหัสผ่าน หรือรอแล้วลองอีกครั้ง');
+    document.getElementById('login-password').value='';
+    location.reload();
+  }catch(error){
+    document.getElementById('login-error').textContent=error.message;
+  }finally{
+    button.disabled=false;
+  }
+};
+
+window.PATReady=(async()=>{
+  try{
+    const response=await fetch('/api/auth/status');
+    const data=await response.json();
+    window.PATAuthenticated=data.authenticated;
+    if(!data.authenticated){
+      document.getElementById('login-screen').hidden=false;
+      const firstSetup=data.setup_needed&&data.setup_available;
+      loginForm.hidden=firstSetup;
+      setupPanel.hidden=!firstSetup;
+      document.getElementById('local-setup-hint').textContent=firstSetup
+        ?'ตั้งค่าผู้ดูแลครั้งแรกในหน้านี้ แล้วโปรแกรมจะเข้าสู่ระบบให้ทันที'
+        :'เข้าสู่ระบบด้วยบัญชีที่ผู้ดูแลสร้างให้';
+      return;
+    }
+    window.PATRole=data.user.role;
+    window.PATUsername=data.user.username;
+    document.getElementById('signed-in').textContent=data.user.username+' · '+(data.user.role==='admin'?'ผู้ดูแล':'ผู้ใช้งาน')+(data.demo?' · สาธิตในเครื่อง':'');
+    if(data.user.role!=='admin'){
+      for(const view of ['settings','accounts','support','archive','analysis','reports'])document.querySelector('[data-view="'+view+'"]').hidden=true;
+      document.getElementById('collect').hidden=true;
+      for(const button of document.querySelectorAll('[data-admin-only]'))button.hidden=true;
+    }
+    document.getElementById('app-shell').hidden=false;
+  }catch{
+    document.getElementById('login-screen').hidden=false;
+    document.getElementById('login-error').textContent='เชื่อมต่อโปรแกรม PAT ไม่ได้';
+  }
 })();
 
-document.getElementById('setup-form').onsubmit=async e=>{e.preventDefault();const error=document.getElementById('setup-error');const password=document.getElementById('setup-password').value;error.textContent='';if(password!==document.getElementById('setup-confirm').value){error.textContent='รหัสผ่านยืนยันไม่ตรงกัน';return}const b=e.target.querySelector('button');b.disabled=true;try{const r=await fetch('/api/auth/setup',{method:'POST',headers:{'X-PAT-Request':'local','Content-Type':'application/json'},body:JSON.stringify({setup_token:document.getElementById('setup-token').value,username:document.getElementById('setup-user').value,password})});if(!r.ok)throw Error('ตั้งค่าไม่สำเร็จ ตรวจโทเคน ชื่อและรหัสผ่าน หรืออาจมีผู้ดูแลแล้ว');for(const id of ['setup-token','setup-password','setup-confirm'])document.getElementById(id).value='';location.reload()}catch(e){error.textContent=e.message}finally{b.disabled=false}};
+setupForm.onsubmit=async event=>{
+  event.preventDefault();
+  const error=document.getElementById('setup-error');
+  const password=document.getElementById('setup-password').value;
+  error.textContent='';
+  if(password!==document.getElementById('setup-confirm').value){
+    error.textContent='รหัสผ่านยืนยันไม่ตรงกัน';
+    return;
+  }
+  const button=setupForm.querySelector('button');
+  button.disabled=true;
+  try{
+    const response=await fetch('/api/auth/setup',{
+      method:'POST',
+      headers:{'X-PAT-Request':'local','Content-Type':'application/json'},
+      body:JSON.stringify({
+        username:document.getElementById('setup-user').value,
+        password
+      })
+    });
+    if(!response.ok)throw Error('สร้างผู้ดูแลไม่สำเร็จ ตรวจชื่อและรหัสผ่าน หรืออาจมีผู้ดูแลแล้ว');
+    document.getElementById('setup-password').value='';
+    document.getElementById('setup-confirm').value='';
+    location.reload();
+  }catch(problem){
+    error.textContent=problem.message;
+  }finally{
+    button.disabled=false;
+  }
+};

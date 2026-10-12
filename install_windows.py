@@ -14,6 +14,14 @@ SOURCE_ROOT = Path(__file__).resolve().parent
 ARCHIVE = SOURCE_ROOT / "downloads" / "PAT-Intelligence-Windows.zip"
 MANIFEST = SOURCE_ROOT / "release" / "windows.sha256"
 DEFAULT_TARGET = Path("C:/PAT")
+LEGACY_LAUNCHERS = (
+    "setup_admin.py",
+    "Start-PAT.bat",
+    "Start-PAT-Quiet.bat",
+    "Open-PAT.vbs",
+    "Stop-PAT.vbs",
+    "launch_pat.py",
+)
 
 
 def validate_archive(archive: Path, manifest: Path) -> None:
@@ -79,6 +87,12 @@ def install(target: Path) -> Path:
                 else:
                     shutil.copy2(source, destination)
                 installed.append(relative)
+            for name in LEGACY_LAUNCHERS:
+                obsolete = target / name
+                if obsolete.is_file():
+                    saved = backup / "legacy-launchers" / name
+                    saved.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.move(obsolete, saved)
         except Exception:
             for relative in reversed(installed):
                 saved = backup / relative
@@ -96,7 +110,7 @@ def main() -> int:
     installed = install(target)
     print(f"Installed verified Windows application to: {installed}")
     print("Existing data, accounts, approvals and local source settings were preserved.")
-    print(f"Next: open {installed} and run Start-PAT.bat")
+    print(f"Next: open {installed} and double-click pat-intelligence.exe")
     return 0
 
 

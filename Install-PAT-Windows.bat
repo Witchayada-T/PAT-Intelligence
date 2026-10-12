@@ -19,5 +19,5 @@ if errorlevel 1 (
 )
 echo.
 echo PAT Intelligence is ready in C:\PAT.
-echo Open C:\PAT and run Start-PAT.bat.
+echo Open C:\PAT and double-click pat-intelligence.exe.
 pause

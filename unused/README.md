@@ -6,6 +6,7 @@ These files are retained for reference only. Use the single current package: ../
 - hosting/docs/: archived VPS, Render and free-hosting research.
 - hosting/packages/: old Docker package.
 - platforms/: archived non-Windows launchers.
+- legacy-launchers/: superseded administrator-setup, BAT and VBS launch helpers.
 - updates/: superseded update/bootstrap/encoding ZIPs.
 - data/: standalone historical-discovery exports.
 - reports/: previous collection reports.

@@ -5,6 +5,7 @@ from datetime import datetime
 BASE='https://raw.githubusercontent.com/Witchayada-T/PAT-Intelligence/main/'
 ROOT=Path(__file__).resolve().parent
 PACKAGE='downloads/PAT-Intelligence-Windows.zip'
+LEGACY_LAUNCHERS=('setup_admin.py','Start-PAT.bat','Start-PAT-Quiet.bat','Open-PAT.vbs','Stop-PAT.vbs','launch_pat.py')
 
 def source_merge(old,new):
  by_name={item['name']:item for item in old}
@@ -54,13 +55,17 @@ def main():
      target.write_text(json.dumps(merged,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     else:shutil.copy2(source,target)
     installed.append(relative)
+   for name in LEGACY_LAUNCHERS:
+    obsolete=ROOT/name
+    if obsolete.is_file():
+     saved=backup/'legacy-launchers'/name;saved.parent.mkdir(parents=True,exist_ok=True);shutil.move(obsolete,saved)
   except Exception:
    for relative in reversed(installed):
     saved=backup/relative;target=ROOT/relative
     if saved.exists():shutil.copy2(saved,target)
     elif target.exists():target.unlink()
    raise
- print('Update installed. Start Start-PAT.bat, then refresh the browser with Ctrl+F5.')
+ print('Update installed. Double-click pat-intelligence.exe, then refresh the browser with Ctrl+F5.')
  print('Existing source activation/access settings preserved; new reference entries added.')
  print('Backup:',backup)
 

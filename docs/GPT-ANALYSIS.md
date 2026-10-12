@@ -7,7 +7,7 @@ The browser sends an article ID to the local Go application. Python calls OpenAI
 1. Create an API key in your OpenAI API account. A ChatGPT subscription/login is not an API key and does not establish API billing access.
 2. Open Windows **Edit environment variables for your account**. Add `PAT_GPT_API_KEY` with the key locally; never paste it into chat, Git or the browser app.
 3. Optionally add `PAT_GPT_MODEL` (default `gpt-5-mini`, availability must be verified for your account) , `PAT_GPT_DAILY_LIMIT` (default 20 attempted requests/day overall, Bangkok timezone) and `PAT_GPT_USER_DAILY_LIMIT` (default 5 per account).
-4. Close the old terminal, restart Start-PAT.bat, and open GPT / ตรวจทาน. It shows only whether a key is present, never the value.
+4. Close PAT Intelligence from บัญชีของฉัน, double-click pat-intelligence.exe again, and open GPT / ตรวจทาน. It shows only whether a key is present, never the value.
 5. Open a story and click วิเคราะห์ด้วย GPT. This makes a paid API request; configure provider-side spending controls. The request-count cap is not a monetary spending guarantee.
 
 The environment variables must belong to the Windows account that opens PAT Intelligence. A different Windows account does not automatically inherit them. Never publish credentials or copy them into application files.

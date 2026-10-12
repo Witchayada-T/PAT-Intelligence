@@ -6,12 +6,14 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"html"
 	"log"
 	"net"
 	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
@@ -26,6 +28,7 @@ type app struct {
 	last         string
 	authEnabled  bool
 	sessions     map[string]session
+	shutdown     chan struct{}
 }
 
 func (a *app) command(args ...string) ([]byte, error) {
@@ -35,6 +38,7 @@ func (a *app) command(args ...string) ([]byte, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, a.python, append([]string{"-X", "utf8", "-m", "collector"}, args...)...)
+	hideProcess(cmd)
 	cmd.Dir = a.root
 	// Python pipes can default to Windows legacy encodings; HTTP JSON is UTF-8.
 	cmd.Env = append(os.Environ(), "PYTHONIOENCODING=utf-8", "PYTHONUTF8=1")
@@ -487,6 +491,26 @@ func (a *app) handler() http.Handler {
 		w.Header().Set("Content-Disposition", "attachment; filename=PAT-OpenAI-Guide.pdf")
 		http.ServeFile(w, r, filepath.Join(a.root, "docs", "PAT-OpenAI-Registration-and-Connection-Guide.pdf"))
 	})
+	mux.HandleFunc("/api/shutdown", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != "POST" || r.Header.Get("X-PAT-Request") != "local" || !localRequest(r) {
+			respond(w, 403, map[string]string{"error": "Invalid local shutdown request"})
+			return
+		}
+		if userOf(r).Role != "admin" {
+			respond(w, 403, map[string]string{"error": "Administrator access required"})
+			return
+		}
+		respond(w, 202, map[string]bool{"stopping": true})
+		if a.shutdown != nil {
+			go func() {
+				time.Sleep(150 * time.Millisecond)
+				select {
+				case a.shutdown <- struct{}{}:
+				default:
+				}
+			}()
+		}
+	})
 	mux.Handle("/", http.FileServer(http.Dir(filepath.Join(a.root, "web"))))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !a.allowedHost(r.Host) {
@@ -546,18 +570,82 @@ func (a *app) scheduledCollection() {
 		a.last = "Completed: " + string(out)
 	}
 }
+
+func running(url string) bool {
+	client := &http.Client{Timeout: 800 * time.Millisecond}
+	response, err := client.Get(url + "/api/auth/status")
+	if err != nil {
+		return false
+	}
+	response.Body.Close()
+	return response.StatusCode == http.StatusOK
+}
+
+func browserURL(address string) string {
+	host, port, err := net.SplitHostPort(address)
+	if err != nil {
+		return "http://127.0.0.1:8080"
+	}
+	if host == "" || host == "0.0.0.0" || host == "::" {
+		host = "127.0.0.1"
+	}
+	return "http://" + net.JoinHostPort(host, port)
+}
+
+func startupFailure(root string, err error) {
+	log.Printf("Startup failed: %v", err)
+	if runtime.GOOS != "windows" {
+		return
+	}
+	path := filepath.Join(root, "data", "startup-error.html")
+	body := "<!doctype html><meta charset=utf-8><title>PAT Intelligence</title><style>body{font:18px Segoe UI,sans-serif;max-width:720px;margin:60px auto;padding:24px;color:#14334b}div{padding:20px;border-left:5px solid #b45f06;background:#fff4df}code{background:#edf2f4;padding:2px 5px}</style><h1>เปิด PAT Intelligence ไม่สำเร็จ</h1><div>" + html.EscapeString(err.Error()) + "</div><p>ตรวจว่าได้ติดตั้ง Windows Python 3.11 ขึ้นไปและเลือก Add Python to PATH จากนั้นดับเบิลคลิก <code>pat-intelligence.exe</code> อีกครั้ง</p><p>รายละเอียดเพิ่มเติมอยู่ที่ <code>data\\pat-intelligence.log</code></p>"
+	if os.WriteFile(path, []byte(body), 0600) == nil {
+		openBrowser("file:///" + strings.ReplaceAll(filepath.ToSlash(path), " ", "%20"))
+	}
+}
+
 func main() {
-	root := flag.String("root", ".", "Project directory")
-	python := flag.String("python", "python3", "Python executable")
+	defaultRoot := "."
+	defaultPython := "python3"
+	defaultInterval := time.Duration(0)
+	if runtime.GOOS == "windows" {
+		defaultRoot = ""
+		defaultPython = "python"
+		defaultInterval = 5 * time.Minute
+	}
+	root := flag.String("root", defaultRoot, "Project directory")
+	python := flag.String("python", defaultPython, "Python executable")
 	listen := flag.String("listen", "127.0.0.1:8080", "Listen address; external binding requires protected reverse proxy")
 	hosts := flag.String("hosts", os.Getenv("PAT_ALLOWED_HOSTS"), "Comma-separated public hostnames")
-	interval := flag.Duration("collect-interval", 0, "Scheduled collection interval; 0 disables")
+	interval := flag.Duration("collect-interval", defaultInterval, "Scheduled collection interval; 0 disables")
 	flag.Parse()
-	absolute, err := filepath.Abs(*root)
+	selectedRoot := *root
+	if selectedRoot == "" {
+		executable, err := os.Executable()
+		if err != nil {
+			log.Fatal(err)
+		}
+		selectedRoot = filepath.Dir(executable)
+	}
+	absolute, err := filepath.Abs(selectedRoot)
 	if err != nil {
 		log.Fatal(err)
 	}
 	os.MkdirAll(filepath.Join(absolute, "data"), 0700)
+	if runtime.GOOS == "windows" {
+		if output, err := os.OpenFile(filepath.Join(absolute, "data", "pat-intelligence.log"), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0600); err == nil {
+			log.SetOutput(output)
+		}
+	}
+	url := browserURL(*listen)
+	if running(url) {
+		openBrowser(url)
+		return
+	}
+	if _, err := exec.LookPath(*python); err != nil {
+		startupFailure(absolute, fmt.Errorf("Windows Python 3.11+ was not found in PATH"))
+		return
+	}
 	allowed := []string{}
 	for _, host := range strings.Split(*hosts, ",") {
 		if host = strings.TrimSpace(host); host != "" {
@@ -565,12 +653,13 @@ func main() {
 		}
 	}
 
-	a := &app{root: absolute, python: *python, last: "No collection job started", hosts: allowed, authEnabled: true}
+	a := &app{root: absolute, python: *python, last: "No collection job started", hosts: allowed, authEnabled: true, shutdown: make(chan struct{}, 1)}
 	if _, err := os.Stat(filepath.Join(absolute, "data", "news.sqlite3")); os.IsNotExist(err) {
 		seed := filepath.Join(absolute, "seed", "collected-news.jsonl")
 		if _, err := os.Stat(seed); err == nil {
 			if _, err := a.command("import", seed); err != nil {
-				log.Fatal("Initial data import failed: ", err)
+				startupFailure(absolute, fmt.Errorf("initial data import failed: %w", err))
+				return
 			}
 		}
 	}
@@ -588,6 +677,26 @@ func main() {
 			}
 		}()
 	}
+	listener, err := net.Listen("tcp", *listen)
+	if err != nil {
+		startupFailure(absolute, fmt.Errorf("cannot start local application: %w", err))
+		return
+	}
+	server := &http.Server{Handler: a.handler(), ReadHeaderTimeout: 5 * time.Second}
+	errors := make(chan error, 1)
+	go func() { errors <- server.Serve(listener) }()
 	log.Printf("PAT Intelligence listening on %s", *listen)
-	log.Fatal((&http.Server{Addr: *listen, Handler: a.handler(), ReadHeaderTimeout: 5 * time.Second}).ListenAndServe())
+	openBrowser(url)
+	select {
+	case <-a.shutdown:
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		defer cancel()
+		if err := server.Shutdown(ctx); err != nil {
+			log.Printf("Shutdown error: %v", err)
+		}
+	case err := <-errors:
+		if err != nil && err != http.ErrServerClosed {
+			startupFailure(absolute, err)
+		}
+	}
 }

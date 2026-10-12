@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 	"unicode/utf8"
 )
 
@@ -198,13 +199,13 @@ func TestHostedSetupTokenGateAndUserCannotMutateEconomy(t *testing.T) {
 	root := t.TempDir()
 	os.MkdirAll(filepath.Join(root, "data"), 0700)
 	calls := 0
-	a := &app{root: root, authEnabled: true, runner: func(args ...string) ([]byte, error) {
+	a := &app{root: root, authEnabled: true, hosts: []string{"pat.example.org"}, runner: func(args ...string) ([]byte, error) {
 		calls++
 		return []byte(`{"id":1,"username":"owner","role":"admin"}`), nil
 	}}
 	t.Setenv("PAT_ADMIN_SETUP_TOKEN", "fixture-setup-token-32-characters-minimum")
 	request := func(body string) int {
-		r := httptest.NewRequest("POST", "http://localhost:8080/api/auth/setup", strings.NewReader(body))
+		r := httptest.NewRequest("POST", "https://pat.example.org/api/auth/setup", strings.NewReader(body))
 		r.Header.Set("X-PAT-Request", "local")
 		w := httptest.NewRecorder()
 		a.handler().ServeHTTP(w, r)
@@ -237,6 +238,52 @@ func TestHostedSetupTokenGateAndUserCannotMutateEconomy(t *testing.T) {
 	a.handler().ServeHTTP(w, r)
 	if w.Code != 400 {
 		t.Fatal("null JSON must return validation error")
+	}
+}
+
+func TestLocalFirstAdministratorNeedsNoSetupScript(t *testing.T) {
+	root := t.TempDir()
+	os.MkdirAll(filepath.Join(root, "data"), 0700)
+	a := &app{root: root, authEnabled: true, runner: func(args ...string) ([]byte, error) {
+		return []byte(`{"id":1,"username":"owner","role":"admin"}`), nil
+	}}
+	r := httptest.NewRequest("POST", "http://127.0.0.1:8080/api/auth/setup", strings.NewReader(`{"username":"owner","password":"Fixture owner password"}`))
+	r.RemoteAddr = "127.0.0.1:54321"
+	r.Header.Set("X-PAT-Request", "local")
+	w := httptest.NewRecorder()
+	a.handler().ServeHTTP(w, r)
+	if w.Code != 200 || len(w.Result().Cookies()) == 0 {
+		t.Fatal("local browser first-administrator setup failed")
+	}
+}
+
+func TestOnlyLocalAdministratorCanStopApplication(t *testing.T) {
+	a := &app{authEnabled: true, shutdown: make(chan struct{}, 1)}
+	sign := httptest.NewRecorder()
+	base := httptest.NewRequest("GET", "http://127.0.0.1:8080/", nil)
+	a.startSession(sign, base, identity{1, "owner", "admin"})
+	request := httptest.NewRequest("POST", "http://127.0.0.1:8080/api/shutdown", nil)
+	request.RemoteAddr = "127.0.0.1:54321"
+	request.Header.Set("X-PAT-Request", "local")
+	request.AddCookie(sign.Result().Cookies()[0])
+	response := httptest.NewRecorder()
+	a.handler().ServeHTTP(response, request)
+	if response.Code != 202 {
+		t.Fatalf("local administrator shutdown returned %d", response.Code)
+	}
+	select {
+	case <-a.shutdown:
+	case <-time.After(time.Second):
+		t.Fatal("shutdown signal not delivered")
+	}
+}
+
+func TestBrowserURLUsesSelectedLocalPort(t *testing.T) {
+	if got := browserURL("127.0.0.1:18083"); got != "http://127.0.0.1:18083" {
+		t.Fatalf("unexpected browser URL: %s", got)
+	}
+	if got := browserURL("0.0.0.0:8080"); got != "http://127.0.0.1:8080" {
+		t.Fatalf("unexpected wildcard browser URL: %s", got)
 	}
 }
 

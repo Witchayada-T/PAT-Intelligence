@@ -29,6 +29,7 @@ class WindowsInstallerTests(unittest.TestCase):
             target = root / "PAT"
             (target / "data").mkdir(parents=True)
             (target / "data" / "news.sqlite3").write_bytes(b"accounts-and-news")
+            (target / "Open-PAT.vbs").write_text("old launcher", encoding="utf-8")
             (target / "config").mkdir()
             (target / "config" / "sources.json").write_text(
                 json.dumps([{"name": "Thai PBS", "enabled": False, "feed_url": "https://custom.example/feed"}]),
@@ -38,7 +39,6 @@ class WindowsInstallerTests(unittest.TestCase):
                 source,
                 {
                     "pat-intelligence.exe": b"go-backend",
-                    "Start-PAT.bat": b"start",
                     "config/sources.json": json.dumps(
                         [{"name": "Thai PBS", "enabled": True, "feed_url": "https://new.example/feed"}]
                     ),
@@ -50,6 +50,13 @@ class WindowsInstallerTests(unittest.TestCase):
                 install_windows.install(target)
             self.assertEqual((target / "pat-intelligence.exe").read_bytes(), b"go-backend")
             self.assertEqual((target / "data" / "news.sqlite3").read_bytes(), b"accounts-and-news")
+            self.assertFalse((target / "Open-PAT.vbs").exists())
+            self.assertEqual(
+                next((target / ".pat-backups").glob("*/legacy-launchers/Open-PAT.vbs")).read_text(
+                    encoding="utf-8"
+                ),
+                "old launcher",
+            )
             settings = json.loads((target / "config" / "sources.json").read_text(encoding="utf-8"))
             self.assertFalse(settings[0]["enabled"])
             self.assertEqual(settings[0]["feed_url"], "https://custom.example/feed")

@@ -37,6 +37,13 @@ func localHost(r *http.Request) bool {
 	}
 	return host == "localhost" || host == "127.0.0.1" || host == "[::1]" || host == "::1"
 }
+func localRequest(r *http.Request) bool {
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err != nil {
+		return false
+	}
+	return net.ParseIP(strings.Trim(host, "[]")).IsLoopback()
+}
 func (a *app) startSession(w http.ResponseWriter, r *http.Request, u identity) error {
 	var raw [32]byte
 	if _, err := rand.Read(raw[:]); err != nil {
@@ -102,7 +109,8 @@ func (a *app) authRoutes(mux *http.ServeMux) {
 				}
 			}
 		}
-		respond(w, 200, map[string]any{"authenticated": ok, "user": u, "demo": !a.authEnabled, "setup_needed": setupNeeded, "setup_available": len(os.Getenv("PAT_ADMIN_SETUP_TOKEN")) >= 32})
+		setupAvailable := setupNeeded && (localRequest(r) || len(os.Getenv("PAT_ADMIN_SETUP_TOKEN")) >= 32)
+		respond(w, 200, map[string]any{"authenticated": ok, "user": u, "demo": !a.authEnabled, "setup_needed": setupNeeded, "setup_available": setupAvailable})
 	})
 	mux.HandleFunc("/api/auth/setup", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "POST" || r.Header.Get("X-PAT-Request") != "local" {
@@ -119,12 +127,14 @@ func (a *app) authRoutes(mux *http.ServeMux) {
 			respond(w, 400, map[string]string{"error": "Invalid setup request"})
 			return
 		}
-		expected := os.Getenv("PAT_ADMIN_SETUP_TOKEN")
-		wanted := sha256.Sum256([]byte(expected))
-		got := sha256.Sum256([]byte(req.Token))
-		if len(expected) < 32 || subtle.ConstantTimeCompare(wanted[:], got[:]) != 1 {
-			respond(w, 403, map[string]string{"error": "Hosting setup token required"})
-			return
+		if !localRequest(r) {
+			expected := os.Getenv("PAT_ADMIN_SETUP_TOKEN")
+			wanted := sha256.Sum256([]byte(expected))
+			got := sha256.Sum256([]byte(req.Token))
+			if len(expected) < 32 || subtle.ConstantTimeCompare(wanted[:], got[:]) != 1 {
+				respond(w, 403, map[string]string{"error": "Hosting setup token required"})
+				return
+			}
 		}
 		out, err := a.jsonCommand("auth", map[string]string{"action": "bootstrap", "username": req.Username, "password": req.Password})
 		if err != nil {

@@ -60,8 +60,8 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
   <div class="steps">
     <article class="step"><strong>เตรียม Windows Python</strong><p>ติดตั้ง Python 3.11 ขึ้นไป และเลือก <b>Add Python to PATH</b> ในหน้าติดตั้ง</p></article>
     <article class="step"><strong>แตก ZIP ไปที่ C:\PAT</strong><p>ใช้ไฟล์ <code>PAT-Intelligence-Windows.zip</code> เพียงไฟล์เดียว และแตกไฟล์ทั้งหมดออกมา</p></article>
-    <article class="step"><strong>เปิด Start-PAT.bat</strong><p>สร้างชื่อผู้ดูแลภาษาอังกฤษหรือตัวเลข 3–64 ตัว และรหัสผ่านอย่างน้อย 12 ตัวอักษร</p></article>
-    <article class="step"><strong>เข้าสู่ระบบ</strong><p>เมื่อโปรแกรมพร้อม เบราว์เซอร์จะเปิด <code>http://127.0.0.1:8080</code></p></article>
+    <article class="step"><strong>เปิด pat-intelligence.exe</strong><p>ดับเบิลคลิกไฟล์เดียวนี้ โปรแกรมจะเปิดเบราว์เซอร์ที่ <code>http://127.0.0.1:8080</code> อัตโนมัติ</p></article>
+    <article class="step"><strong>สร้างผู้ดูแลในหน้าเว็บ</strong><p>ครั้งแรกให้สร้างชื่อผู้ดูแลภาษาอังกฤษหรือตัวเลข 3–64 ตัว และรหัสผ่านอย่างน้อย 12 ตัวอักษร แล้วระบบจะเข้าสู่ระบบให้</p></article>
     <article class="step"><strong>เพิ่มเครื่องมือนำเข้า เมื่อจำเป็น</strong><p>เปิด <code>Install-Import-Tools.bat</code> หนึ่งครั้ง หากต้องใช้ Excel หรือ PDF</p></article>
   </div>
   <div class="callout warning"><strong>เก็บข้อมูลสำคัญไว้ในเครื่อง</strong><p>ห้ามส่งรหัสผ่าน คีย์ AI หรือโฟลเดอร์ <code>C:\PAT\data</code> ในแชตหรือเก็บใน GitHub</p></div>
@@ -69,11 +69,10 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
 
 <section id="daily">
   <div class="section-head"><span class="number">3</span><h2>เปิดใช้ในแต่ละวัน</h2></div>
-  <div class="flow" aria-label="ขั้นตอนใช้งานประจำวัน"><span>ดับเบิลคลิก<br><b>Open-PAT.vbs</b></span><b>→</b><span>เบราว์เซอร์<br>เปิดอัตโนมัติ</span><b>→</b><span>เข้าสู่ระบบ</span><b>→</b><span>อ่านแดชบอร์ด<br>และข่าว</span></div>
+  <div class="flow" aria-label="ขั้นตอนใช้งานประจำวัน"><span>ดับเบิลคลิก<br><b>pat-intelligence.exe</b></span><b>→</b><span>เบราว์เซอร์<br>เปิดอัตโนมัติ</span><b>→</b><span>เข้าสู่ระบบ</span><b>→</b><span>อ่านแดชบอร์ด<br>และข่าว</span></div>
   <table class="file-table"><thead><tr><th>ไฟล์</th><th>ใช้เมื่อใด</th></tr></thead><tbody>
-    <tr><td><code>Open-PAT.vbs</code></td><td>เปิดแอปตามปกติ โดยไม่แสดงหน้าต่างคำสั่ง</td></tr>
-    <tr><td><code>Stop-PAT.vbs</code></td><td>หยุดแอปก่อนสำรองข้อมูลหรือปิดเครื่อง</td></tr>
-    <tr><td><code>Start-PAT.bat</code></td><td>ตั้งค่าครั้งแรก หรือเปิดเพื่ออ่านข้อความผิดพลาดโดยละเอียด</td></tr>
+    <tr><td><code>pat-intelligence.exe</code></td><td>เปิดแอปและเบราว์เซอร์ การดับเบิลคลิกซ้ำจะเปิดหน้าเว็บของโปรแกรมที่ทำงานอยู่</td></tr>
+    <tr><td>ปุ่ม <b>ปิดโปรแกรม PAT</b></td><td>ผู้ดูแลใช้ปุ่มนี้ในเมนูบัญชีของฉัน ก่อนสำรองข้อมูลหรือปิดเครื่อง</td></tr>
     <tr><td><code>Check-Collector.bat</code></td><td>ตรวจสอบว่าตัวรวบรวมข่าวทำงานหรือไม่</td></tr>
     <tr><td><code>Update-PAT.bat</code></td><td>อัปเดตโปรแกรมโดยรักษาข้อมูลเดิม หลังปิด PAT Intelligence</td></tr>
   </tbody></table>
@@ -111,10 +110,10 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
 <section id="problems">
   <div class="section-head"><span class="number">7</span><h2>เมื่อใช้งานไม่ได้ ให้เริ่มตรงนี้</h2></div>
   <div class="trouble-grid">
-    <article class="trouble"><h3>ดับเบิลคลิกแล้วไม่เปิด</h3><p>เปิด <code>Start-PAT.bat</code> เพื่ออ่านข้อความผิดพลาด ตรวจว่า Windows Python 3.11+ ใช้งานได้</p></article>
-    <article class="trouble"><h3>ขึ้นว่าเชื่อมต่อโปรแกรม PAT ไม่ได้</h3><p>เปิด <code>Open-PAT.vbs</code> อีกครั้ง ถ้ายังไม่ได้ให้ใช้ <code>Start-PAT.bat</code> และตรวจว่าพอร์ต 8080 ไม่ถูกโปรแกรมอื่นใช้</p></article>
+    <article class="trouble"><h3>ดับเบิลคลิกแล้วไม่เปิด</h3><p>ตรวจว่า Windows Python 3.11+ ใช้งานได้ แล้วเปิด <code>data\startup-error.html</code> หรือ <code>data\pat-intelligence.log</code> เพื่ออ่านสาเหตุ</p></article>
+    <article class="trouble"><h3>ขึ้นว่าเชื่อมต่อโปรแกรม PAT ไม่ได้</h3><p>ดับเบิลคลิก <code>pat-intelligence.exe</code> อีกครั้ง หากยังไม่ได้ ให้ตรวจไฟล์บันทึกด้านบนและตรวจว่าพอร์ต 8080 ไม่ถูกโปรแกรมอื่นใช้</p></article>
     <article class="trouble"><h3>ข่าวไม่อัปเดต</h3><p>เปิด <code>Check-Collector.bat</code> แล้วดูผลใน <code>data\collector-check.json</code> ความล้มเหลวของบางแหล่งไม่ลบข่าวเดิม</p></article>
-    <article class="trouble"><h3>ลืมรหัสผ่านผู้ดูแล</h3><p>หยุดแอป เปิด terminal ใน <code>C:\PAT</code> แล้วรัน <code>python setup_admin.py --reset</code></p></article>
+    <article class="trouble"><h3>ลืมรหัสผ่านผู้ดูแล</h3><p>กู้คืนจากสำเนา <code>C:\PAT\data</code> ที่ควบคุมสิทธิ หรือติดต่อผู้ดูแลทางเทคนิค การรีเซ็ตรหัสผ่านจะไม่เปิดไว้ในหน้าเว็บสาธารณะ</p></article>
   </div>
   <h3>คำถามที่พบบ่อย</h3>
   <details><summary>ต้องเปิด Ubuntu หรือ Docker หรือไม่?</summary><p>ไม่ต้อง แอป Windows ใช้ไฟล์ Go executable และ Windows Python โดยตรง</p></details>
@@ -126,10 +125,10 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
 <section id="backup">
   <div class="section-head"><span class="number">8</span><h2>สำรองและอัปเดตอย่างปลอดภัย</h2></div>
   <div class="steps">
-    <article class="step"><strong>หยุดโปรแกรม</strong><p>ดับเบิลคลิก <code>Stop-PAT.vbs</code> ก่อนคัดลอกข้อมูล</p></article>
+    <article class="step"><strong>หยุดโปรแกรม</strong><p>ผู้ดูแลเปิดเมนูบัญชีของฉัน แล้วกด <b>ปิดโปรแกรม PAT</b> ก่อนคัดลอกข้อมูล</p></article>
     <article class="step"><strong>สำรองโฟลเดอร์ data</strong><p>คัดลอก <code>C:\PAT\data</code> ไปยังพื้นที่ที่ควบคุมสิทธิ เพราะมีบัญชีและเอกสารนำเข้า</p></article>
     <article class="step"><strong>อัปเดตโปรแกรม</strong><p>เปิด <code>Update-PAT.bat</code> หรือใช้ตัวติดตั้งจาก Git โดยไม่ลบโฟลเดอร์ data</p></article>
-    <article class="step"><strong>เปิดและตรวจผล</strong><p>เปิดด้วย <code>Open-PAT.vbs</code> แล้วตรวจข่าว บัญชี และผลที่อนุมัติว่ายังอยู่ครบ</p></article>
+    <article class="step"><strong>เปิดและตรวจผล</strong><p>ดับเบิลคลิก <code>pat-intelligence.exe</code> แล้วตรวจข่าว บัญชี และผลที่อนุมัติว่ายังอยู่ครบ</p></article>
   </div>
 </section>
 

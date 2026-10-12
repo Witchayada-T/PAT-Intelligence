@@ -4,9 +4,9 @@ The economic module extends the existing Go/Python/SQLite app. The active releas
 
 ## Windows
 
-Use the single `downloads/PAT-Intelligence-Windows.zip`, or close the app and run `Update-PAT.bat` in an existing installation. `Start-PAT.bat` invokes `setup_admin.py` on first launch, privately prompts for the sole admin username/password, then starts the application. Passwords must be 12–200 characters; accounts use salted PBKDF2-SHA256 hashes (600,000 iterations). Existing data is preserved. For Excel/PDF imports, run `Install-Import-Tools.bat` once. No Docker is required.
+Use the single `downloads/PAT-Intelligence-Windows.zip`, or close the app and run `Update-PAT.bat` in an existing installation. Double-click `pat-intelligence.exe`; the browser opens automatically and presents first-time administrator setup when no administrator exists. Passwords must be 12–200 characters; accounts use salted PBKDF2-SHA256 hashes (600,000 iterations). Existing data is preserved. For Excel/PDF imports, run `Install-Import-Tools.bat` once. No Docker is required.
 
-Sign in as admin and create accounts in จัดการผู้ใช้. Give initial credentials privately; users change their password in บัญชีของฉัน. Admin can disable/re-enable users, which invalidates their sessions. Local admin recovery: close the app, run `python setup_admin.py --reset`, restart. Sessions expire after 12 hours and are invalidated by app restart. Login failures trigger per-account lockout after five failures for 15 minutes. Credentials and private request files never enter the distribution or Git.
+Sign in as admin and create accounts in จัดการผู้ใช้. Give initial credentials privately; users change their password in บัญชีของฉัน. Admin can disable/re-enable users, which invalidates their sessions. Sessions expire after 12 hours and are invalidated by app restart. Login failures trigger per-account lockout after five failures for 15 minutes. Credentials and private request files never enter the distribution or Git.
 
 ## Permissions
 
