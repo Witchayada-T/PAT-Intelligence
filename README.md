@@ -55,3 +55,13 @@ On Windows run `pat-intelligence.exe -root C:\path\to\PAT-Intelligence -python p
 ## Publisher page extraction
 
 `python -m collector enqueue /path/to/urls.jsonl` queues known public article URLs. Each JSONL line has `source` (matching the source register) and `url`. `python -m collector crawl --limit 20` processes enabled page sources, respecting robots.txt and a minimum delay. Configure `pages_enabled`, `page_hosts`, and `rights_basis` after verifying source permission. Only JSON-LD/OG headline, date and permitted description are extracted; article bodies and explicitly restricted articles are not collected. Completed URLs are skipped on resume; failed URLs are retried on the next run. This is a URL collector, not an internet search engine: automatic discovery/archive adapters remain blocked pending source access and schema verification.
+
+## Initial collected data
+
+Run `python scripts/collect_initial.py` for public headline/date/link acquisition and `python scripts/discover_archive.py` for resumable Thai PBS publisher-advertised archive URL discovery. Exports and exact coverage/error reports are in `downloads/`. Archive discovery URLs are not screened articles; modification dates are not publication dates. No full article pages are scraped by these scripts.
+
+Source preference: Thai PBS, Nation Thailand, Daily News, Bangkok Post, NYT, BBC. Preserve relevant international coverage even when Thai coverage exists; ranking is not a reason to discard additional evidence. Current collection is not semantic issue clustering. Unavailable or unverified sources remain explicit limitations.
+
+## Shared website / mobile deployment
+
+Dockerfile and compose.yaml package Python, Go and the mobile web interface together. Caddy provides HTTPS and pilot authentication; SQLite uses a persistent volume. See [deployment instructions](docs/DEPLOYMENT.md). The container seeds collected metadata only on a new volume. No public deployment or native mobile app is claimed.

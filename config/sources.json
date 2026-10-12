@@ -2,30 +2,20 @@
   {
     "name": "Thai PBS",
     "priority": 0,
-    "enabled": false,
-    "feed_url": null,
-    "rights_basis": null,
+    "enabled": true,
+    "feed_url": "https://www.thaipbs.or.th/sitemap/sitemap_news.xml",
+    "rights_basis": "Publisher public news sitemap metadata for local pilot; no full-text rights asserted",
     "pages_enabled": false,
     "page_hosts": [
       "www.thaipbs.or.th"
     ],
-    "page_delay_seconds": 2
-  },
-  {
-    "name": "Daily News",
-    "priority": 1,
-    "enabled": false,
-    "feed_url": null,
-    "rights_basis": null,
-    "pages_enabled": false,
-    "page_hosts": [
-      "www.dailynews.co.th"
-    ],
-    "page_delay_seconds": 2
+    "page_delay_seconds": 2,
+    "type": "news_sitemap",
+    "metadata_only": true
   },
   {
     "name": "Nation Thailand",
-    "priority": 2,
+    "priority": 1,
     "enabled": false,
     "feed_url": null,
     "rights_basis": null,
@@ -36,8 +26,66 @@
     "page_delay_seconds": 2
   },
   {
-    "name": "PAT",
+    "name": "Daily News",
+    "priority": 2,
+    "enabled": false,
+    "feed_url": null,
+    "rights_basis": null,
+    "pages_enabled": false,
+    "page_hosts": [
+      "www.dailynews.co.th"
+    ],
+    "page_delay_seconds": 2
+  },
+  {
+    "name": "Bangkok Post",
     "priority": 3,
+    "enabled": true,
+    "feed_url": "https://www.bangkokpost.com/rss/data/business.xml",
+    "rights_basis": "Publisher public RSS metadata for local pilot; no full-text or redistribution rights asserted",
+    "pages_enabled": false,
+    "page_hosts": [
+      "www.bangkokpost.com"
+    ],
+    "page_delay_seconds": 2,
+    "metadata_only": true
+  },
+  {
+    "name": "New York Times",
+    "priority": 4,
+    "enabled": false,
+    "feed_url": null,
+    "rights_basis": null,
+    "pages_enabled": false,
+    "page_hosts": [
+      "www.nytimes.com"
+    ],
+    "page_delay_seconds": 2
+  },
+  {
+    "name": "BBC World",
+    "priority": 5,
+    "enabled": true,
+    "feed_url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+    "rights_basis": "Publisher public RSS metadata for local pilot; no full-text or redistribution license asserted",
+    "pages_enabled": false,
+    "page_hosts": [
+      "www.bbc.com"
+    ],
+    "page_delay_seconds": 2,
+    "metadata_only": true
+  },
+  {
+    "name": "BBC Business",
+    "priority": 6,
+    "enabled": true,
+    "metadata_only": true,
+    "feed_url": "https://feeds.bbci.co.uk/news/business/rss.xml",
+    "rights_basis": "Publisher public RSS metadata for local pilot; no full-text or redistribution license asserted"
+  },
+  {
+    "name": "PAT",
+    "priority": 7,
     "enabled": false,
     "feed_url": null,
     "rights_basis": null,
@@ -48,50 +96,14 @@
     "page_delay_seconds": 2
   },
   {
-    "name": "BBC World",
-    "priority": 4,
-    "enabled": false,
-    "feed_url": "https://feeds.bbci.co.uk/news/world/rss.xml",
-    "rights_basis": null,
-    "pages_enabled": false,
-    "page_hosts": [
-      "www.bbc.com"
-    ],
-    "page_delay_seconds": 2
-  },
-  {
-    "name": "Bangkok Post",
-    "priority": 5,
-    "enabled": false,
-    "feed_url": null,
-    "rights_basis": null,
-    "pages_enabled": false,
-    "page_hosts": [
-      "www.bangkokpost.com"
-    ],
-    "page_delay_seconds": 2
-  },
-  {
     "name": "Global Times",
-    "priority": 6,
+    "priority": 8,
     "enabled": false,
     "feed_url": null,
     "rights_basis": null,
     "pages_enabled": false,
     "page_hosts": [
       "www.globaltimes.cn"
-    ],
-    "page_delay_seconds": 2
-  },
-  {
-    "name": "New York Times",
-    "priority": 7,
-    "enabled": false,
-    "feed_url": null,
-    "rights_basis": null,
-    "pages_enabled": false,
-    "page_hosts": [
-      "www.nytimes.com"
     ],
     "page_delay_seconds": 2
   }

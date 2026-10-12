@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+!.env.example
+data
+__pycache__
+**/__pycache__
+dist
+downloads/*
+!downloads/collected-news.jsonl
+tests
+docs

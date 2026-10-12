@@ -2,3 +2,7 @@ __pycache__/
 data/
 *.pyc
 dist/
+.env
+.env.*
+!.env.example
+downloads/thai-pbs-archive-discovery.jsonl

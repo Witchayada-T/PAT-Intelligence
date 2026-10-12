@@ -1,0 +1,35 @@
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    environment:
+      PAT_ALLOWED_HOSTS: ${PAT_DOMAIN:?Set PAT_DOMAIN in .env}
+    volumes:
+      - pat_data:/app/data
+    expose:
+      - "8080"
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+  proxy:
+    image: caddy:2.10.2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      PAT_DOMAIN: ${PAT_DOMAIN:?Set PAT_DOMAIN in .env}
+      PAT_USER: ${PAT_USER:?Set PAT_USER in .env}
+      PAT_PASSWORD_HASH: ${PAT_PASSWORD_HASH:?Set bcrypt hash in .env}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+volumes:
+  pat_data:
+  caddy_data:
+  caddy_config:

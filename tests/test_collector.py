@@ -33,3 +33,23 @@ class CollectorTests(unittest.TestCase):
   with self.assertRaises(ValueError): list(parse_feed(b'<!DOCTYPE x><rss/>',{}))
 
 if __name__=='__main__': unittest.main()
+
+class SitemapTests(unittest.TestCase):
+ def test_news_sitemap_preserves_thai_and_publication_time(self):
+  from collector.__main__ import parse_news_sitemap
+  body='''<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:n="http://www.google.com/schemas/sitemap-news/0.9"><url><loc>https://example.org/news</loc><n:news><n:title>ข่าวแหลมฉบัง</n:title><n:publication_date>2025-01-01T08:00:00+07:00</n:publication_date></n:news></url></urlset>'''.encode()
+  item=next(parse_news_sitemap(body,dict(name='Fixture',rights_basis='Test',feed_url='https://example.org/sitemap')))
+  self.assertEqual(item['title'],'ข่าวแหลมฉบัง')
+  self.assertEqual(item['published_at'],'2025-01-01T08:00:00+07:00')
+  self.assertEqual(item['excerpt'],'')
+ def test_gzip_response_supported_for_robots(self):
+  import gzip
+  from unittest.mock import patch
+  from collector.__main__ import fetch
+  class Response:
+   headers={'Content-Encoding':'gzip'}
+   def __enter__(self):return self
+   def __exit__(self,*args):pass
+   def read(self,limit):return gzip.compress(b'User-agent: *\nAllow: /')
+  with patch('urllib.request.urlopen',return_value=Response()):
+   self.assertEqual(fetch('https://example.org/robots.txt'),b'User-agent: *\nAllow: /')

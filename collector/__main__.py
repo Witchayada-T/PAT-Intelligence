@@ -2,6 +2,8 @@ import argparse
 import datetime as dt
 import email.utils
 import hashlib
+import gzip
+import io
 import json
 import re
 import sqlite3
@@ -92,6 +94,13 @@ def parse_feed(body, source):
     if child.tag.split('}')[-1]=='link' and child.get('rel','alternate')=='alternate': link=child.get('href','');break
   yield dict(url=link,publisher=source['name'],title=text(node,'title'),excerpt=re.sub('<[^>]*>','',text(node,'description') or text(node,'summary')),published_at=text(node,'pubDate') or text(node,'published') or text(node,'updated'),rights_basis=source['rights_basis'],provenance=source['feed_url'])
 
+def parse_news_sitemap(body,source):
+ if b'<!DOCTYPE' in body.upper() or b'<!ENTITY' in body.upper(): raise ValueError('XML declarations not supported')
+ root=ET.fromstring(body)
+ ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9','n':'http://www.google.com/schemas/sitemap-news/0.9'}
+ for entry in root.findall('s:url',ns):
+  yield dict(url=entry.findtext('s:loc',namespaces=ns),publisher=source['name'],title=entry.findtext('n:news/n:title',namespaces=ns),published_at=entry.findtext('n:news/n:publication_date',namespaces=ns),excerpt='',language='th',rights_basis=source['rights_basis'],provenance=source['feed_url'])
+
 def fetch(address):
  req=urllib.request.Request(address,headers={'User-Agent':USER_AGENT})
  for attempt in range(3):
@@ -99,6 +108,9 @@ def fetch(address):
    with urllib.request.urlopen(req,timeout=20) as response:
     body=response.read(5_000_001)
     if len(body)>5_000_000: raise ValueError('Response exceeds 5 MB')
+    if response.headers.get('Content-Encoding')=='gzip' or body.startswith(b'\x1f\x8b'):
+     with gzip.GzipFile(fileobj=io.BytesIO(body)) as compressed:body=compressed.read(5_000_001)
+     if len(body)>5_000_000:raise ValueError('Decompressed response exceeds 5 MB')
     return body
   except urllib.error.HTTPError as e:
    if e.code not in (429,500,502,503,504) or attempt==2: raise
@@ -109,10 +121,12 @@ def fetch(address):
 
 def collect(c, sources):
  failed=False
+ summary={'inserted':0,'updated':0,'duplicate':0,'outside_window':0,'disabled_sources':0,'failed_sources':0}
  for source in sorted(sources,key=lambda s:s.get('priority',100)):
   run=c.execute('INSERT INTO runs(source,started_at,status) VALUES(?,?,?)',(source['name'],now(),'running')).lastrowid;c.commit()
   try:
-   if not source.get('enabled'): status, detail='disabled','Pending endpoint and rights verification'
+   if not source.get('enabled'):
+    status, detail='disabled','Pending endpoint and rights verification';summary['disabled_sources']+=1
    else:
     if not source.get('rights_basis') or not source.get('feed_url'): raise ValueError('Feed and rights basis required')
     endpoint=source['feed_url']
@@ -122,13 +136,17 @@ def collect(c, sources):
     robots.parse(fetch(urllib.parse.urlunsplit((p.scheme,p.netloc,'/robots.txt','',''))).decode().splitlines())
     if not robots.can_fetch(USER_AGENT,endpoint): raise ValueError('robots.txt disallows collection')
     counts={}
-    for item in parse_feed(fetch(endpoint),source):
+    parser=parse_news_sitemap if source.get('type')=='news_sitemap' else parse_feed
+    for item in parser(fetch(endpoint),source):
+     if source.get('metadata_only'):item['excerpt']=''
      result=store(c,item);counts[result]=counts.get(result,0)+1
     status,detail='success',json.dumps(counts)
+    for key,value in counts.items():summary[key]=summary.get(key,0)+value
    c.execute('UPDATE runs SET finished_at=?,status=?,detail=? WHERE id=?',(now(),status,detail,run));c.commit()
   except Exception as e:
-   c.rollback();failed=True
+   c.rollback();failed=True;summary['failed_sources']+=1
    c.execute('UPDATE runs SET finished_at=?,status=?,detail=? WHERE id=?',(now(),'failed',str(e),run));c.commit()
+ print(json.dumps(summary,ensure_ascii=False))
  return failed
 
 def import_archive(c,path):

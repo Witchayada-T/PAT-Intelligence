@@ -7,22 +7,29 @@ import (
 	"flag"
 	"fmt"
 	"log"
+	"net"
 	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 	"sync"
 	"time"
 )
 
 type app struct {
 	root, python string
+	hosts        []string
+	runner       func(...string) ([]byte, error)
 	mu           sync.Mutex
 	busy         bool
 	last         string
 }
 
 func (a *app) command(args ...string) ([]byte, error) {
+	if a.runner != nil {
+		return a.runner(args...)
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, a.python, append([]string{"-m", "collector"}, args...)...)
@@ -144,8 +151,8 @@ func (a *app) handler() http.Handler {
 	})
 	mux.Handle("/", http.FileServer(http.Dir(filepath.Join(a.root, "web"))))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.Host != "127.0.0.1:8080" && r.Host != "localhost:8080" {
-			http.Error(w, "Local access only", 403)
+		if !a.allowedHost(r.Host) {
+			http.Error(w, "Host not allowed", 403)
 			return
 		}
 		w.Header().Set("X-Content-Type-Options", "nosniff")
@@ -153,16 +160,61 @@ func (a *app) handler() http.Handler {
 		mux.ServeHTTP(w, r)
 	})
 }
+func (a *app) allowedHost(host string) bool {
+	if host == "127.0.0.1:8080" || host == "localhost:8080" {
+		return true
+	}
+	name := host
+	if parsed, _, err := net.SplitHostPort(host); err == nil {
+		name = parsed
+	}
+	for _, allowed := range a.hosts {
+		if strings.EqualFold(name, allowed) {
+			return true
+		}
+	}
+	return false
+}
+func (a *app) scheduledCollection() {
+	a.mu.Lock()
+	if a.busy {
+		a.mu.Unlock()
+		return
+	}
+	a.busy = true
+	a.mu.Unlock()
+	out, err := a.command("collect")
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	a.busy = false
+	if err != nil {
+		a.last = "Failed: " + err.Error()
+	} else {
+		a.last = "Completed: " + string(out)
+	}
+}
 func main() {
 	root := flag.String("root", ".", "Project directory")
 	python := flag.String("python", "python3", "Python executable")
+	listen := flag.String("listen", "127.0.0.1:8080", "Listen address; external binding requires protected reverse proxy")
+	hosts := flag.String("hosts", os.Getenv("PAT_ALLOWED_HOSTS"), "Comma-separated public hostnames")
+	interval := flag.Duration("collect-interval", 0, "Scheduled collection interval; 0 disables")
 	flag.Parse()
 	absolute, err := filepath.Abs(*root)
 	if err != nil {
 		log.Fatal(err)
 	}
 	os.MkdirAll(filepath.Join(absolute, "data"), 0700)
-	a := &app{root: absolute, python: *python, last: "No collection job started"}
-	log.Print("PAT Intelligence local website: http://127.0.0.1:8080")
-	log.Fatal((&http.Server{Addr: "127.0.0.1:8080", Handler: a.handler(), ReadHeaderTimeout: 5 * time.Second}).ListenAndServe())
+	a := &app{root: absolute, python: *python, last: "No collection job started", hosts: strings.Split(*hosts, ",")}
+	if *interval > 0 {
+		go func() {
+			ticker := time.NewTicker(*interval)
+			defer ticker.Stop()
+			for range ticker.C {
+				a.scheduledCollection()
+			}
+		}()
+	}
+	log.Printf("PAT Intelligence listening on %s", *listen)
+	log.Fatal((&http.Server{Addr: *listen, Handler: a.handler(), ReadHeaderTimeout: 5 * time.Second}).ListenAndServe())
 }
