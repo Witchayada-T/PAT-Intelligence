@@ -53,3 +53,22 @@ class SitemapTests(unittest.TestCase):
    def read(self,limit):return gzip.compress(b'User-agent: *\nAllow: /')
   with patch('urllib.request.urlopen',return_value=Response()):
    self.assertEqual(fetch('https://example.org/robots.txt'),b'User-agent: *\nAllow: /')
+
+class CollectionFailureVisibilityTests(unittest.TestCase):
+ def test_success_survives_other_source_failure_with_visible_details(self):
+  import contextlib,io,urllib.error
+  from unittest.mock import patch
+  from collector.__main__ import collect
+  with tempfile.TemporaryDirectory() as tmp:
+   c=db(str(Path(tmp)/'mixed.db'))
+   sources=[dict(name='Working',enabled=True,feed_url='https://working.example/feed',rights_basis='Fixture metadata'),dict(name='Failed',enabled=True,feed_url='https://failed.example/feed',rights_basis='Fixture metadata')]
+   def transport(address):
+    if 'failed.example' in address:raise urllib.error.URLError('Fixture source unavailable')
+    if address.endswith('/robots.txt'):return b'User-agent: *\nAllow: /'
+    return b'<rss><channel><item><title>Thai shipping exports</title><link>https://working.example/news</link><pubDate>Wed, 01 Jan 2025 00:00:00 GMT</pubDate></item></channel></rss>'
+   stdout=io.StringIO();stderr=io.StringIO()
+   with patch('collector.__main__.fetch',side_effect=transport),contextlib.redirect_stdout(stdout),contextlib.redirect_stderr(stderr):failed=collect(c,sources)
+   self.assertTrue(failed);self.assertEqual(json.loads(stdout.getvalue())['inserted'],1)
+   self.assertEqual(c.execute('SELECT count(*) FROM articles').fetchone()[0],1)
+   row=c.execute("SELECT detail FROM runs WHERE source='Failed'").fetchone();self.assertIn('unavailable',row[0])
+   self.assertIn('Collecting: Working',stderr.getvalue());c.close()

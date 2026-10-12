@@ -42,7 +42,7 @@ func (a *app) command(args ...string) ([]byte, error) {
 	cmd.Stderr = &stderr
 	out, err := cmd.Output()
 	if err != nil {
-		return nil, fmt.Errorf("%v: %s", err, stderr.String())
+		return out, fmt.Errorf("%v: %s", err, stderr.String())
 	}
 	return out, nil
 }
@@ -410,7 +410,7 @@ func (a *app) handler() http.Handler {
 			defer a.mu.Unlock()
 			a.busy = false
 			if err != nil {
-				a.last = "Failed: " + err.Error()
+				a.last = "Failed: " + err.Error() + "\n" + string(out)
 			} else {
 				a.last = "Completed: " + string(out)
 			}
@@ -490,7 +490,7 @@ func (a *app) scheduledCollection() {
 	defer a.mu.Unlock()
 	a.busy = false
 	if err != nil {
-		a.last = "Failed: " + err.Error()
+		a.last = "Failed: " + err.Error() + "\n" + string(out)
 	} else {
 		a.last = "Completed: " + string(out)
 	}
@@ -520,6 +520,7 @@ func main() {
 	}
 	if *interval > 0 {
 		go func() {
+			a.scheduledCollection()
 			poll := *interval
 			if poll > 5*time.Minute {
 				poll = 5 * time.Minute

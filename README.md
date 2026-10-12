@@ -16,6 +16,12 @@ The package includes the launcher and `Update-PAT.bat`. Close the app and run th
 
 Alternative ZIPs and standalone exports are in `unused/`, for reference only. The single current download is in `downloads/`.
 
+## Startup or collector problems
+
+Run `Start-PAT.bat` from the full extracted Windows package. The launcher checks backend files and finds Windows Python (`python` or `py -3`), then gives Go the actual interpreter path. Startup errors stay visible instead of closing the window. Ubuntu/WSL Python is a separate runtime.
+
+If collection appears absent, run `Check-Collector.bat` in that same folder. It runs Python collection independently of the web server and saves `data/collector-check.json`, without AI calls or login. It prints each source as work proceeds. Source failure details also appear on the website. Automatic collection checks due modules immediately at startup when scheduling is enabled; it no longer waits for the first timer tick. Full article-body crawling remains a separate rights-checked operation; active news connectors collect permitted feed/sitemap metadata.
+
 ## Current capabilities and limits
 
 - Requirement-grounded industry screening: automotive/parts, electronics/data centers, petrochemicals/chemicals, food/agriculture, rubber, and the document's maritime/trade/port categories. Candidates are not approved impact assessments.

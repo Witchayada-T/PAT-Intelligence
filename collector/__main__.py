@@ -122,6 +122,7 @@ def collect(c, sources):
  for source in sorted(sources,key=lambda s:s.get('priority',100)):
   if source.get('kind') in ('reference','indicator_reference'):continue
   run=c.execute('INSERT INTO runs(source,started_at,status) VALUES(?,?,?)',(source['name'],now(),'running')).lastrowid;c.commit()
+  print('Collecting: '+source['name'],file=__import__('sys').stderr,flush=True)
   try:
    if not source.get('enabled'):
     status, detail='disabled','Pending endpoint and rights verification';summary['disabled_sources']+=1

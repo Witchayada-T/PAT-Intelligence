@@ -2,6 +2,7 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -199,5 +200,22 @@ func TestHostedSetupTokenGateAndUserCannotMutateEconomy(t *testing.T) {
 	a.handler().ServeHTTP(w, r)
 	if w.Code != 400 {
 		t.Fatal("null JSON must return validation error")
+	}
+}
+
+func TestPartialCollectionFailureKeepsSuccessfulSummary(t *testing.T) {
+	a := &app{runner: func(args ...string) ([]byte, error) {
+		switch args[0] {
+		case "monitor-due":
+			return []byte(`{"modules":["jetty_port"]}`), nil
+		case "collect":
+			return []byte(`{"inserted":3,"failed_sources":1}`), fmt.Errorf("one source failed")
+		default:
+			return []byte(`[]`), nil
+		}
+	}}
+	a.scheduledCollection()
+	if a.busy || !strings.Contains(a.last, `"inserted":3`) {
+		t.Fatal("partial success hidden or job stuck")
 	}
 }
