@@ -48,6 +48,31 @@ func TestLocalhostAllowedOnAnyLocalPort(t *testing.T) {
 		t.Fatal("unconfigured external host was accepted")
 	}
 }
+
+func TestUserGuideOpensInlineAndPdfDownloads(t *testing.T) {
+	root := t.TempDir()
+	os.MkdirAll(filepath.Join(root, "docs"), 0700)
+	os.WriteFile(filepath.Join(root, "docs", "PAT-User-Guide.html"), []byte("<h1>guide</h1>"), 0600)
+	os.WriteFile(filepath.Join(root, "docs", "PAT-User-Guide.pdf"), []byte("%PDF-fixture"), 0600)
+	a := &app{root: root}
+
+	htmlRequest := httptest.NewRequest("GET", "http://localhost:8080/api/user-guide", nil)
+	htmlResponse := httptest.NewRecorder()
+	a.handler().ServeHTTP(htmlResponse, htmlRequest)
+	if htmlResponse.Code != 200 || !strings.HasPrefix(htmlResponse.Header().Get("Content-Disposition"), "inline;") {
+		t.Fatal("HTML guide must open in the browser")
+	}
+	if !strings.Contains(htmlResponse.Header().Get("Content-Security-Policy"), "style-src 'unsafe-inline'") {
+		t.Fatal("standalone guide style policy missing")
+	}
+
+	pdfRequest := httptest.NewRequest("GET", "http://localhost:8080/api/user-guide?format=pdf", nil)
+	pdfResponse := httptest.NewRecorder()
+	a.handler().ServeHTTP(pdfResponse, pdfRequest)
+	if pdfResponse.Code != 200 || !strings.HasPrefix(pdfResponse.Header().Get("Content-Disposition"), "attachment;") {
+		t.Fatal("PDF guide must download")
+	}
+}
 func TestScheduledJobDoesNotDuplicateActiveJob(t *testing.T) {
 	calls := 0
 	a := &app{busy: true, runner: func(args ...string) ([]byte, error) {

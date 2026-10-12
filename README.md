@@ -35,7 +35,7 @@ If collection appears absent, run `Check-Collector.bat` in that same folder. It 
 
 ## AI connection and operator handover
 
-[Shareable user guide: AI connection and tokens (HTML)](docs/PAT-User-Guide-AI-and-Tokens.html) is self-contained and can be opened offline. A [Thai PDF copy](docs/PAT-User-Guide-AI-and-Tokens.pdf) is also included.
+[User-friendly Windows guide (HTML)](docs/PAT-User-Guide.html) opens offline and explains installation, daily use, dashboard sections, roles, AI usage, troubleshooting and backups. A [Thai PDF copy](docs/PAT-User-Guide.pdf) is also included.
 
 No AI connection is required now. The OpenAI adapter is on the backend; Claude needs a separate adapter before it can be selected. See [connection points](docs/AI-CONNECTION-POINTS.md) and the [shareable OpenAI registration/connection PDF](docs/PAT-OpenAI-Registration-and-Connection-Guide.pdf). Do not put API keys in chat, browser forms or Git.
 

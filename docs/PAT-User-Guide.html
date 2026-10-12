@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>เริ่มใช้ PAT Intelligence</title>
+<style>
+@page{size:A4;margin:14mm}
+:root{--navy:#102f46;--navy-2:#1d4a63;--teal:#08736f;--teal-soft:#e9f6f4;--paper:#fff;--canvas:#edf3f5;--line:#ccdbe1;--muted:#597080;--amber:#a86100;--amber-soft:#fff4df;--shadow:0 18px 50px rgba(16,47,70,.12)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--canvas);color:var(--navy);font-family:"Noto Sans Thai","Leelawadee UI","Tahoma",sans-serif;line-height:1.65}
+a{color:var(--teal);text-underline-offset:3px}.shell{display:grid;grid-template-columns:250px minmax(0,860px);justify-content:center;gap:30px;padding:26px}
+.side{position:sticky;top:20px;align-self:start;background:var(--navy);color:#fff;border-radius:20px;padding:24px;box-shadow:var(--shadow)}.brand{display:flex;align-items:center;gap:12px;margin-bottom:24px}.brand-mark{display:grid;place-items:center;width:48px;height:48px;border:1px solid rgba(255,255,255,.35);border-radius:14px;background:var(--teal);font-weight:800}.brand strong{display:block;letter-spacing:.08em}.brand small{color:#c9e1e5}.side nav{display:grid;gap:4px}.side nav a{color:#d9ebee;text-decoration:none;padding:8px 10px;border-radius:9px}.side nav a:hover,.side nav a:focus{background:rgba(255,255,255,.1);color:#fff}.side-note{margin:22px 0 0;padding-top:18px;border-top:1px solid rgba(255,255,255,.18);font-size:.86rem;color:#c9e1e5}
+main{background:var(--paper);border-radius:24px;box-shadow:var(--shadow);overflow:hidden}.hero{padding:54px 54px 42px;background:linear-gradient(145deg,#f8fcfc 0%,#e6f5f3 100%);border-bottom:1px solid var(--line)}.eyebrow{margin:0 0 10px;color:var(--teal);font-weight:800;letter-spacing:.08em}.hero h1{margin:0;max-width:700px;font-size:clamp(2rem,5vw,3.5rem);line-height:1.12}.hero>p{max-width:680px;color:var(--navy-2);font-size:1.08rem}.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}.button{display:inline-block;padding:11px 18px;border-radius:999px;background:var(--teal);color:#fff;text-decoration:none;font-weight:700}.button.secondary{background:#fff;color:var(--navy);border:1px solid var(--line)}
+.content{padding:12px 54px 56px}section{padding-top:36px;scroll-margin-top:20px}section+section{border-top:1px solid var(--line);margin-top:36px}.section-head{display:flex;align-items:center;gap:14px;margin-bottom:20px}.number{display:grid;place-items:center;flex:0 0 40px;height:40px;border-radius:12px;background:var(--teal);color:#fff;font-weight:800}.section-head h2{margin:0;font-size:1.55rem}.lead{color:var(--muted);max-width:700px}
+.path-grid,.card-grid,.trouble-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.path,.card,.trouble{border:1px solid var(--line);border-radius:16px;padding:20px;background:#fff}.path{border-top:5px solid var(--teal)}.path.admin{border-top-color:var(--navy-2)}.path h3,.card h3,.trouble h3{margin:0 0 7px;font-size:1.05rem}.path p,.card p,.trouble p{margin:0;color:var(--muted)}.role{display:inline-block;margin-bottom:12px;padding:3px 9px;border-radius:999px;background:var(--teal-soft);color:var(--teal);font-size:.8rem;font-weight:800}
+.steps{display:grid;gap:12px;counter-reset:steps}.step{position:relative;padding:18px 20px 18px 66px;border:1px solid var(--line);border-radius:16px;background:#fff;counter-increment:steps}.step:before{content:counter(steps);position:absolute;left:18px;top:18px;display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:var(--navy);color:#fff;font-weight:800}.step strong{display:block;margin-bottom:3px}.step p{margin:0;color:var(--muted)}
+code{background:#edf2f4;border:1px solid #dce6ea;padding:2px 7px;border-radius:6px;font-family:Consolas,monospace}.flow{display:flex;align-items:stretch;gap:8px;margin:20px 0;overflow:auto}.flow span{min-width:125px;padding:13px;border-radius:12px;background:var(--teal-soft);text-align:center;font-weight:700}.flow b{align-self:center;color:var(--teal)}
+.callout{margin:20px 0;padding:18px 20px;border-left:5px solid var(--teal);border-radius:10px;background:var(--teal-soft)}.callout.warning{border-left-color:var(--amber);background:var(--amber-soft)}.callout p{margin:4px 0}.file-table{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden;border:1px solid var(--line);border-radius:14px}.file-table th,.file-table td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.file-table th{background:#f2f7f8}.file-table tr:last-child td{border-bottom:0}
+.menu-card{display:grid;grid-template-columns:40px 1fr;gap:12px}.menu-icon{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--teal-soft);color:var(--teal);font-weight:800}.menu-card h3{margin:0}.menu-card p{grid-column:2;margin-top:-6px}
+details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;background:#fff}details+details{margin-top:9px}summary{cursor:pointer;font-weight:750}details p{margin:10px 0 2px;color:var(--muted)}
+.footer{padding:24px 54px;background:var(--navy);color:#d7e9ec}.footer strong{color:#fff}.print-only{display:none}
+@media(max-width:900px){.shell{display:block;padding:0}.side{position:static;border-radius:0;padding:16px 20px}.side nav,.side-note{display:none}.brand{margin:0}main{border-radius:0;box-shadow:none}.hero,.content,.footer{padding-left:24px;padding-right:24px}.path-grid,.card-grid,.trouble-grid{grid-template-columns:1fr}}
+@media(max-width:560px){.hero{padding-top:36px}.actions{display:grid}.button{text-align:center}.flow{display:grid}.flow b{transform:rotate(90deg);text-align:center}.file-table thead{display:none}.file-table,.file-table tbody,.file-table tr,.file-table td{display:block}.file-table tr+tr{border-top:1px solid var(--line)}.file-table td{border:0}.file-table td:first-child{padding-bottom:2px;font-weight:700}}
+@media print{body{background:#fff}.shell{display:block;padding:0}.side{display:none}main{box-shadow:none;border-radius:0}.hero,.content,.footer{padding-left:0;padding-right:0}.hero{padding-top:0}.actions{display:none}section{break-inside:auto}.path,.card,.trouble,.step,details{break-inside:avoid}.print-only{display:block}.footer{color:var(--navy);background:#fff;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="side">
+  <div class="brand"><div class="brand-mark">PAT</div><div><strong>INTELLIGENCE</strong><small>คู่มือเริ่มใช้งาน</small></div></div>
+  <nav aria-label="สารบัญ">
+    <a href="#roles">เลือกตามบทบาท</a><a href="#install">ติดตั้งครั้งแรก</a><a href="#daily">เปิดใช้ทุกวัน</a><a href="#dashboard">อ่านแดชบอร์ด</a><a href="#review">วิเคราะห์และอนุมัติ</a><a href="#ai">AI และโทเคน</a><a href="#problems">แก้ปัญหา</a><a href="#backup">สำรองข้อมูล</a>
+  </nav>
+  <p class="side-note">โปรแกรมทำงานในคอมพิวเตอร์ Windows เครื่องนี้ ข้อมูลไม่ถูกส่งไปยังเครื่องอื่นโดยอัตโนมัติ</p>
+</aside>
+<main>
+<header class="hero">
+  <p class="eyebrow">คู่มือฉบับง่าย · 12 ตุลาคม 2569</p>
+  <h1>เริ่มใช้ PAT Intelligence</h1>
+  <p>ตั้งแต่เปิดโปรแกรม ไปจนถึงอ่านข่าว วิเคราะห์ผลกระทบ และอนุมัติข้อมูล โดยใช้แอป Windows ในเครื่องเดียว</p>
+  <div class="actions">
+    <a class="button" href="http://127.0.0.1:8080/">เปิด PAT Intelligence</a>
+    <a class="button secondary" href="#daily">ดูวิธีเปิดใช้งาน</a>
+    <a class="button secondary" href="/api/user-guide?format=pdf">ดาวน์โหลด PDF</a>
+  </div>
+</header>
+<div class="content">
+
+<section id="roles">
+  <div class="section-head"><span class="number">1</span><h2>เริ่มจากบทบาทของคุณ</h2></div>
+  <div class="path-grid">
+    <article class="path admin"><span class="role">ผู้ดูแลระบบ</span><h3>ติดตั้งและดูแลข้อมูล</h3><p>สร้างบัญชีผู้ใช้ ตรวจข่าว นำเข้าเอกสาร แก้ไขผลวิเคราะห์ อนุมัติข้อมูล และสำรองโฟลเดอร์ data</p></article>
+    <article class="path"><span class="role">ผู้ใช้งาน</span><h3>อ่านและถามคำถาม</h3><p>เปิดภาพรวม อ่านข่าวที่เกี่ยวข้อง ดูผลที่อนุมัติแล้ว ถามผู้ช่วย PAT และติดตามงานที่ได้รับมอบหมาย</p></article>
+  </div>
+  <div class="callout"><strong>ใช้หลายคนบนคอมพิวเตอร์เดียวได้</strong><p>ผู้ดูแลสร้างบัญชีให้แต่ละคน แต่ถ้าติดตั้งในคอมพิวเตอร์คนละเครื่อง ข้อมูลและบัญชีจะแยกจากกัน</p></div>
+</section>
+
+<section id="install">
+  <div class="section-head"><span class="number">2</span><h2>ติดตั้งครั้งแรก — ผู้ดูแลทำครั้งเดียว</h2></div>
+  <div class="steps">
+    <article class="step"><strong>เตรียม Windows Python</strong><p>ติดตั้ง Python 3.11 ขึ้นไป และเลือก <b>Add Python to PATH</b> ในหน้าติดตั้ง</p></article>
+    <article class="step"><strong>แตก ZIP ไปที่ C:\PAT</strong><p>ใช้ไฟล์ <code>PAT-Intelligence-Windows.zip</code> เพียงไฟล์เดียว และแตกไฟล์ทั้งหมดออกมา</p></article>
+    <article class="step"><strong>เปิด Start-PAT.bat</strong><p>สร้างชื่อผู้ดูแลภาษาอังกฤษหรือตัวเลข 3–64 ตัว และรหัสผ่านอย่างน้อย 12 ตัวอักษร</p></article>
+    <article class="step"><strong>เข้าสู่ระบบ</strong><p>เมื่อโปรแกรมพร้อม เบราว์เซอร์จะเปิด <code>http://127.0.0.1:8080</code></p></article>
+    <article class="step"><strong>เพิ่มเครื่องมือนำเข้า เมื่อจำเป็น</strong><p>เปิด <code>Install-Import-Tools.bat</code> หนึ่งครั้ง หากต้องใช้ Excel หรือ PDF</p></article>
+  </div>
+  <div class="callout warning"><strong>เก็บข้อมูลสำคัญไว้ในเครื่อง</strong><p>ห้ามส่งรหัสผ่าน คีย์ AI หรือโฟลเดอร์ <code>C:\PAT\data</code> ในแชตหรือเก็บใน GitHub</p></div>
+</section>
+
+<section id="daily">
+  <div class="section-head"><span class="number">3</span><h2>เปิดใช้ในแต่ละวัน</h2></div>
+  <div class="flow" aria-label="ขั้นตอนใช้งานประจำวัน"><span>ดับเบิลคลิก<br><b>Open-PAT.vbs</b></span><b>→</b><span>เบราว์เซอร์<br>เปิดอัตโนมัติ</span><b>→</b><span>เข้าสู่ระบบ</span><b>→</b><span>อ่านแดชบอร์ด<br>และข่าว</span></div>
+  <table class="file-table"><thead><tr><th>ไฟล์</th><th>ใช้เมื่อใด</th></tr></thead><tbody>
+    <tr><td><code>Open-PAT.vbs</code></td><td>เปิดแอปตามปกติ โดยไม่แสดงหน้าต่างคำสั่ง</td></tr>
+    <tr><td><code>Stop-PAT.vbs</code></td><td>หยุดแอปก่อนสำรองข้อมูลหรือปิดเครื่อง</td></tr>
+    <tr><td><code>Start-PAT.bat</code></td><td>ตั้งค่าครั้งแรก หรือเปิดเพื่ออ่านข้อความผิดพลาดโดยละเอียด</td></tr>
+    <tr><td><code>Check-Collector.bat</code></td><td>ตรวจสอบว่าตัวรวบรวมข่าวทำงานหรือไม่</td></tr>
+    <tr><td><code>Update-PAT.bat</code></td><td>อัปเดตโปรแกรมโดยรักษาข้อมูลเดิม หลังปิด PAT Intelligence</td></tr>
+  </tbody></table>
+  <p class="lead">การรวบรวมข่าวตามรอบทำงานเมื่อแอปเปิดอยู่เท่านั้น ปิดแอปหรือปิดคอมพิวเตอร์แล้วงานจะหยุด และกลับมาทำต่อเมื่อเปิดครั้งถัดไป</p>
+</section>
+
+<section id="dashboard">
+  <div class="section-head"><span class="number">4</span><h2>เมนูไหนใช้ทำอะไร</h2></div>
+  <div class="card-grid">
+    <article class="card menu-card"><span class="menu-icon">01</span><h3>ภาพรวมผู้บริหาร</h3><p>เริ่มจากรายได้ ต้นทุน ปริมาณสินค้า และชื่อเสียง พร้อมหลักฐานและวันที่ตรวจทาน</p></article>
+    <article class="card menu-card"><span class="menu-icon">02</span><h3>โต๊ะนักวิเคราะห์</h3><p>ดูข่าวรอตรวจ ประเด็นเร่งด่วน และสถานะงานที่ต้องตัดสินใจ</p></article>
+    <article class="card menu-card"><span class="menu-icon">03</span><h3>ข่าวที่เกี่ยวข้อง</h3><p>ค้นข่าวตามคำสำคัญ เปิดต้นฉบับ และเลือกข่าวไปวิเคราะห์ โดยภาษาไทยแสดงก่อน</p></article>
+    <article class="card menu-card"><span class="menu-icon">04</span><h3>ตลาดและค่าระวาง</h3><p>แสดงการ์ดเฉพาะค่าที่ดึงได้ แหล่งที่ยังไม่มีตัวเลขจะอยู่ในลิงก์อ้างอิงให้เปิดตรวจเอง</p></article>
+    <article class="card menu-card"><span class="menu-icon">05</span><h3>ถามผู้ช่วย PAT</h3><p>เลือกหลักฐาน แล้วถามผลที่อาจเกิดกับ กทท. คำตอบเป็นฉบับร่างที่ต้องตรวจทาน</p></article>
+    <article class="card menu-card"><span class="menu-icon">06</span><h3>การดำเนินการ</h3><p>มอบหมายเจ้าของ กำหนดวันครบกำหนด บันทึกหลักฐาน และยืนยันงานที่เสร็จ</p></article>
+  </div>
+</section>
+
+<section id="review">
+  <div class="section-head"><span class="number">5</span><h2>จากข่าวไปสู่ข้อมูลที่อนุมัติ</h2></div>
+  <div class="flow" aria-label="กระบวนการตรวจทาน"><span>ข่าวและหลักฐาน</span><b>→</b><span>ฉบับร่างวิเคราะห์</span><b>→</b><span>ผู้ดูแลตรวจแก้</span><b>→</b><span>อนุมัติให้ผู้ใช้เห็น</span></div>
+  <div class="callout"><strong>อย่ารวมแรงกดดันบวกและลบเป็นตัวเลขเดียว</strong><p>ตรวจรายได้ ต้นทุน ปริมาณสินค้า และชื่อเสียงแยกกัน พร้อมทิศทาง ระยะเวลา ความมั่นใจ สมมติฐาน และข้อมูลที่ยังขาด</p></div>
+  <p>ตัวเลขประมาณการต้องมีฐานข้อมูล แหล่งอ้างอิง และสมมติฐานที่ชัดเจน ผลของ AI ไม่ใช่ข้อเท็จจริงด้านผลประกอบการจนกว่าจะผ่านการตรวจทาน</p>
+</section>
+
+<section id="ai">
+  <div class="section-head"><span class="number">6</span><h2>AI และโทเคนแบบเข้าใจง่าย</h2></div>
+  <div class="path-grid">
+    <article class="path"><span class="role">ไม่ใช้โทเคน</span><h3>รวบรวมและค้นข่าว</h3><p>การดึงข่าวด้วย Python การค้นข่าวที่เก็บไว้ การเปิดลิงก์ และการนำเข้าข้อมูลด้วยตนเองไม่เรียก GPT</p></article>
+    <article class="path admin"><span class="role">ใช้โทเคน</span><h3>กดขอให้ GPT วิเคราะห์</h3><p>ระบบเรียก API เมื่อผู้ใช้กดวิเคราะห์ สร้างรายงาน หรือถามผู้ช่วยผ่าน API เท่านั้น</p></article>
+  </div>
+  <div class="callout warning"><strong>ChatGPT subscription ไม่ใช่ API billing</strong><p>เมื่อต้องการเชื่อมอัตโนมัติ ผู้ดูแลต้องมี OpenAI API project และเก็บ <code>PAT_GPT_API_KEY</code> ใน Windows Environment Variables ห้ามใส่คีย์ในหน้าเว็บหรือ GitHub</p></div>
+</section>
+
+<section id="problems">
+  <div class="section-head"><span class="number">7</span><h2>เมื่อใช้งานไม่ได้ ให้เริ่มตรงนี้</h2></div>
+  <div class="trouble-grid">
+    <article class="trouble"><h3>ดับเบิลคลิกแล้วไม่เปิด</h3><p>เปิด <code>Start-PAT.bat</code> เพื่ออ่านข้อความผิดพลาด ตรวจว่า Windows Python 3.11+ ใช้งานได้</p></article>
+    <article class="trouble"><h3>ขึ้นว่าเชื่อมต่อโปรแกรม PAT ไม่ได้</h3><p>เปิด <code>Open-PAT.vbs</code> อีกครั้ง ถ้ายังไม่ได้ให้ใช้ <code>Start-PAT.bat</code> และตรวจว่าพอร์ต 8080 ไม่ถูกโปรแกรมอื่นใช้</p></article>
+    <article class="trouble"><h3>ข่าวไม่อัปเดต</h3><p>เปิด <code>Check-Collector.bat</code> แล้วดูผลใน <code>data\collector-check.json</code> ความล้มเหลวของบางแหล่งไม่ลบข่าวเดิม</p></article>
+    <article class="trouble"><h3>ลืมรหัสผ่านผู้ดูแล</h3><p>หยุดแอป เปิด terminal ใน <code>C:\PAT</code> แล้วรัน <code>python setup_admin.py --reset</code></p></article>
+  </div>
+  <h3>คำถามที่พบบ่อย</h3>
+  <details><summary>ต้องเปิด Ubuntu หรือ Docker หรือไม่?</summary><p>ไม่ต้อง แอป Windows ใช้ไฟล์ Go executable และ Windows Python โดยตรง</p></details>
+  <details><summary>ทำไมมือถือหรือคอมพิวเตอร์อีกเครื่องเปิด 127.0.0.1 ไม่ได้?</summary><p><code>127.0.0.1</code> หมายถึงเครื่องที่กำลังเปิดเบราว์เซอร์ แอปรุ่นนี้ตั้งใจให้ใช้บนคอมพิวเตอร์ Windows ที่ติดตั้งไว้</p></details>
+  <details><summary>ติดตั้งหลายเครื่องแล้วข้อมูลเหมือนกันหรือไม่?</summary><p>ตรรกะโปรแกรมเหมือนกัน แต่ข่าว บัญชี การอนุมัติ และไฟล์นำเข้าของแต่ละเครื่องแยกกัน</p></details>
+  <details><summary>ไม่มี API key ยังใช้งานได้หรือไม่?</summary><p>ได้ การรวบรวมข่าว ค้นข่าว ตรวจทาน นำเข้าหลักฐาน และส่งออกชุดข้อมูลยังทำงาน การวิเคราะห์ GPT อัตโนมัติจะยังไม่พร้อม</p></details>
+</section>
+
+<section id="backup">
+  <div class="section-head"><span class="number">8</span><h2>สำรองและอัปเดตอย่างปลอดภัย</h2></div>
+  <div class="steps">
+    <article class="step"><strong>หยุดโปรแกรม</strong><p>ดับเบิลคลิก <code>Stop-PAT.vbs</code> ก่อนคัดลอกข้อมูล</p></article>
+    <article class="step"><strong>สำรองโฟลเดอร์ data</strong><p>คัดลอก <code>C:\PAT\data</code> ไปยังพื้นที่ที่ควบคุมสิทธิ เพราะมีบัญชีและเอกสารนำเข้า</p></article>
+    <article class="step"><strong>อัปเดตโปรแกรม</strong><p>เปิด <code>Update-PAT.bat</code> หรือใช้ตัวติดตั้งจาก Git โดยไม่ลบโฟลเดอร์ data</p></article>
+    <article class="step"><strong>เปิดและตรวจผล</strong><p>เปิดด้วย <code>Open-PAT.vbs</code> แล้วตรวจข่าว บัญชี และผลที่อนุมัติว่ายังอยู่ครบ</p></article>
+  </div>
+</section>
+
+</div>
+<footer class="footer"><strong>PAT Intelligence</strong> · เก็บข้อเท็จจริง แหล่งอ้างอิง และประวัติการเปลี่ยนแปลง โดยไม่สร้างตัวเลขผลกระทบขึ้นเอง</footer>
+</main>
+</div>
+</body>
+</html>

@@ -469,11 +469,14 @@ func (a *app) handler() http.Handler {
 			respond(w, 405, map[string]string{"error": "Method not allowed"})
 			return
 		}
-		name := "PAT-User-Guide-AI-and-Tokens.html"
+		name := "PAT-User-Guide.html"
 		if r.URL.Query().Get("format") == "pdf" {
-			name = "PAT-User-Guide-AI-and-Tokens.pdf"
+			name = "PAT-User-Guide.pdf"
+			w.Header().Set("Content-Disposition", "attachment; filename="+name)
+		} else {
+			w.Header().Set("Content-Disposition", "inline; filename="+name)
+			w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'")
 		}
-		w.Header().Set("Content-Disposition", "attachment; filename="+name)
 		http.ServeFile(w, r, filepath.Join(a.root, "docs", name))
 	})
 	mux.HandleFunc("/api/guide", func(w http.ResponseWriter, r *http.Request) {
