@@ -11,7 +11,8 @@
     ],
     "page_delay_seconds": 2,
     "type": "news_sitemap",
-    "metadata_only": true
+    "metadata_only": true,
+    "website_url": "https://www.thaipbs.or.th/"
   },
   {
     "name": "Nation Thailand",
@@ -23,7 +24,8 @@
     "page_hosts": [
       "www.nationthailand.com"
     ],
-    "page_delay_seconds": 2
+    "page_delay_seconds": 2,
+    "website_url": "https://www.nationthailand.com/"
   },
   {
     "name": "Daily News",
@@ -35,7 +37,8 @@
     "page_hosts": [
       "www.dailynews.co.th"
     ],
-    "page_delay_seconds": 2
+    "page_delay_seconds": 2,
+    "website_url": "https://www.dailynews.co.th/"
   },
   {
     "name": "Bangkok Post",
@@ -48,7 +51,8 @@
       "www.bangkokpost.com"
     ],
     "page_delay_seconds": 2,
-    "metadata_only": true
+    "metadata_only": true,
+    "website_url": "https://www.bangkokpost.com/"
   },
   {
     "name": "New York Times",
@@ -60,7 +64,8 @@
     "page_hosts": [
       "www.nytimes.com"
     ],
-    "page_delay_seconds": 2
+    "page_delay_seconds": 2,
+    "website_url": "https://www.nytimes.com/"
   },
   {
     "name": "BBC World",
@@ -73,7 +78,8 @@
       "www.bbc.com"
     ],
     "page_delay_seconds": 2,
-    "metadata_only": true
+    "metadata_only": true,
+    "website_url": "https://www.bbc.com/news/world"
   },
   {
     "name": "BBC Business",
@@ -81,7 +87,8 @@
     "enabled": true,
     "metadata_only": true,
     "feed_url": "https://feeds.bbci.co.uk/news/business/rss.xml",
-    "rights_basis": "Publisher public RSS metadata for local pilot; no full-text or redistribution license asserted"
+    "rights_basis": "Publisher public RSS metadata for local pilot; no full-text or redistribution license asserted",
+    "website_url": "https://www.bbc.com/news/business"
   },
   {
     "name": "PAT",
@@ -93,7 +100,8 @@
     "page_hosts": [
       "www.port.co.th"
     ],
-    "page_delay_seconds": 2
+    "page_delay_seconds": 2,
+    "website_url": "https://www.port.co.th/"
   },
   {
     "name": "Global Times",
@@ -105,6 +113,7 @@
     "page_hosts": [
       "www.globaltimes.cn"
     ],
-    "page_delay_seconds": 2
+    "page_delay_seconds": 2,
+    "website_url": "https://www.globaltimes.cn/"
   }
 ]
