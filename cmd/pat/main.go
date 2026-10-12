@@ -71,6 +71,27 @@ func (a *app) handler() http.Handler {
 		a.mu.Unlock()
 		respond(w, 200, map[string]any{"collection": json.RawMessage(out), "sources": json.RawMessage(sources), "busy": busy, "last_job": last})
 	})
+	mux.HandleFunc("/api/brief", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != "GET" {
+			http.Error(w, "Method not allowed", 405)
+			return
+		}
+		args := []string{"brief"}
+		if day := r.URL.Query().Get("day"); day != "" {
+			if _, err := time.Parse("2006-01-02", day); err != nil {
+				respond(w, 400, map[string]string{"error": "Invalid date"})
+				return
+			}
+			args = append(args, "--day", day)
+		}
+		out, err := a.command(args...)
+		if err != nil {
+			respond(w, 500, map[string]string{"error": err.Error()})
+			return
+		}
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.Write(out)
+	})
 	mux.HandleFunc("/api/articles", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "GET" {
 			http.Error(w, "Method not allowed", 405)
@@ -80,7 +101,15 @@ func (a *app) handler() http.Handler {
 		if page == "" {
 			page = "1"
 		}
-		out, err := a.command("list", "--query", r.URL.Query().Get("q"), "--page", page)
+		scope := r.URL.Query().Get("scope")
+		if scope == "" {
+			scope = "relevant"
+		}
+		if scope != "relevant" && scope != "general" && scope != "all" {
+			respond(w, 400, map[string]string{"error": "Invalid news scope"})
+			return
+		}
+		out, err := a.command("list", "--query", r.URL.Query().Get("q"), "--page", page, "--scope", scope)
 		if err != nil {
 			respond(w, 500, map[string]string{"error": err.Error()})
 			return

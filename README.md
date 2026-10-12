@@ -87,3 +87,11 @@ The server forces UTF-8 for Python subprocess output independently of Windows co
 - `unused/`: superseded packages, preserved for reference.
 
 Build configuration and launchers remain at the root so normal Go and Docker commands still work.
+
+## Target industries and news views
+
+Screening now follows the uploaded requirements A2/B2/B4: see `docs/industry-screening.md`. Rules live in `config/industry-scope.json`; customer industries need production/trade/cargo context. The default view excludes general news and shows category-based screening reasons; general news has its own view. Existing databases are rescreened automatically without deleting records. Screening is not an approved impact assessment. The initial broad seed has no qualifying headlines under the stricter rules; a blank strategic view is honest while targeted acquisition remains incomplete.
+
+## Daily PAT performance briefing
+
+The Thai “สรุปประจำวัน” view groups that Bangkok calendar day's screened evidence under revenue, cost, cargo and reputation, with citations and a review question for each dimension. `python -m collector brief --day YYYY-MM-DD` provides the same output. It is a deterministic review draft, not an AI summary or approved performance-impact analysis. Headline-only evidence, missing PAT baselines and unreviewed impacts are explicit. Empty stored evidence does not imply no real-world events. AI/analyst-reviewed analysis remains outstanding.

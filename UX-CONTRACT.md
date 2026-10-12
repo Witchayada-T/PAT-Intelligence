@@ -11,3 +11,5 @@ User decisions in this conversation are the product authority: Thai-first collec
 | Navigation | native button view switch | aria-pressed, semantic section visibility | Keyboard/browser |
 
 No selection, dropdown, date picker, destructive action, authentication or approval controls exist at this stage. No modal required. UI is localhost only; production authentication is outstanding. Jobs are single-flight, with visible completion/error state; read operations remain available. Archive imports preserve per-record progress and evidence. No external notifications occur.
+
+News scope is persisted in URL state; relevant is the default, general is explicitly separate. Daily briefing shares source-card/link/feedback primitives and uses Asia/Bangkok calendar dates. All impacts remain unconfirmed until evidence and analyst review support them; no headline-only financial effect is invented.

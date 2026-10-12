@@ -1,0 +1,256 @@
+{
+  "requirement_source": "ข้อกำหนดระบบ PAT Intelligence.pdf — A2 (page 2), B2 (pages 4–5), B4 (pages 5–6)",
+  "direct": [
+    "การท่าเรือ",
+    "ท่าเรือกรุงเทพ",
+    "แหลมฉบัง",
+    "ท่าเรือระนอง",
+    "ท่าเรือเชียงแสน",
+    "ท่าเรือเชียงของ",
+    "port authority of thailand",
+    "laem chabang",
+    "bangkok port"
+  ],
+  "categories": [
+    {
+      "id": "policy",
+      "label": "นโยบายและกฎระเบียบ",
+      "terms": [
+        "นโยบายคมนาคม",
+        "กรมเจ้าท่า",
+        "eec",
+        "maritime regulation",
+        "port regulation",
+        "customs regulation",
+        "กรมศุลกากร"
+      ],
+      "requires": []
+    },
+    {
+      "id": "shipping",
+      "label": "การเดินเรือและสายเรือ",
+      "terms": [
+        "เดินเรือ",
+        "สายเรือ",
+        "vessel",
+        "shipping",
+        "container ship",
+        "shipping alliance",
+        "port call",
+        "carrier alliance"
+      ],
+      "requires": []
+    },
+    {
+      "id": "freight",
+      "label": "ค่าระวางและตลาดขนส่ง",
+      "terms": [
+        "ค่าระวาง",
+        "ขาดแคลนตู้",
+        "freight rate",
+        "freight rates",
+        "container shortage",
+        "port congestion",
+        "drewry",
+        "scfi",
+        "baltic dry",
+        "freightos"
+      ],
+      "requires": []
+    },
+    {
+      "id": "geopolitics",
+      "label": "ภูมิรัฐศาสตร์และเส้นทางเดินเรือ",
+      "terms": [
+        "ทะเลแดง",
+        "คลองสุเอซ",
+        "ช่องแคบฮอร์มุซ",
+        "red sea",
+        "suez",
+        "strait of hormuz",
+        "south china sea"
+      ],
+      "requires": [
+        "shipping",
+        "trade",
+        "vessel",
+        "oil",
+        "route",
+        "transport",
+        "เดินเรือ",
+        "ขนส่ง",
+        "การค้า",
+        "น้ำมัน",
+        "เส้นทาง",
+        "เรือ"
+      ]
+    },
+    {
+      "id": "trade",
+      "label": "การค้าระหว่างประเทศ",
+      "terms": [
+        "tariff",
+        "tariffs",
+        "export",
+        "exports",
+        "import",
+        "imports",
+        "fta",
+        "ส่งออก",
+        "นำเข้า",
+        "มาตรการภาษี",
+        "ข้อตกลงการค้า"
+      ],
+      "requires": [
+        "ไทย",
+        "จีน",
+        "สหรัฐ",
+        "อาเซียน",
+        "thailand",
+        "thai",
+        "china",
+        "chinese",
+        "us",
+        "u.s.",
+        "asean",
+        "สินค้า",
+        "container",
+        "cargo",
+        "goods"
+      ]
+    },
+    {
+      "id": "economy",
+      "label": "เศรษฐกิจไทยและโลก",
+      "terms": [
+        "gdp",
+        "pmi",
+        "inflation",
+        "interest rate",
+        "interest rates",
+        "exchange rate",
+        "บาทต่อดอลลาร์",
+        "ค่าเงินบาท",
+        "เงินเฟ้อ",
+        "ดอกเบี้ย",
+        "ผลิตภัณฑ์มวลรวม"
+      ],
+      "requires": [
+        "ไทย",
+        "จีน",
+        "สหรัฐ",
+        "อาเซียน",
+        "thailand",
+        "thai",
+        "china",
+        "chinese",
+        "us",
+        "u.s.",
+        "asean",
+        "ธปท.",
+        "federal reserve",
+        "bank of thailand"
+      ]
+    },
+    {
+      "id": "customers",
+      "label": "อุตสาหกรรมลูกค้า",
+      "terms": [
+        "automotive",
+        "car",
+        "cars",
+        "vehicle",
+        "vehicles",
+        "ยานยนต์",
+        "รถยนต์",
+        "ชิ้นส่วน",
+        "electronics",
+        "semiconductor",
+        "semiconductors",
+        "อิเล็กทรอนิกส์",
+        "data center",
+        "data centre",
+        "petrochemical",
+        "chemical",
+        "ปิโตรเคมี",
+        "เคมีภัณฑ์",
+        "อาหาร",
+        "เกษตร",
+        "ข้าว",
+        "น้ำตาล",
+        "มันสำปะหลัง",
+        "ผลไม้",
+        "ยางพารา",
+        "food",
+        "agriculture",
+        "rice",
+        "sugar",
+        "cassava",
+        "fruit",
+        "rubber"
+      ],
+      "requires": [
+        "ส่งออก",
+        "นำเข้า",
+        "การค้า",
+        "ขนส่ง",
+        "ผลิต",
+        "ห่วงโซ่อุปทาน",
+        "export",
+        "exports",
+        "import",
+        "imports",
+        "trade",
+        "production",
+        "supply chain",
+        "shipping",
+        "cargo"
+      ]
+    },
+    {
+      "id": "competitors",
+      "label": "คู่แข่งและท่าเรือภูมิภาค",
+      "terms": [
+        "tanjung pelepas",
+        "port klang",
+        "cai mep",
+        "thi vai",
+        "land bridge",
+        "แลนด์บริดจ์",
+        "ท่าเรือสิงคโปร์",
+        "singapore port"
+      ],
+      "requires": []
+    },
+    {
+      "id": "technology",
+      "label": "เทคโนโลยีและความยั่งยืน",
+      "terms": [
+        "smart port",
+        "port automation",
+        "port community system",
+        "maritime decarbonisation",
+        "maritime decarbonization",
+        "ท่าเรืออัจฉริยะ",
+        "เครื่องมือยกขน",
+        "ขุดลอก",
+        "dredging",
+        "imo",
+        "clean fuel",
+        "เชื้อเพลิงสะอาด"
+      ],
+      "requires": [
+        "port",
+        "ports",
+        "maritime",
+        "shipping",
+        "vessel",
+        "ท่าเรือ",
+        "เดินเรือ",
+        "เรือ",
+        "ขุดลอก",
+        "เครื่องมือยกขน"
+      ]
+    }
+  ]
+}

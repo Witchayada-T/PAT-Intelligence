@@ -17,24 +17,10 @@ from pathlib import Path
 
 START = '2015-01-01'
 USER_AGENT = 'PATIntelligenceCollector/0.1'
-DIRECT = ('การท่าเรือ', 'ท่าเรือกรุงเทพ', 'แหลมฉบัง', 'ท่าเรือระนอง', 'ท่าเรือเชียงแสน', 'ท่าเรือเชียงของ', 'port authority of thailand', 'laem chabang', 'bangkok port')
-GROUPS = {
- 'cargo': ('shipping', 'container', 'freight', 'tariff', 'export', 'import', 'เดินเรือ', 'ส่งออก', 'นำเข้า', 'ค่าระวาง', 'ตู้สินค้า', 'ภาษี'),
- 'cost': ('bunker', 'oil price', 'energy cost', 'ราคาน้ำมัน', 'ต้นทุนพลังงาน'),
- 'regulation': ('maritime regulation', 'imo', 'กฎระเบียบท่าเรือ', 'กรมเจ้าท่า'),
-}
-CONTEXT = ('thailand', 'thai', 'asean', 'suez', 'red sea', 'ไทย', 'อาเซียน', 'สุเอซ', 'ทะเลแดง', 'port', 'ท่าเรือ')
+from .screening import screen, VERSION
 
 def now():
  return dt.datetime.now(dt.timezone.utc).isoformat()
-
-def screen(text):
- text = text.casefold()
- direct = [x for x in DIRECT if x in text]
- if direct: return 'direct', direct
- matched = [k for k, words in GROUPS.items() if any(x in text for x in words)]
- if matched and any(x in text for x in CONTEXT): return 'industry_candidate', matched
- return 'general', []
 
 def date(value):
  try:
@@ -60,6 +46,13 @@ def db(path):
  CREATE TABLE IF NOT EXISTS runs(id INTEGER PRIMARY KEY, source TEXT, started_at TEXT, finished_at TEXT, status TEXT, detail TEXT);
  CREATE TABLE IF NOT EXISTS checkpoints(job TEXT PRIMARY KEY, position INTEGER);
  ''')
+ c.execute('CREATE TABLE IF NOT EXISTS screening_version(version TEXT)')
+ version=c.execute('SELECT version FROM screening_version').fetchone()
+ if not version or version[0]!=VERSION:
+  for row in c.execute('SELECT id,title,excerpt FROM articles').fetchall():
+   classification,reasons=screen(row['title']+' '+row['excerpt'])
+   c.execute('UPDATE articles SET screening=?,reasons=? WHERE id=?',(classification,json.dumps(reasons,ensure_ascii=False),row['id']))
+  c.execute('DELETE FROM screening_version');c.execute('INSERT INTO screening_version VALUES(?)',(VERSION,));c.commit()
  return c
 
 def store(c, item):
@@ -172,7 +165,8 @@ def main():
  sub=commands.add_parser('enqueue');sub.add_argument('file');sub.add_argument('--sources',default='config/sources.json')
  sub=commands.add_parser('crawl');sub.add_argument('--sources',default='config/sources.json');sub.add_argument('--limit',type=int,default=20)
  sub=commands.add_parser('search');sub.add_argument('query');sub.add_argument('--limit',type=int,default=50)
- sub=commands.add_parser('list');sub.add_argument('--query',default='');sub.add_argument('--page',type=int,default=1)
+ sub=commands.add_parser('list');sub.add_argument('--query',default='');sub.add_argument('--page',type=int,default=1);sub.add_argument('--scope',choices=['relevant','general','all'],default='relevant')
+ sub=commands.add_parser('brief');sub.add_argument('--day')
  commands.add_parser('status')
  args=p.parse_args();c=db(args.db)
  if args.command in ('enqueue','crawl'):
@@ -181,9 +175,15 @@ def main():
   if args.command=='enqueue': print(json.dumps({'queued':enqueue(c,args.file,sources)}))
   else: raise SystemExit(1 if crawl(c,sources,max(1,min(args.limit,100))) else 0)
  elif args.command=='import': print(json.dumps(import_archive(c,args.file)))
+ elif args.command=='brief':
+  from .briefing import daily
+  print(json.dumps(daily(c,args.day),ensure_ascii=False))
  elif args.command=='list':
-  term='%'+args.query+'%';page=max(1,args.page);total=c.execute('SELECT count(*) FROM articles WHERE title LIKE ? OR excerpt LIKE ?',(term,term)).fetchone()[0]
-  rows=c.execute('SELECT * FROM articles WHERE title LIKE ? OR excerpt LIKE ? ORDER BY (language="th") DESC,published_at DESC LIMIT 20 OFFSET ?',(term,term,(page-1)*20))
+  term='%'+args.query+'%';page=max(1,args.page)
+  predicate={'relevant':"screening IN ('direct','industry_candidate')",'general':"screening='general'",'all':'1=1'}[args.scope]
+  where='('+predicate+') AND (title LIKE ? OR excerpt LIKE ?)'
+  total=c.execute('SELECT count(*) FROM articles WHERE '+where,(term,term)).fetchone()[0]
+  rows=c.execute('SELECT * FROM articles WHERE '+where+' ORDER BY (language="th") DESC,published_at DESC LIMIT 20 OFFSET ?',(term,term,(page-1)*20))
   print(json.dumps(dict(items=[dict(r) for r in rows],total=total,page=page,page_size=20),ensure_ascii=False))
  elif args.command=='search':
   rows=c.execute('SELECT * FROM articles WHERE title LIKE ? OR excerpt LIKE ? ORDER BY (language="th") DESC,published_at DESC LIMIT ?',('%'+args.query+'%','%'+args.query+'%',min(500,max(1,args.limit))))
