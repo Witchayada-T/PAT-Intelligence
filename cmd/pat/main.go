@@ -449,15 +449,16 @@ func (a *app) handler() http.Handler {
 	})
 }
 func (a *app) allowedHost(host string) bool {
-	if host == "127.0.0.1:8080" || host == "localhost:8080" {
-		return true
-	}
 	name := host
 	if parsed, _, err := net.SplitHostPort(host); err == nil {
 		name = parsed
 	}
+	name = strings.Trim(name, "[]")
+	if strings.EqualFold(name, "localhost") || net.ParseIP(name).IsLoopback() {
+		return true
+	}
 	for _, allowed := range a.hosts {
-		if strings.EqualFold(name, allowed) {
+		if strings.EqualFold(name, strings.TrimSpace(allowed)) && strings.TrimSpace(allowed) != "" {
 			return true
 		}
 	}
@@ -507,7 +508,12 @@ func main() {
 		log.Fatal(err)
 	}
 	os.MkdirAll(filepath.Join(absolute, "data"), 0700)
-	allowed := strings.Split(*hosts, ",")
+	allowed := []string{}
+	for _, host := range strings.Split(*hosts, ",") {
+		if host = strings.TrimSpace(host); host != "" {
+			allowed = append(allowed, host)
+		}
+	}
 
 	a := &app{root: absolute, python: *python, last: "No collection job started", hosts: allowed, authEnabled: true}
 	if _, err := os.Stat(filepath.Join(absolute, "data", "news.sqlite3")); os.IsNotExist(err) {

@@ -12,6 +12,8 @@ A real VPS/domain/access is still required. These files prepare deployment; they
 
 Download **[PAT-Intelligence-Windows.zip](downloads/PAT-Intelligence-Windows.zip)** only. Install Python 3.11+ with “Add Python to PATH”, extract into `C:\PAT`, and run `Start-PAT.bat`. On first launch, privately create your sole administrator account in the terminal (password: 12+ characters). Keep the terminal open, visit http://127.0.0.1:8080 and sign in. Create user accounts inside จัดการผู้ใช้. Run Install-Import-Tools.bat once for Excel/PDF imports.
 
+If you cloned this repository with Git Bash, run `./Install-PAT-Windows.bat` from the repository terminal. It verifies the bundled ZIP and installs or repairs the runnable app in `C:\PAT` without another download. Existing `C:\PAT\data`, accounts, approvals and source settings are preserved. Keep the Git checkout in a separate folder such as `C:\PAT-source`.
+
 The package includes the launcher and `Update-PAT.bat`. Close the app and run the updater for future versions. It checks a package checksum, backs up replaced files, merges source settings and preserves `data`. No working database is packaged; a new installation imports public metadata from `seed/collected-news.jsonl` once. Existing databases are not replaced.
 
 Alternative ZIPs and standalone exports are in `unused/`, for reference only. The single current download is in `downloads/`.

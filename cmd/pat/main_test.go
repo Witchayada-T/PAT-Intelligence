@@ -36,6 +36,18 @@ func TestHostedAccessAndMutationProtection(t *testing.T) {
 		t.Fatal("cross-site form request must fail")
 	}
 }
+
+func TestLocalhostAllowedOnAnyLocalPort(t *testing.T) {
+	a := &app{}
+	for _, host := range []string{"localhost:8080", "localhost:18081", "127.0.0.1:18081", "[::1]:18081"} {
+		if !a.allowedHost(host) {
+			t.Fatalf("local host %s was rejected", host)
+		}
+	}
+	if a.allowedHost("attacker.invalid:18081") {
+		t.Fatal("unconfigured external host was accepted")
+	}
+}
 func TestScheduledJobDoesNotDuplicateActiveJob(t *testing.T) {
 	calls := 0
 	a := &app{busy: true, runner: func(args ...string) ([]byte, error) {
