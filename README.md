@@ -8,6 +8,12 @@ Use the [native VPS guide](docs/VPS-GO-DEPLOYMENT.md) and `deploy/native/install
 
 A real VPS/domain/access is still required. These files prepare deployment; they do not create a public URL. Render is retained only as an unused alternative.
 
+## Free sharing choices
+
+For a supervised demonstration without a hosting bill, keep PAT Intelligence running on one Windows computer and expose it through a Cloudflare Quick Tunnel. This preserves the same Go server, Python collector, SQLite data, accounts and approval logic. The public link works only while that computer, the PAT app, the tunnel and its internet connection remain running; the generated address may change after a restart. Configure the exact public hostname in the existing host allowlist and keep application login enabled.
+
+An eligible Oracle Cloud Always Free VM is a possible always-on alternative, subject to current regional capacity, account eligibility and provider terms. GitHub Pages and other static advertising-site hosts cannot run this Go/Python/SQLite backend. See the [free hosting research](docs/research/free-public-hosting.md) before choosing a route; current provider terms must be checked at signup.
+
 ## One download — Windows without Docker
 
 Download **[PAT-Intelligence-Windows.zip](downloads/PAT-Intelligence-Windows.zip)** only. Install Python 3.11+ with “Add Python to PATH”, extract into `C:\PAT`, and run `Start-PAT.bat`. On first launch, privately create your sole administrator account in the terminal (password: 12+ characters). Keep the terminal open, visit http://127.0.0.1:8080 and sign in. Create user accounts inside จัดการผู้ใช้. Run Install-Import-Tools.bat once for Excel/PDF imports.
