@@ -1,0 +1,98 @@
+[
+  {
+    "name": "Thai PBS",
+    "priority": 0,
+    "enabled": false,
+    "feed_url": null,
+    "rights_basis": null,
+    "pages_enabled": false,
+    "page_hosts": [
+      "www.thaipbs.or.th"
+    ],
+    "page_delay_seconds": 2
+  },
+  {
+    "name": "Daily News",
+    "priority": 1,
+    "enabled": false,
+    "feed_url": null,
+    "rights_basis": null,
+    "pages_enabled": false,
+    "page_hosts": [
+      "www.dailynews.co.th"
+    ],
+    "page_delay_seconds": 2
+  },
+  {
+    "name": "Nation Thailand",
+    "priority": 2,
+    "enabled": false,
+    "feed_url": null,
+    "rights_basis": null,
+    "pages_enabled": false,
+    "page_hosts": [
+      "www.nationthailand.com"
+    ],
+    "page_delay_seconds": 2
+  },
+  {
+    "name": "PAT",
+    "priority": 3,
+    "enabled": false,
+    "feed_url": null,
+    "rights_basis": null,
+    "pages_enabled": false,
+    "page_hosts": [
+      "www.port.co.th"
+    ],
+    "page_delay_seconds": 2
+  },
+  {
+    "name": "BBC World",
+    "priority": 4,
+    "enabled": false,
+    "feed_url": "https://feeds.bbci.co.uk/news/world/rss.xml",
+    "rights_basis": null,
+    "pages_enabled": false,
+    "page_hosts": [
+      "www.bbc.com"
+    ],
+    "page_delay_seconds": 2
+  },
+  {
+    "name": "Bangkok Post",
+    "priority": 5,
+    "enabled": false,
+    "feed_url": null,
+    "rights_basis": null,
+    "pages_enabled": false,
+    "page_hosts": [
+      "www.bangkokpost.com"
+    ],
+    "page_delay_seconds": 2
+  },
+  {
+    "name": "Global Times",
+    "priority": 6,
+    "enabled": false,
+    "feed_url": null,
+    "rights_basis": null,
+    "pages_enabled": false,
+    "page_hosts": [
+      "www.globaltimes.cn"
+    ],
+    "page_delay_seconds": 2
+  },
+  {
+    "name": "New York Times",
+    "priority": 7,
+    "enabled": false,
+    "feed_url": null,
+    "rights_basis": null,
+    "pages_enabled": false,
+    "page_hosts": [
+      "www.nytimes.com"
+    ],
+    "page_delay_seconds": 2
+  }
+]
