@@ -1,0 +1,99 @@
+import datetime as dt,json,os,tempfile,unittest
+from pathlib import Path
+from unittest.mock import patch
+from collector.__main__ import db,store
+from collector import economy,support,assistant
+from collector.analysis import generate,current,review
+from test_analysis import payload as assessment_payload
+
+class LocalModulesTests(unittest.TestCase):
+ def setUp(self):
+  self.tmp=tempfile.TemporaryDirectory();self.folder=Path(self.tmp.name);self.path=str(self.folder/'news.db');self.c=db(self.path)
+  self.today=dt.datetime.now(economy.BANGKOK).date().isoformat()
+  self.base=dict(publisher='Fixture',published_at=self.today+'T00:00:00Z',rights_basis='Fixture only',provenance='Test',language='th')
+  self.news=dict(self.base,url='https://example.org/oil',title='Oil prices and inflation rise as shipping freight changes')
+  store(self.c,self.news);store(self.c,dict(self.base,url='https://example.org/general',title='Celebrity wins singing contest'));self.c.commit()
+ def tearDown(self):self.c.close();self.tmp.cleanup()
+ def report_payload(self,evidence):
+  return dict(**{s:'Fixture draft; source headline only' for s in economy.SECTIONS},causal_connections=[],references=[evidence['articles'][0]['url']],data_requests=['Annual fuel cost, litres, year and approved source PDF/Excel'])
+ def metric(self):
+  f=self.folder/'metrics.csv';f.write_text('metric,value,unit,period,source_url,page\nFuel cost,100,THB,2025,,10\n',encoding='utf-8')
+  doc=support.import_document(self.c,str(f),'csv','metrics.csv',str(self.folder/'support'));item=support.metrics(self.c)[0]
+  return doc,item
+ def verify(self,item):return support.save_metric(self.c,dict(item,status='verified',reviewer='Local reviewer'))
+ def test_overlap_deduplicated_and_general_excluded(self):
+  result=economy.query(self.c,{})
+  self.assertEqual(result['total'],1);self.assertGreaterEqual(len(result['items'][0]['categories']),3)
+  self.assertEqual(self.c.execute('SELECT count(*) FROM articles').fetchone()[0],2)
+ def test_categories_edit_persist_without_deleting_evidence(self):
+  cat=next(c for c in economy.settings(self.c)['categories'] if c['code']=='energy')
+  economy.save_settings(self.c,dict(action='category',id=cat['id'],name=cat['name'],keywords=['Oil'],active=False))
+  self.c.close();self.c=db(self.path)
+  self.assertEqual(next(c for c in economy.settings(self.c)['categories'] if c['id']==cat['id'])['is_active'],0)
+  self.assertEqual(self.c.execute('SELECT count(*) FROM articles').fetchone()[0],2)
+ def test_independent_module_monitoring(self):
+  economy.save_settings(self.c,dict(action='monitoring',module_code='global_economy',enabled=False,schedule_minutes=30,prompt=''))
+  self.assertEqual(economy.due(self.c)['modules'],['jetty_port']);economy.mark_collection(self.c,['jetty_port'])
+  self.assertEqual(economy.due(self.c)['modules'],[])
+ def test_each_report_type_saved_with_evidence_not_approved(self):
+  for kind in economy.REPORT_TYPES:
+   ident=economy.make_report(self.c,dict(report_type=kind,**{'from':self.today,'to':self.today}),provider=self.report_payload)
+   r=economy.report(self.c,ident);self.assertEqual(r['status'],'draft');self.assertEqual(r['evidence']['articles'][0]['url'],self.news['url']);self.assertFalse(r['stale'])
+ def test_no_key_or_no_evidence_never_fabricates_report(self):
+  with patch.dict(os.environ,{},clear=True):
+   with self.assertRaises(ValueError):economy.make_report(self.c,dict(report_type='daily'))
+  with self.assertRaises(ValueError):economy.prepare_packet(self.c,dict(report_type='daily',**{'from':'2015-01-01','to':'2015-01-02'}))
+  self.assertEqual(economy.settings(self.c)['reports'],[])
+ def test_manual_packet_import_and_stale_source(self):
+  packet=economy.prepare_packet(self.c,dict(report_type='weekly'));p=self.report_payload(packet['evidence'])
+  ident=economy.import_report(self.c,dict(packet_id=packet['packet_id'],payload=p));self.assertEqual(economy.report(self.c,ident)['model'],'Manual ChatGPT / user supplied')
+  store(self.c,dict(self.news,title='Oil headline corrected'));self.c.commit()
+  self.assertTrue(economy.report(self.c,ident)['stale'])
+  with self.assertRaises(ValueError):economy.import_report(self.c,dict(packet_id=packet['packet_id'],payload=p))
+ def test_imported_rows_unverified_until_append_only_review(self):
+  doc,item=self.metric();self.assertEqual(support.metrics(self.c,True),[]);ident=self.verify(item)
+  self.assertEqual(len(support.metrics(self.c,True)),1);self.assertEqual(self.c.execute('SELECT status FROM performance_metrics WHERE id=?',(item['id'],)).fetchone()[0],'pending_review')
+  latest=support.metrics(self.c)[0];support.save_metric(self.c,dict(latest,status='rejected',reviewer='Reviewer'))
+  self.assertEqual(support.metrics(self.c,True),[])
+  with self.assertRaises(ValueError):self.verify(item)
+ def test_metric_identity_edit_does_not_leave_old_verified_metric(self):
+  _,item=self.metric();self.verify(item);latest=support.metrics(self.c)[0]
+  support.save_metric(self.c,dict(latest,metric='Fuel cost corrected',status='pending_review'))
+  self.assertEqual(support.metrics(self.c,True),[]);self.assertEqual(len(support.metrics(self.c)),1)
+ def test_verified_figures_are_only_metrics_sent_and_changes_stale(self):
+  _,item=self.metric();self.verify(item);seen=[]
+  article=self.c.execute('SELECT id FROM articles WHERE url=?',(self.news['url'],)).fetchone()[0]
+  ident=generate(self.c,article,provider=lambda e:(seen.append(e) or assessment_payload(self.news['url'])))
+  self.assertEqual(len(seen[0]['verified_performance_metrics']),1)
+  latest=support.metrics(self.c)[0];support.save_metric(self.c,dict(latest,status='pending_review',value=200))
+  self.assertTrue(current(self.c)[0]['stale'])
+  with self.assertRaises(ValueError):review(self.c,ident,'Reviewer',assessment_payload(self.news['url']),'approved','Reviewed')
+ def test_csv_rejects_infinite_values(self):
+  f=self.folder/'bad.csv';f.write_text('metric,value,unit,period\nFuel,NaN,THB,2025\n')
+  with self.assertRaises(ValueError):support.import_document(self.c,str(f),'csv','bad.csv',str(self.folder/'support'))
+ def test_xlsx_import(self):
+  from openpyxl import Workbook
+  f=self.folder/'metrics.xlsx';w=Workbook();w.active.append(['metric','value','unit','period','source_url','page']);w.active.append(['Volume',12,'TEU','2025','',1]);w.save(f)
+  support.import_document(self.c,str(f),'xlsx',f.name,str(self.folder/'support'));self.assertEqual(support.metrics(self.c)[0]['status'],'pending_review')
+ def test_blank_pdf_rejected(self):
+  from pypdf import PdfWriter
+  f=self.folder/'blank.pdf';w=PdfWriter();w.add_blank_page(width=100,height=100);w.write(str(f))
+  with self.assertRaises(ValueError):support.import_document(self.c,str(f),'pdf',f.name,str(self.folder/'support'))
+ def test_assistant_manual_answer_cites_evidence_and_stale_checks(self):
+  packet=assistant.prepare(self.c,dict(question='How does fuel affect PAT costs?',query='oil'))
+  p=dict(answer_th='Fixture: insufficient evidence for numeric estimate',limitations='Headline only',references=[self.news['url']],data_requests=['Fuel consumption and budget'])
+  ident=assistant.save(self.c,packet['packet_id'],p,'Manual ChatGPT / user supplied')
+  self.assertEqual(assistant.history(self.c)['items'][0]['status'],'draft')
+  with self.assertRaises(ValueError):assistant.save(self.c,packet['packet_id'],dict(p,references=['https://invented.invalid']),'Manual')
+  store(self.c,dict(self.news,title='Oil changed'));self.c.commit();self.assertTrue(assistant.history(self.c)['items'][0]['stale'])
+  with self.assertRaises(ValueError):assistant.save(self.c,packet['packet_id'],p,'Manual')
+ def test_assistant_missing_key_no_saved_answer(self):
+  with patch.dict(os.environ,{},clear=True):
+   with self.assertRaises(ValueError):assistant.ask(self.c,dict(question='What affects costs?'))
+  self.assertEqual(assistant.history(self.c)['items'],[])
+ def test_assistant_verified_data_changes_require_new_packet(self):
+  _,item=self.metric();self.verify(item);packet=assistant.prepare(self.c,dict(question='Costs?'))
+  latest=support.metrics(self.c)[0];support.save_metric(self.c,dict(latest,status='rejected'))
+  with self.assertRaises(ValueError):assistant.save(self.c,packet['packet_id'],dict(answer_th='Draft',limitations='',references=[self.news['url']],data_requests=[]),'Manual')
+ def test_reverse_period_rejected(self):
+  with self.assertRaises(ValueError):economy.prepare_packet(self.c,dict(report_type='daily',**{'from':'2026-10-12','to':'2025-01-01'}))

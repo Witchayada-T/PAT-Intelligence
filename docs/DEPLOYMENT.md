@@ -1,68 +1,63 @@
-# Deploy the PAT collector website and mobile PWA
+# Share the website / mobile PWA
 
-This deploys the working collection pilot. It does not add the planned AI impact dashboard, organizational roles, automatic article-body scraping or complete historical coverage.
+No public site has been deployed. The current Windows package runs locally without Docker; a domain alone does not supply a server. AI credentials remain optional and are configured only on the backend.
 
-## Local first — no domain needed
+## Current shared route — native Go on a VPS
 
-Install Docker Desktop on Windows/macOS, or Docker Engine + Compose on Linux. Clone or download this repository. On Windows double-click `Start-Docker.bat`. On Linux/macOS run `./start-local.sh`. Alternatively:
+Use [VPS Go deployment](VPS-GO-DEPLOYMENT.md): Go/systemd, Python and Caddy on Ubuntu, with persistent data and a token-gated first-admin browser setup. Users need only the HTTPS URL. No Docker is required. Render is an unused alternative.
+
+## Local Windows first
+
+Download the single `downloads/PAT-Intelligence-Windows.zip`, extract into `C:\PAT`, install Python 3.11+ and run `Start-PAT.bat`. First launch asks privately for the sole admin account; then sign in at `http://127.0.0.1:8080`. Keep the terminal open. Use the admin account to create ordinary users. `Install-Import-Tools.bat` enables Excel/PDF parsing. Close the app before running `Update-PAT.bat`; it backs up program files and preserves existing data/configuration.
+
+Localhost belongs to your computer: another person's phone cannot reach it. The app includes a mobile layout and PWA shell, but shared use requires the server/HTTPS setup below.
+
+## Optional local container
 
 ```
 docker compose -f compose.local.yaml up -d --build
+docker compose -f compose.local.yaml exec app python setup_admin.py
 ```
 
-Open `http://localhost:8080`. Python and Go are inside the container; no separate installation is needed. Port 8080 must be free (stop the old .exe server first). Data persists in the `pat_local_data` Docker volume. Stop with `docker compose -f compose.local.yaml down` and restart with the same up command; never add `-v` unless you intend to delete data. Local mode binds only to your computer, so a phone cannot connect to this address. Mobile layout/PWA assets exist; phone sharing is the later authenticated HTTPS deployment below.
+The container includes Python and the import tools. Open `http://localhost:8080`, sign in and create users. Port 8080 must be free. Data persists in `pat_local_data`. Stop with `docker compose -f compose.local.yaml down`; do not add `-v`, which deletes volumes. This is an optional deployment route, not a required Windows dependency.
 
-## Server requirements
+## One shared HTTPS domain on your VPS
 
-A Linux VPS with Docker Engine and the Compose plugin, a domain whose DNS points to that VPS, and inbound TCP ports 80/443 available. Use one app instance with its persistent SQLite volume. A small trusted pilot uses HTTPS Basic authentication at Caddy; every pilot account has the same collection/import access. Replace this with organizational identity and role authorization before broad organizational rollout. No public app port is published.
+Use one app instance, a persistent SQLite volume, Docker/Compose on a server you control, a domain with DNS pointing to it, and ports 80/443 available. The app has its own individual login/role enforcement; Caddy provides HTTPS and proxies to a non-public app port. The older shared Basic-auth gate has been replaced by individual application accounts.
 
-## Deploy
-
-1. Clone `https://github.com/Witchayada-T/PAT-Intelligence.git` on your VPS and enter its directory.
-2. Copy `.env.example` to `.env`. Set `PAT_DOMAIN` to your real domain and `PAT_USER` to a pilot username.
-3. Generate a password hash interactively:
-
-```
-docker run --rm -it caddy:2.10.2-alpine caddy hash-password
-```
-
-4. Put the resulting bcrypt hash in `.env` as a **single-quoted** `PAT_PASSWORD_HASH` value, preserving every dollar sign. Keep `.env` private and uncommitted. Give authorized users the password securely; do not send it in chat.
-5. Validate and start:
+1. Clone the repository on the VPS and enter its directory.
+2. Copy `.env.example` to a private `.env`; set `PAT_DOMAIN`. Leave AI credentials empty until you choose a provider. No API key is required to start the site.
+3. Validate and start:
 
 ```
 docker compose config --quiet
 docker compose up -d --build
-docker compose ps
-docker compose logs --tail=100 app proxy
+docker compose exec app python setup_admin.py
 ```
 
-6. Open your HTTPS domain. Confirm an unauthenticated request gets 401, then sign in. Verify news count, search, source states, collection job counts, import errors, and restart persistence. Caddy obtains certificates when DNS and network prerequisites work. Do not assume successful container startup proves HTTPS or authentication.
+4. Complete the admin setup interactively, with a private 12+ character password. Open the HTTPS domain, sign in and create ordinary users; give initial credentials privately. Users can change their password in their profile. Do not paste passwords or model keys into chat/Git.
+5. Test anonymous API denial, user denial of account/source/import/approval operations, own draft history and usage, admin approval and shared briefing, persistence/restart and backups on this deployment. Certificate issuance depends on DNS/network access; a running container alone does not prove HTTPS works.
+
+Sessions are HTTP-only, SameSite Strict and Secure on non-localhost domains, expire after 12 hours and are invalidated on restart, password change or account disable. The app uses one administrator and users; organizational SSO, password reset email, multi-admin support and multi-instance storage are deferred. See [Phase 2 local guide](PHASE-2-LOCAL.md) for the complete permission table.
+
+## AI and costs
+
+Later configure `PAT_GPT_API_KEY` privately in the server environment/.env and restart/recreate app; never in the browser. `PAT_GPT_MODEL` defaults to `gpt-5-mini`, `PAT_GPT_DAILY_LIMIT` to 20 attempted calls overall/day and `PAT_GPT_USER_DAILY_LIMIT` to 5/account/day. These are request caps, not a hard dollar limit. All users share the server project's API billing; scraping and stored-news search use no GPT tokens. Actual provider-reported tokens appear in per-analysis/history views. Claude needs an additional adapter before selection. See [AI connection points](AI-CONNECTION-POINTS.md) and the [shareable setup PDF](PAT-OpenAI-Registration-and-Connection-Guide.pdf).
 
 ## Mobile
 
-Visit the same HTTPS domain on the phone. On supported Android browsers use Install/Add to Home Screen; on iPhone Safari use Share → Add to Home Screen. The manifest and service worker cache the interface shell only. News reads and collection/import jobs require the server and network. PWA availability is not a native Android/iOS binary, offline news archive, app-store release or background phone scraper. Basic-auth and installation behavior must be checked on the actual target phones.
+Visit the same HTTPS domain on the phone and sign in. Supported Android browsers offer Install/Add to Home Screen; iPhone Safari offers Share → Add to Home Screen. The service worker caches the public interface shell, not private API responses. News reads and GPT require the server/network. This is a PWA, not a native app-store binary or a background phone scraper. Validate installation on actual target phones; browser layout tests do not establish native-device behavior.
 
-## Initial data and sources
+## Data and updates
 
-A new volume is seeded once from `seed/collected-news.jsonl` (98 public metadata records collected during initial setup). Existing volumes are never overwritten. General records are explicitly classified as general; they must not be interpreted as PAT impacts. Additional records may arrive later.
+New installations receive public metadata from the seed file once; existing databases are preserved. Collected news is not complete historical coverage. The discovered Thai PBS archive URLs are not collected/approved news. Current source rights, feed/indicator gaps and relevant-industry screening remain documented in the source/research guides.
 
-Source order is Thai PBS → Nation Thailand → Daily News → Bangkok Post → NYT → BBC. Relevant global reports are retained as additional evidence, not dropped because Thai coverage exists. Thai PBS current news sitemap, Bangkok Post Business RSS, and BBC feeds were fetched successfully. Nation's guessed RSS route returned HTML; Daily News and NYT checks failed. Pending connectors remain disabled; the UI must expose their status. Publisher feed endpoints are metadata-only; no full text rights are asserted.
-
-`unused/data/thai-pbs-archive-discovery.jsonl` contains 101,658 advertised article URLs from 117 monthly files (April 2015–December 2024). It is **not** 101,658 collected or relevant articles. January–March 2015, 2025–2026 archive gaps and full publication/relevance validation remain outstanding. Current news sitemap covers recent metadata through 12 October 2026. Later article extraction must obey source restrictions. Never substitute last-modification date for publication date.
-
-## Backup, restore and updates
-
-Create a consistent online SQLite backup inside the persistent volume:
+Back up the SQLite database consistently and include `data/support/` for uploaded supporting documents:
 
 ```
 docker compose exec -T app python -c "import sqlite3; s=sqlite3.connect('/app/data/news.sqlite3'); d=sqlite3.connect('/app/data/backup.sqlite3'); s.backup(d); d.close(); s.close()"
 docker compose cp app:/app/data/backup.sqlite3 ./backup.sqlite3
+docker compose cp app:/app/data/support ./support-backup
 ```
 
-Store backups securely outside the VPS. To restore, stop app, copy a tested backup into its data volume with correct ownership (UID/GID 10001), then start app and verify record counts and search. Test restoration on a separate volume before replacing production data. Do not run `docker compose down -v`: it deletes persistent volumes.
-
-To update: take a backup, `git pull --ff-only`, then `docker compose up -d --build`; verify persistent records, authenticated HTTPS, source status and job behavior. The first release is single-instance only.
-
-## What remains outside this repository
-
-Your actual VPS/domain/DNS, deployment access, HTTPS certificate issuance, real password setup, verified phone installation, and organizational security acceptance. No public deployment has been performed. Source rights and collection completeness must be evaluated independently of deployment success.
+The support-folder command applies after the first upload. Keep backups private because they include account password hashes and imported data. Test restoration in a separate volume before replacing production data. Never run `docker compose down -v` for a routine update. Take a backup, `git pull --ff-only`, then `docker compose up -d --build`; revalidate logins, permissions, persistent records and source status. Your server/domain/DNS and actual publishing remain outside this local update.

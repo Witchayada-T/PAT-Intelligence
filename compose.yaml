@@ -6,6 +6,7 @@ services:
       PAT_GPT_API_KEY: ${PAT_GPT_API_KEY:-}
       PAT_GPT_MODEL: ${PAT_GPT_MODEL:-gpt-5-mini}
       PAT_GPT_DAILY_LIMIT: ${PAT_GPT_DAILY_LIMIT:-20}
+      PAT_GPT_USER_DAILY_LIMIT: ${PAT_GPT_USER_DAILY_LIMIT:-5}
       PAT_ALLOWED_HOSTS: ${PAT_DOMAIN:?Set PAT_DOMAIN in .env}
     volumes:
       - pat_data:/app/data
@@ -26,8 +27,6 @@ services:
       - "443:443"
     environment:
       PAT_DOMAIN: ${PAT_DOMAIN:?Set PAT_DOMAIN in .env}
-      PAT_USER: ${PAT_USER:?Set PAT_USER in .env}
-      PAT_PASSWORD_HASH: ${PAT_PASSWORD_HASH:?Set bcrypt hash in .env}
     volumes:
       - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data

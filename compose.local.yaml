@@ -8,6 +8,7 @@ services:
       PAT_GPT_API_KEY: ${PAT_GPT_API_KEY:-}
       PAT_GPT_MODEL: ${PAT_GPT_MODEL:-gpt-5-mini}
       PAT_GPT_DAILY_LIMIT: ${PAT_GPT_DAILY_LIMIT:-20}
+      PAT_GPT_USER_DAILY_LIMIT: ${PAT_GPT_USER_DAILY_LIMIT:-5}
       PAT_ALLOWED_HOSTS: localhost,127.0.0.1
     volumes:
       - pat_local_data:/app/data

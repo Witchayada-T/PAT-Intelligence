@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: pat-intelligence
+    runtime: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    numInstances: 1
+    autoDeploy: false
+    healthCheckPath: /api/auth/status
+    disk:
+      name: pat-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: PAT_ADMIN_SETUP_TOKEN
+        generateValue: true
+      - key: PAT_GPT_API_KEY
+        value: ""
+      - key: PAT_GPT_MODEL
+        value: gpt-5-mini
+      - key: PAT_GPT_DAILY_LIMIT
+        value: "20"
+      - key: PAT_GPT_USER_DAILY_LIMIT
+        value: "5"

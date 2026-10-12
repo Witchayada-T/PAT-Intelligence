@@ -24,6 +24,8 @@ type app struct {
 	mu           sync.Mutex
 	busy         bool
 	last         string
+	authEnabled  bool
+	sessions     map[string]session
 }
 
 func (a *app) command(args ...string) ([]byte, error) {
@@ -49,8 +51,26 @@ func respond(w http.ResponseWriter, status int, value any) {
 	w.WriteHeader(status)
 	json.NewEncoder(w).Encode(value)
 }
+func (a *app) jsonCommand(command string, request any) ([]byte, error) {
+	body, err := json.Marshal(request)
+	if err != nil {
+		return nil, err
+	}
+	f, err := os.CreateTemp(filepath.Join(a.root, "data"), "request-*.json")
+	if err != nil {
+		return nil, err
+	}
+	defer os.Remove(f.Name())
+	if _, err = f.Write(body); err != nil {
+		f.Close()
+		return nil, err
+	}
+	f.Close()
+	return a.command(command, "--input", f.Name())
+}
 func (a *app) handler() http.Handler {
 	mux := http.NewServeMux()
+	a.authRoutes(mux)
 	mux.HandleFunc("/api/state", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "GET" {
 			http.Error(w, "Method not allowed", 405)
@@ -83,6 +103,158 @@ func (a *app) handler() http.Handler {
 				return
 			}
 			args = append(args, "--day", day)
+		}
+		out, err := a.command(args...)
+		if err != nil {
+			respond(w, 500, map[string]string{"error": err.Error()})
+			return
+		}
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.Write(out)
+	})
+	mux.HandleFunc("/api/support", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == "GET" {
+			out, err := a.jsonCommand("support", map[string]string{"action": "list"})
+			if err != nil {
+				respond(w, 500, map[string]string{"error": err.Error()})
+				return
+			}
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
+			w.Write(out)
+			return
+		}
+		if r.Method != "POST" || r.Header.Get("X-PAT-Request") != "local" {
+			http.Error(w, "Invalid request", 403)
+			return
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, 100000)
+		var req map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req == nil {
+			respond(w, 400, map[string]string{"error": "Invalid data"})
+			return
+		}
+		req["action"] = "metric"
+		if a.authEnabled {
+			req["reviewer"] = userOf(r).Username
+		}
+		out, err := a.jsonCommand("support", req)
+		if err != nil {
+			respond(w, 400, map[string]string{"error": err.Error()})
+			return
+		}
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.Write(out)
+	})
+	mux.HandleFunc("/api/support/upload", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != "POST" || r.Header.Get("X-PAT-Request") != "local" {
+			http.Error(w, "Invalid request", 403)
+			return
+		}
+		kind := r.URL.Query().Get("kind")
+		if kind != "pdf" && kind != "xlsx" && kind != "csv" {
+			respond(w, 400, map[string]string{"error": "PDF, XLSX or CSV required"})
+			return
+		}
+		r.Body = http.MaxBytesReader(w, r.Body, 10000000)
+		var b bytes.Buffer
+		if _, err := b.ReadFrom(r.Body); err != nil {
+			respond(w, 400, map[string]string{"error": "File exceeds 10 MB"})
+			return
+		}
+		f, err := os.CreateTemp(filepath.Join(a.root, "data"), "upload-*."+kind)
+		if err != nil {
+			respond(w, 500, map[string]string{"error": "Cannot save upload"})
+			return
+		}
+		defer os.Remove(f.Name())
+		f.Write(b.Bytes())
+		f.Close()
+		out, err := a.jsonCommand("support", map[string]string{"action": "import", "path": f.Name(), "kind": kind, "name": r.URL.Query().Get("name")})
+		if err != nil {
+			respond(w, 400, map[string]string{"error": err.Error()})
+			return
+		}
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.Write(out)
+	})
+	mux.HandleFunc("/api/support/file", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != "GET" {
+			http.Error(w, "Method not allowed", 405)
+			return
+		}
+		out, err := a.jsonCommand("support", map[string]any{"action": "file", "id": r.URL.Query().Get("id"), "_verified_only": userOf(r).Role != "admin"})
+		if err != nil {
+			http.Error(w, "Document not found", 404)
+			return
+		}
+		var doc struct{ Path, Kind string }
+		if json.Unmarshal(out, &doc) != nil {
+			http.Error(w, "Invalid document", 500)
+			return
+		}
+		path := doc.Path
+		if !filepath.IsAbs(path) {
+			path = filepath.Join(a.root, path)
+		}
+		relative, err := filepath.Rel(filepath.Join(a.root, "data", "support"), path)
+		if err != nil || strings.HasPrefix(relative, "..") {
+			http.Error(w, "Invalid document", 403)
+			return
+		}
+		w.Header().Set("Content-Disposition", "attachment; filename=support."+doc.Kind)
+		http.ServeFile(w, r, path)
+	})
+	for _, command := range []string{"economy", "assistant"} {
+		command := command
+		mux.HandleFunc("/api/"+command, func(w http.ResponseWriter, r *http.Request) {
+			if r.Method != "POST" {
+				respond(w, 405, map[string]string{"error": "Method not allowed"})
+				return
+			}
+			if r.Header.Get("X-PAT-Request") != "local" {
+				respond(w, 403, map[string]string{"error": "Invalid request"})
+				return
+			}
+			r.Body = http.MaxBytesReader(w, r.Body, 100000)
+			var req map[string]any
+			if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req == nil {
+				respond(w, 400, map[string]string{"error": "Invalid request"})
+				return
+			}
+			u := userOf(r)
+			if command == "assistant" && u.Role != "admin" && req["action"] != "ask" && req["action"] != "history" && req["action"] != "prepare" && req["action"] != "import" {
+				respond(w, 403, map[string]string{"error": "Administrator access required"})
+				return
+			}
+			if command == "economy" && u.Role != "admin" {
+				if req["action"] != "query" && req["action"] != "settings" {
+					respond(w, 403, map[string]string{"error": "Administrator access required"})
+					return
+				}
+				if req["action"] == "settings" {
+					req["action"] = "catalog"
+				}
+			}
+			req["_user_id"] = u.ID
+			req["_reviewer"] = u.Username
+			req["_admin"] = u.Role == "admin"
+			out, err := a.jsonCommand(command, req)
+			if err != nil {
+				respond(w, 400, map[string]string{"error": err.Error()})
+				return
+			}
+			w.Header().Set("Content-Type", "application/json; charset=utf-8")
+			w.Write(out)
+		})
+	}
+	mux.HandleFunc("/api/usage", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != "GET" {
+			respond(w, 405, map[string]string{"error": "Method not allowed"})
+			return
+		}
+		args := []string{"usage"}
+		if userOf(r).Role != "admin" {
+			args = append(args, "--owner", fmt.Sprint(userOf(r).ID))
 		}
 		out, err := a.command(args...)
 		if err != nil {
@@ -134,24 +306,16 @@ func (a *app) handler() http.Handler {
 		a.mu.Unlock()
 		defer func() { a.mu.Lock(); a.busy = false; a.mu.Unlock() }()
 		r.Body = http.MaxBytesReader(w, r.Body, 100000)
-		var content json.RawMessage
-		if err := json.NewDecoder(r.Body).Decode(&content); err != nil {
+		var req map[string]any
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req == nil {
 			respond(w, 400, map[string]string{"error": "Invalid assessment request"})
 			return
 		}
-		f, err := os.CreateTemp(filepath.Join(a.root, "data"), "assessment-*.json")
-		if err != nil {
-			respond(w, 500, map[string]string{"error": "Cannot save request"})
-			return
+		req["_user_id"] = userOf(r).ID
+		if a.authEnabled {
+			req["reviewer"] = userOf(r).Username
 		}
-		defer os.Remove(f.Name())
-		if _, err = f.Write(content); err != nil {
-			f.Close()
-			respond(w, 500, map[string]string{"error": "Cannot save request"})
-			return
-		}
-		f.Close()
-		out, err := a.command("assess", "--input", f.Name())
+		out, err := a.jsonCommand("assess", req)
 		if err != nil {
 			respond(w, 400, map[string]string{"error": err.Error()})
 			return
@@ -203,6 +367,9 @@ func (a *app) handler() http.Handler {
 		a.busy = true
 		a.mu.Unlock()
 		args := []string{"collect"}
+		if r.URL.Query().Get("kind") == "economy" {
+			args = []string{"collect", "--modules", "global_economy"}
+		}
 		if r.URL.Query().Get("kind") == "indicators" {
 			args = []string{"refresh-indicators"}
 		}
@@ -250,6 +417,26 @@ func (a *app) handler() http.Handler {
 		}()
 		respond(w, 202, map[string]string{"status": "started"})
 	})
+	mux.HandleFunc("/api/user-guide", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != "GET" {
+			respond(w, 405, map[string]string{"error": "Method not allowed"})
+			return
+		}
+		name := "PAT-User-Guide-AI-and-Tokens.html"
+		if r.URL.Query().Get("format") == "pdf" {
+			name = "PAT-User-Guide-AI-and-Tokens.pdf"
+		}
+		w.Header().Set("Content-Disposition", "attachment; filename="+name)
+		http.ServeFile(w, r, filepath.Join(a.root, "docs", name))
+	})
+	mux.HandleFunc("/api/guide", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != "GET" {
+			respond(w, 405, map[string]string{"error": "Method not allowed"})
+			return
+		}
+		w.Header().Set("Content-Disposition", "attachment; filename=PAT-OpenAI-Guide.pdf")
+		http.ServeFile(w, r, filepath.Join(a.root, "docs", "PAT-OpenAI-Registration-and-Connection-Guide.pdf"))
+	})
 	mux.Handle("/", http.FileServer(http.Dir(filepath.Join(a.root, "web"))))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !a.allowedHost(r.Host) {
@@ -258,7 +445,7 @@ func (a *app) handler() http.Handler {
 		}
 		w.Header().Set("X-Content-Type-Options", "nosniff")
 		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'")
-		mux.ServeHTTP(w, r)
+		a.protected(mux).ServeHTTP(w, r)
 	})
 }
 func (a *app) allowedHost(host string) bool {
@@ -284,7 +471,15 @@ func (a *app) scheduledCollection() {
 	}
 	a.busy = true
 	a.mu.Unlock()
-	out, err := a.command("collect")
+	dueData, dueError := a.command("monitor-due")
+	var due struct{ Modules []string }
+	if dueError != nil || json.Unmarshal(dueData, &due) != nil || len(due.Modules) == 0 {
+		a.mu.Lock()
+		a.busy = false
+		a.mu.Unlock()
+		return
+	}
+	out, err := a.command("collect", "--modules", strings.Join(due.Modules, ","))
 	indicators, indicatorError := a.command("refresh-indicators")
 	if indicatorError != nil {
 		out = append(out, []byte(" Indicators: failed; see market panel.")...)
@@ -312,7 +507,9 @@ func main() {
 		log.Fatal(err)
 	}
 	os.MkdirAll(filepath.Join(absolute, "data"), 0700)
-	a := &app{root: absolute, python: *python, last: "No collection job started", hosts: strings.Split(*hosts, ",")}
+	allowed := strings.Split(*hosts, ",")
+
+	a := &app{root: absolute, python: *python, last: "No collection job started", hosts: allowed, authEnabled: true}
 	if _, err := os.Stat(filepath.Join(absolute, "data", "news.sqlite3")); os.IsNotExist(err) {
 		seed := filepath.Join(absolute, "seed", "collected-news.jsonl")
 		if _, err := os.Stat(seed); err == nil {
@@ -323,7 +520,11 @@ func main() {
 	}
 	if *interval > 0 {
 		go func() {
-			ticker := time.NewTicker(*interval)
+			poll := *interval
+			if poll > 5*time.Minute {
+				poll = 5 * time.Minute
+			}
+			ticker := time.NewTicker(poll)
 			defer ticker.Stop()
 			for range ticker.C {
 				a.scheduledCollection()

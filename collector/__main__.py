@@ -53,6 +53,8 @@ def db(path):
    classification,reasons=screen(row['title']+' '+row['excerpt'])
    c.execute('UPDATE articles SET screening=?,reasons=? WHERE id=?',(classification,json.dumps(reasons,ensure_ascii=False),row['id']))
   c.execute('DELETE FROM screening_version');c.execute('INSERT INTO screening_version VALUES(?)',(VERSION,));c.commit()
+ from .economy import init as init_modules
+ init_modules(c)
  return c
 
 def store(c, item):
@@ -70,6 +72,8 @@ def store(c, item):
  c.execute('''INSERT INTO articles(url,publisher,title,excerpt,published_at,retrieved_at,language,rights_basis,provenance,screening,reasons,content_hash) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(url) DO UPDATE SET title=excluded.title,excerpt=excluded.excerpt,retrieved_at=excluded.retrieved_at,screening=excluded.screening,reasons=excluded.reasons,content_hash=excluded.content_hash''',values)
  ident = c.execute('SELECT id FROM articles WHERE url=?',(u,)).fetchone()[0]
  c.execute('INSERT OR IGNORE INTO revisions VALUES(?,?,?,?,?)',(ident,digest,now(),title,excerpt))
+ from .economy import index_article
+ index_article(c,dict(id=ident,title=title,excerpt=excerpt))
  return 'updated' if previous else 'inserted'
 
 def parse_feed(body, source):
@@ -161,17 +165,23 @@ def main():
  p.add_argument('--db',default='data/news.sqlite3')
  commands=p.add_subparsers(dest='command',required=True)
  for command in ('collect','watch'):
-  sub=commands.add_parser(command);sub.add_argument('--sources',default='config/sources.json')
+  sub=commands.add_parser(command);sub.add_argument('--sources',default='config/sources.json');sub.add_argument('--modules',default='jetty_port,global_economy')
  sub=commands.add_parser('import');sub.add_argument('file')
  sub=commands.add_parser('enqueue');sub.add_argument('file');sub.add_argument('--sources',default='config/sources.json')
  sub=commands.add_parser('crawl');sub.add_argument('--sources',default='config/sources.json');sub.add_argument('--limit',type=int,default=20)
  sub=commands.add_parser('search');sub.add_argument('query');sub.add_argument('--limit',type=int,default=50)
  sub=commands.add_parser('list');sub.add_argument('--query',default='');sub.add_argument('--page',type=int,default=1);sub.add_argument('--scope',choices=['relevant','general','maritime','all'],default='relevant')
  sub=commands.add_parser('brief');sub.add_argument('--day')
+ sub=commands.add_parser('auth');sub.add_argument('--input',required=True)
+ sub=commands.add_parser('assistant');sub.add_argument('--input',required=True)
+ sub=commands.add_parser('economy');sub.add_argument('--input',required=True)
+ sub=commands.add_parser('support');sub.add_argument('--input',required=True)
  commands.add_parser('indicators')
  commands.add_parser('refresh-indicators')
  commands.add_parser('assessments')
  sub=commands.add_parser('assess');sub.add_argument('--input',required=True)
+ sub=commands.add_parser('usage');sub.add_argument('--owner',type=int)
+ commands.add_parser('monitor-due')
  commands.add_parser('status')
  args=p.parse_args();c=db(args.db)
  if args.command in ('enqueue','crawl'):
@@ -180,6 +190,76 @@ def main():
   if args.command=='enqueue': print(json.dumps({'queued':enqueue(c,args.file,sources)}))
   else: raise SystemExit(1 if crawl(c,sources,max(1,min(args.limit,100))) else 0)
  elif args.command=='import': print(json.dumps(import_archive(c,args.file)))
+ elif args.command=='support':
+  from .support import listing,import_document,save_metric,init
+  request=json.loads(Path(args.input).read_text(encoding='utf-8'));init(c)
+  try:
+   if request['action']=='import':result=dict(id=import_document(c,request['path'],request['kind'],request['name'],str(Path(args.db).parent/'support')))
+   elif request['action']=='metric':result=dict(id=save_metric(c,request))
+   elif request['action']=='file':
+    row=c.execute('SELECT path,kind FROM support_documents WHERE id=?',(int(request['id']),)).fetchone()
+    if not row:raise ValueError('Document not found')
+    if request.get('_verified_only'):
+     from .support import metrics
+     if not any(m['document_id']==int(request['id']) for m in metrics(c,True)):raise ValueError('No verified evidence for this document')
+    result=dict(row)
+   else:result=listing(c)
+   print(json.dumps(result,ensure_ascii=False))
+  except (ValueError,KeyError) as e:print(str(e),file=__import__('sys').stderr);raise SystemExit(1)
+ elif args.command=='auth':
+  from .auth import login,accounts,create,change,change_own_password
+  request=json.loads(Path(args.input).read_text(encoding='utf-8'))
+  try:
+   action=request['action']
+   if action=='status':
+    from .auth import init
+    init(c);result=dict(setup_needed=not bool(c.execute("SELECT 1 FROM accounts WHERE role='admin'").fetchone()))
+   elif action=='bootstrap':
+    create(c,request['username'],request['password'],'admin');result=login(c,request['username'],request['password'])
+   elif action=='login':result=login(c,request['username'],request['password'])
+   elif action=='list':result=accounts(c)
+   elif action=='create':
+    actor=c.execute("SELECT id FROM accounts WHERE id=? AND role='admin' AND enabled=1",(int(request['_actor_id']),)).fetchone()
+    if not actor:raise ValueError('Administrator access required')
+    create(c,request['username'],request['password'],'user',actor[0]);result=accounts(c)
+   elif action=='change':change(c,request['_actor_id'],request['id'],request.get('enabled'),request.get('password'));result=accounts(c)
+   elif action=='password':change_own_password(c,request['_actor_id'],request['current_password'],request['new_password']);result=dict(changed=True)
+   else:raise ValueError('Unknown authentication action')
+   print(json.dumps(result))
+  except (ValueError,KeyError) as e:print(str(e),file=__import__('sys').stderr);raise SystemExit(1)
+ elif args.command=='assistant':
+  from .assistant import prepare,ask,save,history,settings,configure,review,approved
+  request=json.loads(Path(args.input).read_text(encoding='utf-8'))
+  try:
+   action=request.get('action','history')
+   if action=='prepare':result=prepare(c,request)
+   elif action=='ask':result=dict(id=ask(c,request))
+   elif action=='import':result=dict(id=save(c,request['packet_id'],request['payload'],'Manual ChatGPT / user supplied',request.get('_user_id',0)))
+   elif action=='approved':result=dict(items=approved(c))
+   elif action=='review':result=dict(id=review(c,request))
+   elif action=='settings':result=settings(c)
+   elif action=='configure':
+    if not request.get('_admin'):raise ValueError('Administrator access required')
+    result=configure(c,request)
+   elif action=='history':result=history(c,request.get('_user_id',0),request.get('_admin',False))
+   else:raise ValueError('Unknown assistant action')
+   print(json.dumps(result,ensure_ascii=False))
+  except (ValueError,KeyError) as e:print(str(e),file=__import__('sys').stderr);raise SystemExit(1)
+ elif args.command=='economy':
+  from .economy import settings,save_settings,query,make_report,report,prepare_packet,import_report
+  request=json.loads(Path(args.input).read_text(encoding='utf-8'))
+  try:
+   action=request.get('action','query')
+   if action=='catalog':result=dict(categories=settings(c)['categories'])
+   elif action=='settings':result=settings(c)
+   elif action in ('category','monitoring'):save_settings(c,request);result=settings(c)
+   elif action=='report':result=report(c,request['id'])
+   elif action=='generate':result=dict(id=make_report(c,request))
+   elif action=='prepare':result=prepare_packet(c,request)
+   elif action=='import_report':result=dict(id=import_report(c,request))
+   else:result=query(c,request)
+   print(json.dumps(result,ensure_ascii=False))
+  except (ValueError,KeyError) as e:print(str(e),file=__import__('sys').stderr);raise SystemExit(1)
  elif args.command=='indicators':
   from .indicators import listing
   print(json.dumps(dict(items=listing(c)),ensure_ascii=False))
@@ -194,7 +274,7 @@ def main():
   from .analysis import generate,review
   request=json.loads(Path(args.input).read_text(encoding='utf-8'))
   try:
-   if request['action']=='generate':ident=generate(c,int(request['article_id']),request.get('context',''))
+   if request['action']=='generate':ident=generate(c,int(request['article_id']),request.get('context',''),owner_id=request.get('_user_id',0))
    elif request['action']=='review':ident=review(c,int(request['id']),request['reviewer'],request['payload'],request['status'],request.get('context',''))
    else:raise ValueError('Invalid action')
    print(json.dumps(dict(id=ident)))
@@ -213,12 +293,20 @@ def main():
  elif args.command=='search':
   rows=c.execute('SELECT * FROM articles WHERE title LIKE ? OR excerpt LIKE ? ORDER BY (language="th") DESC,published_at DESC LIMIT ?',('%'+args.query+'%','%'+args.query+'%',min(500,max(1,args.limit))))
   print(json.dumps([dict(r) for r in rows],ensure_ascii=False,indent=2))
+ elif args.command=='usage':
+  from .analysis import usage
+  print(json.dumps(usage(c,args.owner),ensure_ascii=False))
+ elif args.command=='monitor-due':
+  from .economy import due
+  print(json.dumps(due(c)))
  elif args.command=='status':
   print(json.dumps({'coverage_is_complete':False,'observed_records_by_publisher_year':[dict(r) for r in c.execute('SELECT publisher,substr(published_at,1,4) year,count(*) records FROM articles GROUP BY publisher,year')],'runs':[dict(r) for r in c.execute('SELECT * FROM runs ORDER BY id DESC LIMIT 30')]},ensure_ascii=False,indent=2))
  else:
   sources=json.loads(Path(args.sources).read_text())
   while True:
    failed=collect(c,sources)
+   from .economy import mark_collection
+   mark_collection(c,args.modules.split(','))
    if args.command=='collect': raise SystemExit(1 if failed else 0)
    time.sleep(1800)
 
