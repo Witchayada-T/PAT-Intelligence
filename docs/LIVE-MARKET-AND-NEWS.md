@@ -9,3 +9,7 @@ Splash247, gCaptain, Container News and Port Technology have candidate public RS
 GPT uses only actual stored indicator snapshots when available and retains the snapshot/source with its draft and review versions. Empty market data is not replaced by model-generated prices. Site catalog links alone are not evidence that GPT read them or fetched current data.
 
 The new Windows updater can automate package download/application from the fixed GitHub repository, not remotely push from the cloud into C:\PAT. It verifies the package hash, preserves data, and backs up replaced files. Known reference-only entries can migrate to requested feed adapters; custom source activation/access settings are otherwise preserved.
+
+## Thai-first public price pages
+
+User supplied EPPO retail fuel prices, Trading Economics Brent and Bloomberg Energy. These are now references in the source registry and market panel, with EPPO first. A public table can be collected without an API key after its actual format, dates, fuel grades, units and acquisition restrictions are verified. All three page checks and EPPO robots.txt failed at the cloud egress proxy with tunnel 403; this is not evidence that the publisher requires a password/API. No HTML selectors or prices are guessed. EPPO's THB/litre retail prices must remain distinct from Brent spot/futures benchmarks, bunker fuel and actual PAT procurement prices. Page extraction remains blocked until the page content can be inspected.

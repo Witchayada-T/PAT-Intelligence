@@ -14,4 +14,4 @@ class IndicatorTests(unittest.TestCase):
     return f'observation_date,{series}\n2025-01-02,73.12\n'.encode()
    self.assertTrue(all(r['status']=='success' for r in refresh(c,transport)))
    def failed(url):raise OSError('Outage')
-   refresh(c,failed);items=listing(c);self.assertEqual(items[0]['value'],73.12);self.assertEqual(items[0]['status'],'last_fetch_failed');self.assertIsNone(items[2]['value']);self.assertEqual(items[2]['status'],'connection_required');c.close()
+   refresh(c,failed);items=listing(c);brent=next(i for i in items if i['id']=='brent');freight=next(i for i in items if i['id']=='wci');self.assertEqual(brent['value'],73.12);self.assertEqual(brent['status'],'last_fetch_failed');self.assertIsNone(freight['value']);self.assertEqual(freight['status'],'connection_required');c.close()

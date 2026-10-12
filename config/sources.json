@@ -507,5 +507,38 @@
     "enabled": false,
     "pages_enabled": false,
     "priority": 50
+  },
+  {
+    "name": "EPPO · ราคาขายปลีกน้ำมันไทย",
+    "website_url": "https://www.eppo.go.th/data-energy-statistic/energy-price-th/%E0%B8%A3%E0%B8%B2%E0%B8%84%E0%B8%B2%E0%B8%82%E0%B8%B2%E0%B8%A2%E0%B8%9B%E0%B8%9B%E0%B8%A5%E0%B8%B5%E0%B8%81%E0%B8%99%E0%B9%89%E0%B8%B3%E0%B8%A1%E0%B8%B1%E0%B8%99/",
+    "purpose": "ราคาน้ำมันไทย แยกชนิดน้ำมันและวันที่มีผล หน่วยบาท/ลิตร",
+    "tier": "ทางการ",
+    "access_method": "ตารางหน้าเว็บ / เอกสารสาธารณะ — รอตรวจวิธีดึง",
+    "kind": "indicator_reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "priority": 0
+  },
+  {
+    "name": "Trading Economics · Brent",
+    "website_url": "https://tradingeconomics.com/commodity/brent-crude-oil",
+    "purpose": "ราคาน้ำมันอ้างอิงจากหน้าเว็บ รอตรวจนิยามราคาและวันที่",
+    "tier": "ข้อมูลตลาด",
+    "access_method": "หน้าเว็บสาธารณะ — รอตรวจวิธีดึง",
+    "kind": "indicator_reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "priority": 21
+  },
+  {
+    "name": "Bloomberg · Energy",
+    "website_url": "https://www.bloomberg.com/energy",
+    "purpose": "ข่าวและข้อมูลตลาดพลังงาน",
+    "tier": "ข่าวเศรษฐกิจโลก",
+    "access_method": "หน้าเว็บ / สิทธิการใช้ข้อมูลตามผู้เผยแพร่",
+    "kind": "indicator_reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "priority": 22
   }
 ]

@@ -2,8 +2,11 @@
 import csv,datetime as dt,io,json,math
 from .__main__ import fetch,now
 SOURCES=[
+ dict(id='eppo_th_fuel',label='EPPO · ราคาขายปลีกน้ำมันไทย',unit='THB/litre (แยกชนิดน้ำมัน)',frequency='published retail table',source='https://www.eppo.go.th/data-energy-statistic/energy-price-th/%E0%B8%A3%E0%B8%B2%E0%B8%84%E0%B8%B2%E0%B8%82%E0%B8%B2%E0%B8%A2%E0%B8%9B%E0%B8%9B%E0%B8%A5%E0%B8%B5%E0%B8%81%E0%B8%99%E0%B9%89%E0%B8%B3%E0%B8%A1%E0%B8%B1%E0%B8%99/',meaning='แหล่งไทยลำดับแรก · ต้องตรวจตาราง ชนิดน้ำมัน และวันที่มีผลก่อนดึงราคา · ยังไม่ใช่ราคาน้ำมันเรือ'),
  dict(id='brent',label='Brent · ราคาน้ำมันดิบ',series='DCOILBRENTEU',unit='USD/barrel',frequency='daily',source='https://fred.stlouisfed.org/series/DCOILBRENTEU',endpoint='https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILBRENTEU',meaning='น้ำมันดิบอ้างอิง · ไม่ใช่ราคาน้ำมันเรือหรือราคาจัดซื้อของ กทท.'),
  dict(id='wti',label='WTI · ราคาน้ำมันดิบ',series='DCOILWTICO',unit='USD/barrel',frequency='daily',source='https://fred.stlouisfed.org/series/DCOILWTICO',endpoint='https://fred.stlouisfed.org/graph/fredgraph.csv?id=DCOILWTICO',meaning='น้ำมันดิบอ้างอิง · ไม่ใช่ต้นทุนจริงของ กทท.'),
+ dict(id='tradingeconomics_brent',label='Trading Economics · Brent',unit='ตามนิยามราคาที่หน้าแหล่งข้อมูล',frequency='publisher update',source='https://tradingeconomics.com/commodity/brent-crude-oil',meaning='หน้าเว็บราคาสาธารณะที่เสนอมา · ยังไม่ได้ตรวจข้อมูลและวิธีดึง'),
+ dict(id='bloomberg_energy',label='Bloomberg · Energy',unit='ตามสินค้าหรือดัชนี',frequency='publisher update',source='https://www.bloomberg.com/energy',meaning='ข่าวและข้อมูลพลังงานประกอบ · ยังไม่ได้ตรวจราคาและวิธีดึง'),
  dict(id='wci',label='WCI · ค่าระวางตู้สินค้า',unit='USD/40-foot container',frequency='weekly',source='https://www.drewry.co.uk/supply-chain-advisors/supply-chain-expertise/world-container-index-assessed-by-drewry',meaning='ค่าขนส่งทางทะเลอ้างอิง · ต้องตรวจสิทธิและช่องทางข้อมูลก่อนเชื่อม'),
  dict(id='fbx',label='FBX · ค่าระวางตู้สินค้า',unit='USD/40-foot container',frequency='daily',source='https://www.freightos.com/enterprise/terminal/',meaning='อัตราขนส่งตู้สินค้าอ้างอิง · ต้องมีช่องทางข้อมูลที่ได้รับอนุญาต'),
  dict(id='scfi',label='SCFI · ค่าระวางจากเซี่ยงไฮ้',unit='index points',frequency='weekly',source='https://en.sse.net.cn/indices/scfinew.jsp',meaning='ดัชนีค่าระวาง · ต้องตรวจวิธีดึงและสิทธิใช้งาน'),
