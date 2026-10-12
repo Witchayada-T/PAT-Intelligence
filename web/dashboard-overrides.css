@@ -11,3 +11,23 @@ main > .stats {
 textarea {
   resize: none;
 }
+
+.indicator-references {
+  margin-top: 1rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--line, #cbd8df);
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.indicator-references summary {
+  color: var(--navy, #14334b);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.reference-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+}

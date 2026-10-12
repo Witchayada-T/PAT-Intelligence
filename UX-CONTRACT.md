@@ -19,3 +19,7 @@ News scope is persisted in URL state; relevant is the default, general is explic
 After sign-in, the executive dashboard is the default for every role. Administrators can switch to the denser analyst workspace. Collection, source configuration, imports, account management and token details remain under the administrator tools menu instead of competing with decision tasks in primary navigation. Time and port filters state incomplete coverage honestly; “active” uses the retained current evidence window and does not imply every unresolved real-world event is known.
 
 GPT drafts and approved local reviews have distinct status. Reviewer names are self-declared. Approval requires a review basis and app-owned confirmation dialog (native dialog with title, keyboard dismissal, least destructive initial focus). Native select popups are intentionally platform-owned. Edits append versions; stale sources cannot be approved or reused. GPT credentials never appear in client state. The source registry distinguishes reference-only sources from active acquisition.
+
+## Market values and reference-only sources
+
+The market dashboard gives visual weight only to values the collector has actually retrieved. A source without a verified numeric observation does not appear as an empty market card. Its direct publisher link remains available in a compact expandable reference list so a user can check the source manually.
