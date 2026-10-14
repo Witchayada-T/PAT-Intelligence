@@ -29,15 +29,15 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
 <aside class="side">
   <div class="brand"><div class="brand-mark">PAT</div><div><strong>INTELLIGENCE</strong><small>คู่มือเริ่มใช้งาน</small></div></div>
   <nav aria-label="สารบัญ">
-    <a href="#roles">โหมดใช้งานในเครื่อง</a><a href="#install">ติดตั้งครั้งแรก</a><a href="#daily">เปิดใช้ทุกวัน</a><a href="#dashboard">อ่านแดชบอร์ด</a><a href="#review">วิเคราะห์และอนุมัติ</a><a href="#ai">AI และโทเคน</a><a href="#problems">แก้ปัญหา</a><a href="#backup">สำรองข้อมูล</a>
+    <a href="#roles">โหมดใช้งานในเครื่อง</a><a href="#install">ติดตั้งครั้งแรก</a><a href="#daily">เปิดใช้ทุกวัน</a><a href="#dashboard">อ่านแดชบอร์ด</a><a href="#review">ประมาณการผลกระทบ</a><a href="#prompt">Master Prompt</a><a href="#problems">แก้ปัญหา</a><a href="#backup">สำรองข้อมูล</a>
   </nav>
   <p class="side-note">โปรแกรมทำงานในคอมพิวเตอร์ Windows เครื่องนี้ ข้อมูลไม่ถูกส่งไปยังเครื่องอื่นโดยอัตโนมัติ</p>
 </aside>
 <main>
 <header class="hero">
-  <p class="eyebrow">คู่มือแอปปัจจุบัน · เวอร์ชัน 2026.10.14.5 · 14 ตุลาคม 2569</p>
+  <p class="eyebrow">คู่มือแอปปัจจุบัน · เวอร์ชัน 2026.10.14.6 · 14 ตุลาคม 2569</p>
   <h1>เริ่มใช้ PAT Intelligence</h1>
-  <p>ตั้งแต่เปิดโปรแกรม ไปจนถึงอ่านข่าว วิเคราะห์ผลกระทบ และอนุมัติข้อมูล โดยใช้แอป Windows ในเครื่องเดียว</p>
+  <p>ตั้งแต่เปิดโปรแกรม ไปจนถึงรวบรวมข่าว อ่านประมาณการเชิงคุณภาพ และสร้าง Master Prompt โดยใช้แอป Windows ในเครื่องเดียว</p>
   <div class="actions">
     <a class="button" href="http://127.0.0.1:8080/">เปิด PAT Intelligence</a>
     <a class="button secondary" href="#daily">ดูวิธีเปิดใช้งาน</a>
@@ -49,7 +49,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
 <section id="roles">
   <div class="section-head"><span class="number">1</span><h2>เปิดใช้ได้ทันทีในเครื่องนี้</h2></div>
   <div class="path-grid">
-    <article class="path emphasis"><span class="role">โหมดผู้ตรวจทานในเครื่อง</span><h3>ไม่มีขั้นตอนบัญชีหรือสิทธิ Admin</h3><p>เปิดแดชบอร์ด อ่านข่าว นำเข้าเอกสาร ถามผู้ช่วย แก้ไขผลวิเคราะห์ และอนุมัติข้อมูลได้ทันที โดยไม่มีหน้าสร้างบัญชี รหัสผ่าน หรือเข้าสู่ระบบ</p></article>
+    <article class="path emphasis"><span class="role">โหมดผู้ตรวจทานในเครื่อง</span><h3>ไม่มีขั้นตอนบัญชีหรือสิทธิ Admin</h3><p>เปิดแดชบอร์ด รวบรวมและค้นข่าว ดูประมาณการผลกระทบ นำเข้าเอกสาร และสร้าง Master Prompt ได้ทันที โดยไม่มีหน้าสร้างบัญชี รหัสผ่าน หรือเข้าสู่ระบบ</p></article>
     <article class="path"><span class="role">ข้อมูลอยู่ในเครื่อง</span><h3>แต่ละเครื่องแยกกัน</h3><p>ข่าว การตรวจทาน การตั้งค่า และไฟล์นำเข้าจะอยู่ในโฟลเดอร์ data ของคอมพิวเตอร์ที่ติดตั้ง</p></article>
   </div>
   <div class="callout"><strong>เหมาะกับการใช้งานในเครื่อง Windows เครื่องเดียว</strong><p>ผู้ที่เปิดโปรแกรมบนเครื่องนี้สามารถใช้เครื่องมือตรวจทานทั้งหมดได้ จึงควรควบคุมผู้ที่เข้าถึงคอมพิวเตอร์และโฟลเดอร์ข้อมูล</p></div>
@@ -64,7 +64,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
     <article class="step"><strong>เริ่มใช้แดชบอร์ด</strong><p>หน้าเว็บเปิดโดยตรงในโหมดผู้ตรวจทาน ไม่ต้องสร้างบัญชี รหัสผ่าน หรือเข้าสู่ระบบ</p></article>
     <article class="step"><strong>เพิ่มเครื่องมือนำเข้า เมื่อจำเป็น</strong><p>เปิด <code>Install-Import-Tools.bat</code> หนึ่งครั้ง หากต้องใช้ Excel หรือ PDF</p></article>
   </div>
-  <div class="callout warning"><strong>เก็บข้อมูลสำคัญไว้ในเครื่อง</strong><p>ห้ามส่งคีย์ AI หรือโฟลเดอร์ <code>C:\PAT\data</code> ในแชตหรือเก็บใน GitHub</p></div>
+  <div class="callout warning"><strong>เก็บข้อมูลสำคัญไว้ในเครื่อง</strong><p>ห้ามส่งโฟลเดอร์ <code>C:\PAT\data</code> ในแชตหรือเก็บใน GitHub เพราะอาจมีเอกสารและประวัติการใช้งาน</p></div>
 </section>
 
 <section id="daily">
@@ -76,7 +76,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
     <tr><td><code>Check-Collector.bat</code></td><td>ตรวจสอบว่าตัวรวบรวมข่าวทำงานหรือไม่</td></tr>
     <tr><td><code>Update-PAT.bat</code></td><td>อัปเดตโปรแกรมโดยรักษาข้อมูลเดิม หลังปิด PAT Intelligence</td></tr>
   </tbody></table>
-  <p class="lead">Python ตรวจข่าวที่ถึงรอบเมื่อเปิดแอป และตรวจทุก 30 นาทีขณะแอปทำงาน เลือกระดับ ภาพรวม (20 ข่าว/แหล่ง), ปานกลาง (50 ข่าว/แหล่ง) หรือละเอียด (200 ข่าว/แหล่ง) แล้วกด “ตรวจข่าวใหม่ด้วย Python” แผงเรือขนส่งจะแสดงแหล่งข่าวที่กำลังตรวจ จำนวนที่เสร็จ และเปอร์เซ็นต์ หากอินเทอร์เน็ตกลับมาระหว่างเปิดหน้าเว็บ ระบบจะลองใหม่อัตโนมัติ การรวบรวมไม่เรียก AI หรือใช้โทเคน</p>
+  <p class="lead">Python ตรวจข่าวที่ถึงรอบเมื่อเปิดแอป และตรวจทุก 30 นาทีขณะแอปทำงาน เลือกระดับ ภาพรวม (20 ข่าว/แหล่ง), ปานกลาง (50 ข่าว/แหล่ง) หรือละเอียด (200 ข่าว/แหล่ง) แล้วกด “ตรวจข่าวใหม่ด้วย Python” แผงเรือขนส่งจะแสดงแหล่งข่าวที่กำลังตรวจ จำนวนที่เสร็จ และเปอร์เซ็นต์ หากอินเทอร์เน็ตกลับมาระหว่างเปิดหน้าเว็บ ระบบจะลองใหม่อัตโนมัติ การรวบรวมทำด้วย Python และไม่ส่งข่าวไปยังบริการวิเคราะห์ภายนอก</p>
 </section>
 
 <section id="dashboard">
@@ -86,25 +86,27 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
     <article class="card menu-card"><span class="menu-icon">02</span><h3>โต๊ะนักวิเคราะห์</h3><p>ดูข่าวรอตรวจ ประเด็นเร่งด่วน และสถานะงานที่ต้องตัดสินใจ</p></article>
     <article class="card menu-card"><span class="menu-icon">03</span><h3>แค็ตตาล็อกข่าว</h3><p>มี 5 กลุ่ม: กทท./เดินเรือ/โลจิสติกส์, พลังงาน/ต้นทุน, เศรษฐกิจไทยทุกอุตสาหกรรม, เศรษฐกิจโลกทุกอุตสาหกรรม และประกาศ/นโยบายภาครัฐ ระบบตัดกีฬา เกม และบันเทิงออก</p></article>
     <article class="card menu-card"><span class="menu-icon">04</span><h3>ตลาดและค่าระวาง</h3><p>แสดงการ์ดเฉพาะค่าตัวเลขที่ระบบดึงได้จริง ส่วน SCFI และแหล่งที่ยังดึงค่าไม่ได้จะไม่สร้างการ์ดเปล่า แต่คงเป็นลิงก์ใต้หัวข้อ “เว็บไซต์ข้อมูลตลาดเพิ่มเติม” ให้เปิดดูต้นทางเอง</p></article>
-    <article class="card menu-card"><span class="menu-icon">05</span><h3>สรุปข่าวประจำวัน</h3><p>เลือกวันและประเภทสรุป “ข่าวที่เกี่ยวข้องกับ กทท.” หรือ “ข่าวเศรษฐกิจไทยและโลก · ทุกอุตสาหกรรม” แล้วกด “1. สร้าง Master Prompt” ระบบสร้างรูปแบบสรุประดับผู้บริหาร การสร้าง Prompt เองไม่ใช้โทเคน</p></article>
+    <article class="card menu-card"><span class="menu-icon">05</span><h3>สรุปข่าวประจำวัน</h3><p>เลือกวันและประเภทสรุป “ข่าวที่เกี่ยวข้องกับ กทท.” หรือ “ข่าวเศรษฐกิจไทยและโลก · ทุกอุตสาหกรรม” แล้วกด “1. สร้าง Master Prompt” ระบบสร้างรูปแบบสรุประดับผู้บริหาร Prompt ถูกสร้างในเครื่องจากข่าวที่จัดเก็บ</p></article>
     <article class="card menu-card"><span class="menu-icon">06</span><h3>การดำเนินการ</h3><p>มอบหมายเจ้าของ กำหนดวันครบกำหนด บันทึกหลักฐาน และยืนยันงานที่เสร็จ</p></article>
   </div>
 </section>
 
 <section id="review">
-  <div class="section-head"><span class="number">5</span><h2>จากข่าวไปสู่ข้อมูลที่อนุมัติ</h2></div>
-  <div class="flow" aria-label="กระบวนการตรวจทาน"><span>ข่าวและหลักฐาน</span><b>→</b><span>ฉบับร่างวิเคราะห์</span><b>→</b><span>ผู้ตรวจทานตรวจแก้</span><b>→</b><span>อนุมัติเป็นข้อมูลที่ตรวจทานแล้ว</span></div>
-  <div class="callout"><strong>อย่ารวมแรงกดดันบวกและลบเป็นตัวเลขเดียว</strong><p>ตรวจรายได้ ต้นทุน ปริมาณสินค้า และชื่อเสียงแยกกัน พร้อมทิศทาง ระยะเวลา ความมั่นใจ สมมติฐาน และข้อมูลที่ยังขาด</p></div>
-  <p>เมื่อยังไม่มีข้อมูลผลการดำเนินงานแยกบริการ ระบบแสดงประมาณการเชิงคุณภาพจากข่าวและติดป้ายชัดเจน โดยไม่สร้างยอดเงินบาท TEU หรือตัวเลขผลจริง รายงานประจำปีใช้เป็นบริบทองค์กรเท่านั้น ตัวเลขประมาณการต้องมีฐานข้อมูล แหล่งอ้างอิง และสมมติฐานที่ชัดเจน</p>
+  <div class="section-head"><span class="number">5</span><h2>จากข่าวสู่ประมาณการผลกระทบ</h2></div>
+  <div class="flow" aria-label="กระบวนการประมาณการ"><span>ข่าวและหลักฐาน</span><b>→</b><span>จัดแค็ตตาล็อก</span><b>→</b><span>ประมาณการเชิงคุณภาพ</span><b>→</b><span>ผู้ใช้ตรวจแหล่งอ้างอิง</span></div>
+  <div class="callout"><strong>อ่านแรงส่งและแรงกดดันแยกกัน</strong><p>ระบบประเมินรายได้ ต้นทุน ปริมาณสินค้า และชื่อเสียงเป็นทิศทาง ระดับ ระยะเวลา และความมั่นใจ โดยไม่หักล้างให้เป็นคะแนนรวม</p></div>
+  <p>ผลบนแดชบอร์ดเป็นประมาณการเบื้องต้นจากข้อความข่าว ไม่ใช่ผลการดำเนินงานจริง ระบบไม่สร้างยอดเงินบาท TEU หรือค่าตัวเลขเฉพาะเมื่อไม่มีฐานข้อมูลอ้างอิง รายงานประจำปีใช้เป็นบริบทองค์กรเท่านั้น ผู้ใช้ควรเปิดข่าวต้นฉบับและตรวจข้อเท็จจริงก่อนนำไปตัดสินใจ</p>
 </section>
 
-<section id="ai">
-  <div class="section-head"><span class="number">6</span><h2>AI และโทเคนแบบเข้าใจง่าย</h2></div>
-  <div class="path-grid">
-    <article class="path"><span class="role">ไม่ใช้โทเคน</span><h3>รวบรวม จัดแค็ตตาล็อก ค้นข่าว และสร้าง Prompt</h3><p>การดึงข่าวด้วย Python การจัดหมวด ค้นข่าว เปิดลิงก์ นำเข้าข้อมูล และสร้าง Master Prompt ไม่เรียก GPT</p></article>
-    <article class="path emphasis"><span class="role">ใช้โทเคน</span><h3>กดขอให้ GPT วิเคราะห์</h3><p>ระบบเรียก API เมื่อผู้ใช้กดวิเคราะห์ สร้างรายงาน หรือถามผู้ช่วยผ่าน API เท่านั้น</p></article>
+<section id="prompt">
+  <div class="section-head"><span class="number">6</span><h2>สร้างและใช้ Master Prompt</h2></div>
+  <div class="steps">
+    <article class="step"><strong>เลือกวันที่และประเภทข่าว</strong><p>เลือกข่าวที่เกี่ยวข้องกับ กทท. หรือข่าวเศรษฐกิจไทยและโลกทุกอุตสาหกรรม</p></article>
+    <article class="step"><strong>สร้าง Prompt ในเครื่อง</strong><p>ระบบรวมโครงสร้างสรุประดับผู้บริหาร ข่าวที่คัดเลือก และแหล่งอ้างอิงไว้ในข้อความเดียว</p></article>
+    <article class="step"><strong>ตรวจข่าวและลิงก์</strong><p>ตรวจหัวข้อ วันที่ สำนักข่าว และลิงก์ต้นทางก่อนคัดลอกหรือดาวน์โหลดไฟล์ข้อความ</p></article>
+    <article class="step"><strong>นำไปใช้กับเครื่องมือที่องค์กรอนุมัติ</strong><p>วาง Prompt ด้วยตนเอง และตรวจคำตอบกับหลักฐานอีกครั้งก่อนนำเสนอผู้บริหาร</p></article>
   </div>
-  <div class="callout warning"><strong>ChatGPT subscription ไม่ใช่ API billing</strong><p>เมื่อต้องการเชื่อมอัตโนมัติ ผู้รับผิดชอบ API ต้องมี OpenAI API project และเก็บ <code>PAT_GPT_API_KEY</code> ใน Windows Environment Variables ห้ามใส่คีย์ในหน้าเว็บหรือ GitHub</p></div>
+  <div class="callout"><strong>แอปปัจจุบันไม่มีหน้าตั้งค่าบริการวิเคราะห์ภายนอก</strong><p>การสร้าง Master Prompt ไม่ส่งข่าวออกจากเครื่องโดยอัตโนมัติ ผู้ใช้เป็นผู้เลือกว่าจะนำข้อความไปใช้ที่ใด</p></div>
 </section>
 
 <section id="problems">
@@ -113,13 +115,13 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
     <article class="trouble"><h3>ดับเบิลคลิกแล้วไม่เปิด</h3><p>ตรวจว่า Windows Python 3.11+ ใช้งานได้ แล้วเปิด <code>data\startup-error.html</code> หรือ <code>data\pat-intelligence.log</code> เพื่ออ่านสาเหตุ</p></article>
     <article class="trouble"><h3>ขึ้นว่าเชื่อมต่อโปรแกรม PAT ไม่ได้</h3><p>ดับเบิลคลิก <code>pat-intelligence.exe</code> อีกครั้ง หากยังไม่ได้ ให้ตรวจไฟล์บันทึกด้านบนและตรวจว่าพอร์ต 8080 ไม่ถูกโปรแกรมอื่นใช้</p></article>
     <article class="trouble"><h3>ข่าวไม่อัปเดต</h3><p>เปิด <code>Check-Collector.bat</code> แล้วดูผลใน <code>data\collector-check.json</code> ความล้มเหลวของบางแหล่งไม่ลบข่าวเดิม</p></article>
-    <article class="trouble"><h3>ยังเห็นหน้า Admin หรือเมนูข่าวรุ่นเก่า</h3><p>ปิดโปรแกรมเดิม แตก ZIP ล่าสุดทับไฟล์โปรแกรม แล้วเปิด <code>pat-intelligence.exe</code> ใหม่ ตรวจเลขเวอร์ชันที่ท้ายหน้าให้เป็น <code>2026.10.14.5</code></p></article>
+    <article class="trouble"><h3>ยังเห็นหน้า Admin หรือเมนูข่าวรุ่นเก่า</h3><p>ปิดโปรแกรมเดิม แตก ZIP ล่าสุดทับไฟล์โปรแกรม แล้วเปิด <code>pat-intelligence.exe</code> ใหม่ ตรวจเลขเวอร์ชันที่ท้ายหน้าให้เป็น <code>2026.10.14.6</code></p></article>
   </div>
   <h3>คำถามที่พบบ่อย</h3>
   <details><summary>ต้องเปิด Ubuntu หรือ Docker หรือไม่?</summary><p>ไม่ต้อง แอป Windows ใช้ไฟล์ Go executable และ Windows Python โดยตรง</p></details>
   <details><summary>ทำไมมือถือหรือคอมพิวเตอร์อีกเครื่องเปิด 127.0.0.1 ไม่ได้?</summary><p><code>127.0.0.1</code> หมายถึงเครื่องที่กำลังเปิดเบราว์เซอร์ แอปรุ่นนี้ตั้งใจให้ใช้บนคอมพิวเตอร์ Windows ที่ติดตั้งไว้</p></details>
   <details><summary>ติดตั้งหลายเครื่องแล้วข้อมูลเหมือนกันหรือไม่?</summary><p>ตรรกะโปรแกรมเหมือนกัน แต่ข่าว การตรวจทาน การอนุมัติ และไฟล์นำเข้าของแต่ละเครื่องแยกกัน</p></details>
-  <details><summary>ไม่มี API key ยังใช้งานได้หรือไม่?</summary><p>ได้ การรวบรวมข่าว ค้นข่าว ตรวจทาน นำเข้าหลักฐาน และส่งออกชุดข้อมูลยังทำงาน การวิเคราะห์ GPT อัตโนมัติจะยังไม่พร้อม</p></details>
+  <details><summary>ต้องตั้งค่าบริการวิเคราะห์หรือ API key หรือไม่?</summary><p>ไม่ต้อง แอปปัจจุบันรวบรวมข่าว จัดแค็ตตาล็อก แสดงประมาณการเชิงคุณภาพ นำเข้าหลักฐาน และสร้าง Master Prompt ในเครื่อง โดยไม่มีหน้าตั้งค่าบริการภายนอก</p></details>
 </section>
 
 <section id="backup">
@@ -128,7 +130,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
     <article class="step"><strong>หยุดโปรแกรม</strong><p>เปิดเมนู <b>ปิดโปรแกรม</b> แล้วกด <b>ปิดโปรแกรม PAT</b> ก่อนคัดลอกข้อมูล</p></article>
     <article class="step"><strong>สำรองโฟลเดอร์ data</strong><p>คัดลอก <code>C:\PAT\data</code> ไปยังพื้นที่ที่ควบคุมสิทธิ เพราะมีข่าว ประวัติการตรวจทาน และเอกสารนำเข้า</p></article>
     <article class="step"><strong>อัปเดตโปรแกรม</strong><p>เปิด <code>Update-PAT.bat</code> หรือใช้ตัวติดตั้งจาก Git โดยไม่ลบโฟลเดอร์ data</p></article>
-    <article class="step"><strong>เปิดและตรวจผล</strong><p>ดับเบิลคลิก <code>pat-intelligence.exe</code> แล้วตรวจข่าว การตั้งค่า และผลที่อนุมัติว่ายังอยู่ครบ</p></article>
+    <article class="step"><strong>เปิดและตรวจผล</strong><p>ดับเบิลคลิก <code>pat-intelligence.exe</code> แล้วตรวจข่าว แค็ตตาล็อก ข้อมูลนำเข้า และ Master Prompt ว่าทำงานครบ</p></article>
   </div>
 </section>
 
