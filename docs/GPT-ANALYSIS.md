@@ -8,7 +8,7 @@ The browser sends an article ID to the local Go application. Python calls OpenAI
 2. Open Windows **Edit environment variables for your account**. Add `PAT_GPT_API_KEY` with the key locally; never paste it into chat, Git or the browser app.
 3. Optionally add `PAT_GPT_MODEL` (default `gpt-5-mini`, availability must be verified for your account) and `PAT_GPT_DAILY_LIMIT` (default 20 attempted requests/day overall, Bangkok timezone).
 4. Close PAT Intelligence from ปิดโปรแกรม, double-click pat-intelligence.exe again, and open GPT / ตรวจทาน. It shows only whether a key is present, never the value.
-5. Open a story and click วิเคราะห์ด้วย GPT. This makes a paid API request; configure provider-side spending controls. The request-count cap is not a monetary spending guarantee.
+5. Use the daily-news assistant workflow when analysis is needed. News cards remain a clean evidence catalog and do not show a per-story GPT action. A paid API request occurs only when the assistant is explicitly run; configure provider-side spending controls. The request-count cap is not a monetary spending guarantee.
 
 The environment variables must belong to the Windows account that opens PAT Intelligence. A different Windows account does not automatically inherit them. Never publish credentials or copy them into application files.
 

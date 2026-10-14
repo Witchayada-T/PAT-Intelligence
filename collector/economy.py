@@ -12,12 +12,20 @@ DEFAULTS=[
  ('geopolitics','ความเสี่ยงภูมิรัฐศาสตร์',['sanctions','hormuz','suez','red sea','black sea','trade war','คว่ำบาตร','สงครามการค้า','ทะเลแดง']),
  ('supply','ห่วงโซ่อุปทานและโลจิสติกส์',['supply chain','shipping','logistics','freight','manufacturing','ห่วงโซ่อุปทาน','โลจิสติกส์','การผลิต','ค่าระวาง']),
  ('investment','การลงทุนและโครงสร้างพื้นฐาน',['investment','infrastructure','logistics center','การลงทุน','โครงสร้างพื้นฐาน','นิคมอุตสาหกรรม']),
+ ('business','ธุรกิจ ตลาดทุน และการจ้างงาน',['business','company','companies','corporate','earnings','revenue','profit','loss','sales','stock market','employment','jobs','wages','ธุรกิจ','บริษัท','ผลประกอบการ','รายได้','กำไร','ขาดทุน','ยอดขาย','ตลาดหุ้น','การจ้างงาน','แรงงาน','ค่าจ้าง']),
+ ('agriculture','เกษตร อาหาร และสินค้าอุปโภคบริโภค',['agriculture','agricultural','food industry','consumer goods','rice','rubber','sugar','fruit','เกษตร','อาหาร','สินค้าอุปโภคบริโภค','ข้าว','ยางพารา','น้ำตาล','ผลไม้']),
+ ('manufacturing','การผลิต ยานยนต์ และอุตสาหกรรมหนัก',['manufacturing','factory','industrial production','automotive','vehicle sales','steel','cement','การผลิต','โรงงาน','ผลผลิตอุตสาหกรรม','ยานยนต์','ยอดขายรถยนต์','เหล็ก','ปูนซีเมนต์']),
+ ('technology','เทคโนโลยี อิเล็กทรอนิกส์ และโทรคมนาคม',['technology industry','tech company','semiconductor','electronics','telecom','data center','digital economy','อุตสาหกรรมเทคโนโลยี','บริษัทเทคโนโลยี','เซมิคอนดักเตอร์','อิเล็กทรอนิกส์','โทรคมนาคม','ดาต้าเซ็นเตอร์','เศรษฐกิจดิจิทัล']),
+ ('services','ท่องเที่ยว การบิน และบริการ',['tourism revenue','tourist arrivals','airline','aviation industry','hotel business','service sector','รายได้ท่องเที่ยว','นักท่องเที่ยว','สายการบิน','อุตสาหกรรมการบิน','ธุรกิจโรงแรม','ภาคบริการ']),
+ ('property','อสังหาริมทรัพย์และก่อสร้าง',['real estate','property market','construction industry','housing market','อสังหาริมทรัพย์','ตลาดที่อยู่อาศัย','อุตสาหกรรมก่อสร้าง','การก่อสร้าง']),
+ ('finance','การเงิน ธนาคาร และประกันภัย',['bank earnings','banking sector','financial market','insurance industry','credit growth','loan growth','ภาคธนาคาร','ตลาดการเงิน','ธุรกิจประกัน','สินเชื่อ','หนี้ครัวเรือน']),
+ ('healthcare','สาธารณสุข ยา และชีววิทยาศาสตร์',['healthcare industry','pharmaceutical','drug maker','medical business','อุตสาหกรรมสุขภาพ','อุตสาหกรรมยา','ธุรกิจการแพทย์','เวชภัณฑ์']),
  ('thailand','เศรษฐกิจไทย',['thai economy','thailand economy','thai exports','เศรษฐกิจไทย','ส่งออกไทย','ค่าเงินบาท'])]
 CATALOGS={
  'pat_maritime_logistics':'กทท. · ท่าเรือ · เดินเรือ · โลจิสติกส์',
  'energy_costs':'พลังงานและต้นทุนดำเนินงาน',
- 'thai_economy':'เศรษฐกิจไทย · การค้า · อุตสาหกรรมลูกค้า',
- 'global_economy':'เศรษฐกิจโลก · การค้า · อุปสงค์',
+ 'thai_economy':'เศรษฐกิจไทย · ทุกอุตสาหกรรม',
+ 'global_economy':'เศรษฐกิจโลก · ทุกอุตสาหกรรม',
  'policy_announcements':'ประกาศและนโยบายภาครัฐ ไทย/ต่างประเทศ'}
 OIL_TERMS=('oil price','oil prices','crude oil','brent','wti','bunker fuel','marine fuel','fuel price','ราคาน้ำมัน','น้ำมันดิบ','ราคาน้ำมันเรือ','ราคาน้ำมันเชื้อเพลิง')
 PORT_TERMS=('port authority of thailand','laem chabang','bangkok port','port','ports','terminal','jetty','shipping','maritime','freight','container','warehouse','logistics','vessel','carrier','seafarer','red sea','suez','strait of hormuz','shipping route','กทท.','การท่าเรือ','แหลมฉบัง','ท่าเรือกรุงเทพ','ท่าเรือ','ท่าเทียบเรือ','เดินเรือ','ค่าระวาง','ตู้สินค้า','คลังสินค้า','โลจิสติกส์','ทะเลแดง','คลองสุเอซ','ช่องแคบฮอร์มุซ','เส้นทางเดินเรือ')
@@ -49,8 +57,8 @@ def init(c):
  c.execute("INSERT OR IGNORE INTO news_modules VALUES('global_economy','ข่าวเศรษฐกิจโลก',1)")
  c.execute("INSERT OR IGNORE INTO module_settings VALUES('global_economy',1,30,'')")
  c.execute("INSERT OR IGNORE INTO module_settings VALUES('jetty_port',1,30,'')")
- if c.execute("SELECT count(*) FROM news_categories WHERE module_code='global_economy'").fetchone()[0]==0:
-  for code,name,words in DEFAULTS:c.execute('INSERT INTO news_categories(module_code,code,name,keywords) VALUES(?,?,?,?)',('global_economy',code,name,json.dumps(words,ensure_ascii=False)))
+ for code,name,words in DEFAULTS:
+  c.execute('INSERT OR IGNORE INTO news_categories(module_code,code,name,keywords) VALUES(?,?,?,?)',('global_economy',code,name,json.dumps(words,ensure_ascii=False)))
  c.commit()
  categories=c.execute('SELECT * FROM news_categories ORDER BY id').fetchall()
  from .screening import VERSION

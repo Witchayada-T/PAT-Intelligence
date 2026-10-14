@@ -121,9 +121,12 @@ def fetch(address):
    if attempt==2: raise
    time.sleep(2**attempt)
 
-def collect(c, sources):
+def collect(c, sources, depth='standard'):
+ limits={'overview':20,'standard':50,'detailed':200}
+ if depth not in limits:raise ValueError('Invalid collection depth')
+ item_limit=limits[depth]
  failed=False
- summary={'inserted':0,'updated':0,'duplicate':0,'outside_window':0,'disabled_sources':0,'failed_sources':0}
+ summary={'depth':depth,'items_per_source_limit':item_limit,'inserted':0,'updated':0,'duplicate':0,'outside_window':0,'disabled_sources':0,'failed_sources':0}
  for source in sorted(sources,key=lambda s:s.get('priority',100)):
   if source.get('kind') in ('reference','indicator_reference'):continue
   run=c.execute('INSERT INTO runs(source,started_at,status) VALUES(?,?,?)',(source['name'],now(),'running')).lastrowid;c.commit()
@@ -141,7 +144,8 @@ def collect(c, sources):
     if not robots.can_fetch(USER_AGENT,endpoint): raise ValueError('robots.txt disallows collection')
     counts={}
     parser=parse_news_sitemap if source.get('type')=='news_sitemap' else parse_feed
-    for item in parser(fetch(endpoint),source):
+    for position,item in enumerate(parser(fetch(endpoint),source)):
+     if position>=item_limit:break
      if source.get('metadata_only'):item['excerpt']=''
      result=store(c,item);counts[result]=counts.get(result,0)+1
     status,detail='success',json.dumps(counts)
@@ -171,7 +175,7 @@ def main():
  p.add_argument('--db',default='data/news.sqlite3')
  commands=p.add_subparsers(dest='command',required=True)
  for command in ('collect','watch'):
-  sub=commands.add_parser(command);sub.add_argument('--sources',default='config/sources.json');sub.add_argument('--modules',default='jetty_port,global_economy')
+  sub=commands.add_parser(command);sub.add_argument('--sources',default='config/sources.json');sub.add_argument('--modules',default='jetty_port,global_economy');sub.add_argument('--depth',choices=['overview','standard','detailed'],default='standard')
  sub=commands.add_parser('import');sub.add_argument('file')
  sub=commands.add_parser('enqueue');sub.add_argument('file');sub.add_argument('--sources',default='config/sources.json')
  sub=commands.add_parser('crawl');sub.add_argument('--sources',default='config/sources.json');sub.add_argument('--limit',type=int,default=20)
@@ -329,7 +333,7 @@ def main():
  else:
   sources=json.loads(Path(args.sources).read_text())
   while True:
-   failed=collect(c,sources)
+   failed=collect(c,sources,args.depth)
    if not failed:
     from .economy import mark_collection
     mark_collection(c,args.modules.split(','))

@@ -30,7 +30,7 @@ type app struct {
 	shutdown     chan struct{}
 }
 
-const appVersion = "2026.10.14.3"
+const appVersion = "2026.10.14.4"
 
 func (a *app) command(args ...string) ([]byte, error) {
 	if a.runner != nil {
@@ -419,8 +419,21 @@ func (a *app) handler() http.Handler {
 		a.jobStarted = time.Now()
 		a.mu.Unlock()
 		args := []string{"collect"}
+		depth := r.URL.Query().Get("depth")
+		if depth == "" {
+			depth = "standard"
+		}
+		if depth != "overview" && depth != "standard" && depth != "detailed" {
+			a.mu.Lock()
+			a.busy = false
+			a.jobKind = ""
+			a.mu.Unlock()
+			respond(w, 400, map[string]string{"error": "Invalid collection depth"})
+			return
+		}
+		args = append(args, "--depth", depth)
 		if r.URL.Query().Get("kind") == "economy" {
-			args = []string{"collect", "--modules", "global_economy"}
+			args = []string{"collect", "--modules", "global_economy", "--depth", depth}
 		}
 		if r.URL.Query().Get("kind") == "indicators" {
 			args = []string{"refresh-indicators"}

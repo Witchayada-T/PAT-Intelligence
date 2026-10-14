@@ -35,7 +35,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
 </aside>
 <main>
 <header class="hero">
-  <p class="eyebrow">คู่มือแอปปัจจุบัน · เวอร์ชัน 2026.10.14.3 · 14 ตุลาคม 2569</p>
+  <p class="eyebrow">คู่มือแอปปัจจุบัน · เวอร์ชัน 2026.10.14.4 · 14 ตุลาคม 2569</p>
   <h1>เริ่มใช้ PAT Intelligence</h1>
   <p>ตั้งแต่เปิดโปรแกรม ไปจนถึงอ่านข่าว วิเคราะห์ผลกระทบ และอนุมัติข้อมูล โดยใช้แอป Windows ในเครื่องเดียว</p>
   <div class="actions">
@@ -76,7 +76,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
     <tr><td><code>Check-Collector.bat</code></td><td>ตรวจสอบว่าตัวรวบรวมข่าวทำงานหรือไม่</td></tr>
     <tr><td><code>Update-PAT.bat</code></td><td>อัปเดตโปรแกรมโดยรักษาข้อมูลเดิม หลังปิด PAT Intelligence</td></tr>
   </tbody></table>
-  <p class="lead">Python ตรวจข่าวที่ถึงรอบเมื่อเปิดแอป และตรวจทุก 30 นาทีขณะแอปทำงาน กด “ตรวจข่าวใหม่ด้วย Python” ได้ทันที แผงเรือขนส่งจะแสดงแหล่งข่าวที่กำลังตรวจ จำนวนที่เสร็จ และเปอร์เซ็นต์ หากอินเทอร์เน็ตกลับมาระหว่างเปิดหน้าเว็บ ระบบจะลองใหม่อัตโนมัติ การรวบรวมไม่เรียก AI หรือใช้โทเคน</p>
+  <p class="lead">Python ตรวจข่าวที่ถึงรอบเมื่อเปิดแอป และตรวจทุก 30 นาทีขณะแอปทำงาน เลือกระดับ ภาพรวม (20 ข่าว/แหล่ง), ปานกลาง (50 ข่าว/แหล่ง) หรือละเอียด (200 ข่าว/แหล่ง) แล้วกด “ตรวจข่าวใหม่ด้วย Python” แผงเรือขนส่งจะแสดงแหล่งข่าวที่กำลังตรวจ จำนวนที่เสร็จ และเปอร์เซ็นต์ หากอินเทอร์เน็ตกลับมาระหว่างเปิดหน้าเว็บ ระบบจะลองใหม่อัตโนมัติ การรวบรวมไม่เรียก AI หรือใช้โทเคน</p>
 </section>
 
 <section id="dashboard">
@@ -84,9 +84,9 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
   <div class="card-grid">
     <article class="card menu-card"><span class="menu-icon">01</span><h3>ภาพรวมผู้บริหาร</h3><p>เริ่มจากรายได้ ต้นทุน ปริมาณสินค้า และชื่อเสียง พร้อมหลักฐานและวันที่ตรวจทาน</p></article>
     <article class="card menu-card"><span class="menu-icon">02</span><h3>โต๊ะนักวิเคราะห์</h3><p>ดูข่าวรอตรวจ ประเด็นเร่งด่วน และสถานะงานที่ต้องตัดสินใจ</p></article>
-    <article class="card menu-card"><span class="menu-icon">03</span><h3>แค็ตตาล็อกข่าว</h3><p>มี 5 กลุ่ม: กทท./เดินเรือ/โลจิสติกส์, พลังงาน/ต้นทุน, เศรษฐกิจไทย, เศรษฐกิจโลก และประกาศ/นโยบายภาครัฐ ระบบตัดกีฬา เกม และบันเทิงออก</p></article>
+    <article class="card menu-card"><span class="menu-icon">03</span><h3>แค็ตตาล็อกข่าว</h3><p>มี 5 กลุ่ม: กทท./เดินเรือ/โลจิสติกส์, พลังงาน/ต้นทุน, เศรษฐกิจไทยทุกอุตสาหกรรม, เศรษฐกิจโลกทุกอุตสาหกรรม และประกาศ/นโยบายภาครัฐ ระบบตัดกีฬา เกม และบันเทิงออก</p></article>
     <article class="card menu-card"><span class="menu-icon">04</span><h3>ตลาดและค่าระวาง</h3><p>แสดงการ์ดเฉพาะค่าตัวเลขที่ระบบดึงได้จริง ส่วน SCFI และแหล่งที่ยังดึงค่าไม่ได้จะไม่สร้างการ์ดเปล่า แต่คงเป็นลิงก์ใต้หัวข้อ “เว็บไซต์ข้อมูลตลาดเพิ่มเติม” ให้เปิดดูต้นทางเอง</p></article>
-    <article class="card menu-card"><span class="menu-icon">05</span><h3>สรุปข่าวประจำวัน</h3><p>เลือกวันแล้วกด “1. สร้าง Master Prompt” ค่าเริ่มต้นรวมทั้ง 5 แค็ตตาล็อก ก่อนไปใช้กับ AI ที่ได้รับอนุมัติ การสร้าง Prompt เองไม่ใช้โทเคน</p></article>
+    <article class="card menu-card"><span class="menu-icon">05</span><h3>สรุปข่าวประจำวัน</h3><p>เลือกวันและประเภทสรุป “ข่าวที่เกี่ยวข้องกับ กทท.” หรือ “ข่าวเศรษฐกิจไทยและโลก · ทุกอุตสาหกรรม” แล้วกด “1. สร้าง Master Prompt” ระบบสร้างรูปแบบสรุประดับผู้บริหาร การสร้าง Prompt เองไม่ใช้โทเคน</p></article>
     <article class="card menu-card"><span class="menu-icon">06</span><h3>การดำเนินการ</h3><p>มอบหมายเจ้าของ กำหนดวันครบกำหนด บันทึกหลักฐาน และยืนยันงานที่เสร็จ</p></article>
   </div>
 </section>
@@ -113,7 +113,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
     <article class="trouble"><h3>ดับเบิลคลิกแล้วไม่เปิด</h3><p>ตรวจว่า Windows Python 3.11+ ใช้งานได้ แล้วเปิด <code>data\startup-error.html</code> หรือ <code>data\pat-intelligence.log</code> เพื่ออ่านสาเหตุ</p></article>
     <article class="trouble"><h3>ขึ้นว่าเชื่อมต่อโปรแกรม PAT ไม่ได้</h3><p>ดับเบิลคลิก <code>pat-intelligence.exe</code> อีกครั้ง หากยังไม่ได้ ให้ตรวจไฟล์บันทึกด้านบนและตรวจว่าพอร์ต 8080 ไม่ถูกโปรแกรมอื่นใช้</p></article>
     <article class="trouble"><h3>ข่าวไม่อัปเดต</h3><p>เปิด <code>Check-Collector.bat</code> แล้วดูผลใน <code>data\collector-check.json</code> ความล้มเหลวของบางแหล่งไม่ลบข่าวเดิม</p></article>
-    <article class="trouble"><h3>ยังเห็นหน้า Admin หรือเมนูข่าวรุ่นเก่า</h3><p>ปิดโปรแกรมเดิม แตก ZIP ล่าสุดทับไฟล์โปรแกรม แล้วเปิด <code>pat-intelligence.exe</code> ใหม่ ตรวจเลขเวอร์ชันที่ท้ายหน้าให้เป็น <code>2026.10.14.3</code></p></article>
+    <article class="trouble"><h3>ยังเห็นหน้า Admin หรือเมนูข่าวรุ่นเก่า</h3><p>ปิดโปรแกรมเดิม แตก ZIP ล่าสุดทับไฟล์โปรแกรม แล้วเปิด <code>pat-intelligence.exe</code> ใหม่ ตรวจเลขเวอร์ชันที่ท้ายหน้าให้เป็น <code>2026.10.14.4</code></p></article>
   </div>
   <h3>คำถามที่พบบ่อย</h3>
   <details><summary>ต้องเปิด Ubuntu หรือ Docker หรือไม่?</summary><p>ไม่ต้อง แอป Windows ใช้ไฟล์ Go executable และ Windows Python โดยตรง</p></details>

@@ -104,6 +104,15 @@ class LocalModulesTests(unittest.TestCase):
  def test_daily_master_prompt_rejects_future_date(self):
   future=(dt.datetime.now(economy.BANGKOK).date()+dt.timedelta(days=1)).isoformat()
   with self.assertRaises(ValueError):assistant.daily_prompt(self.c,dict(day=future,catalog='all'))
+ def test_daily_prompt_has_pat_and_all_industry_economy_scopes(self):
+  company=dict(self.base,url='https://example.org/company',publisher='BBC Business',title='Healthcare company reports revenue growth')
+  store(self.c,company);self.c.commit()
+  article=self.c.execute('SELECT id FROM articles WHERE url=?',(company['url'],)).fetchone()[0]
+  self.assertEqual(economy.catalog(self.c,article),'global_economy')
+  economic=assistant.daily_prompt(self.c,dict(day=self.today,scope='economy'))
+  pat=assistant.daily_prompt(self.c,dict(day=self.today,scope='pat'))
+  self.assertIn(company['title'],economic['prompt']);self.assertNotIn(company['title'],pat['prompt'])
+  self.assertIn('ระดับผู้บริหาร',economic['master_prompt']);self.assertIn('ทุกอุตสาหกรรม',economic['master_prompt'])
  def test_catalogs_are_reused_by_news_and_prompt(self):
   article=self.c.execute('SELECT id FROM articles WHERE url=?',(self.news['url'],)).fetchone()[0]
   self.assertEqual(economy.catalog(self.c,article),'energy_costs')

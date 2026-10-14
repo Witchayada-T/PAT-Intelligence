@@ -11,17 +11,17 @@ Use only **[downloads/PAT-Intelligence-Windows.zip](downloads/PAT-Intelligence-W
 3. Double-click `pat-intelligence.exe`.
 4. The dashboard opens automatically. No terminal, Docker, Ubuntu, account, password, or admin setup is required.
 
-The app runs only while `pat-intelligence.exe` is open. Each computer keeps its own data in `C:\PAT\data`. To stop the app, use **ปิดโปรแกรม → ปิดโปรแกรม PAT**. Version: `2026.10.14.3`.
+The app runs only while `pat-intelligence.exe` is open. Each computer keeps its own data in `C:\PAT\data`. To stop the app, use **ปิดโปรแกรม → ปิดโปรแกรม PAT**. Version: `2026.10.14.4`.
 
 For Excel/PDF import, run `Install-Import-Tools.bat` once. If news collection has a problem, run `Check-Collector.bat`; its result is saved to `data\collector-check.json`.
 
 ## Simple daily workflow
 
 1. Open `pat-intelligence.exe`.
-2. The Python collector checks due sources at startup and every 30 minutes while the app is open. Press **ตรวจข่าวใหม่ด้วย Python** at any time. A cargo-ship progress panel shows the current source, completed-source count, and percentage. If the internet returns while the page is open, the app retries automatically.
-3. Open **แค็ตตาล็อกข่าว**. The five catalogs cover PAT/maritime/logistics, energy/operating costs, the Thai economy, the global economy, and Thai/global government policy.
+2. The Python collector checks due sources at startup and every 30 minutes while the app is open. Choose **ภาพรวม**, **ปานกลาง**, or **ละเอียด**, then press **ตรวจข่าวใหม่ด้วย Python**. The levels scan up to 20, 50, or 200 feed items per source. A cargo-ship progress panel shows the current source, completed-source count, and percentage. If the internet returns while the page is open, the app retries automatically.
+3. Open **แค็ตตาล็อกข่าว**. The five catalogs cover PAT/maritime/logistics, energy/operating costs, the Thai economy across all industries, the global economy across all industries, and Thai/global government policy.
 4. Sports, games, and entertainment are excluded before storage and from existing catalog results.
-5. Open **สรุปข่าวประจำวัน**, choose the date, and press **1. สร้าง Master Prompt**. The recommended default summarizes all five catalogs. This builds a prompt from stored evidence without calling AI or using tokens.
+5. Open **สรุปข่าวประจำวัน**, choose the date and either **ข่าวที่เกี่ยวข้องกับ กทท.** or **ข่าวเศรษฐกิจไทยและโลก · ทุกอุตสาหกรรม**, then press **1. สร้าง Master Prompt**. Both outputs are concise management-level executive briefs built from stored evidence without calling AI or using tokens.
 6. Copy the prompt to an approved AI, or connect an API later. Any AI result remains a draft until a person reviews it.
 
 Collection, cataloging, search, imports, and Master Prompt generation use no AI tokens. Tokens are used only when a user explicitly requests GPT analysis through a configured API. ChatGPT subscriptions and OpenAI API billing are separate.
