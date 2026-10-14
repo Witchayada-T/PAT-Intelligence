@@ -7,9 +7,9 @@ PAT Intelligence is distributed as one Windows application package. It runs the 
 1. Download only `downloads/PAT-Intelligence-Windows.zip`.
 2. Install Windows Python 3.11 or later and select **Add Python to PATH**.
 3. Extract the ZIP into `C:\PAT`.
-4. Double-click `pat-intelligence.exe`. The application opens `http://127.0.0.1:8080` automatically.
+4. The extracted folder contains `pat-intelligence.exe` and `background`. Double-click only `pat-intelligence.exe`; the application opens `http://127.0.0.1:8080` automatically.
 5. The dashboard opens directly in local reviewer mode. There is no administrator setup, account or sign-in step.
-6. Run `Install-Import-Tools.bat` once if Excel or PDF imports are needed.
+6. Run `background\Install-Import-Tools.bat` once if Excel or PDF imports are needed.
 
 ## Everyday use
 
@@ -19,7 +19,7 @@ Collection and scheduled checks run while the application is open. Closing the a
 
 ## Update without losing data
 
-Close the application and run `Update-PAT.bat`. The updater verifies the package checksum, backs up replaced program files, archives obsolete BAT/VBS launchers under `.pat-backups`, merges source settings and preserves the local `data` folder. Never replace or delete `C:\PAT\data` during a routine update.
+Close the application and run `background\Update-PAT.bat`. The updater verifies the package checksum, backs up replaced program files, merges source settings and preserves `background\data`. The first start after upgrading the older flat layout moves existing data and settings under `background` automatically. Never replace or delete `C:\PAT\background\data` during a routine update.
 
 For a source checkout, run `Install-PAT-Windows.bat` from Git Bash. It verifies the bundled Windows ZIP and installs or repairs `C:\PAT` without downloading a second package.
 
@@ -31,7 +31,7 @@ AI is optional. News collection, stored-news search, manual evidence export, rev
 
 Stop the application before copying `C:\PAT\data` to protected backup storage. The backup can include imported organizational material, so keep access restricted. Test restoration in a separate folder before replacing a working database.
 
-Startup errors open a local explanation page and are recorded in `C:\PAT\data\pat-intelligence.log`.
+Startup errors open a local explanation page and are recorded in `C:\PAT\background\data\pat-intelligence.log`.
 
 ## Scope
 

@@ -26,10 +26,11 @@ class UpdaterTests(unittest.TestCase):
   with tempfile.TemporaryDirectory() as folder:
    root=Path(folder);(root/'data').mkdir();(root/'data'/'news.sqlite3').write_bytes(b'preserve-user-data');(root/'pat-intelligence.exe').write_bytes(b'old');(root/'Start-PAT.bat').write_text('old launcher')
    stream=io.BytesIO()
-   with zipfile.ZipFile(stream,'w') as z:z.writestr('pat-intelligence.exe',b'new')
+   with zipfile.ZipFile(stream,'w') as z:
+    z.writestr('pat-intelligence.exe',b'new');z.writestr('background/config/sources.json','[]')
    archive=stream.getvalue();digest=hashlib.sha256(archive).hexdigest().encode()
    with patch.object(update_pat,'ROOT',root),patch.object(update_pat,'fetch',side_effect=[archive,digest]),redirect_stdout(io.StringIO()):update_pat.main()
-   self.assertEqual((root/'pat-intelligence.exe').read_bytes(),b'new');self.assertEqual((root/'data'/'news.sqlite3').read_bytes(),b'preserve-user-data');self.assertFalse((root/'Start-PAT.bat').exists());self.assertEqual(next((root/'.pat-backups').glob('*/legacy-launchers/Start-PAT.bat')).read_text(),'old launcher')
+   self.assertEqual((root/'pat-intelligence.exe').read_bytes(),b'new');self.assertEqual((root/'data'/'news.sqlite3').read_bytes(),b'preserve-user-data');self.assertTrue((root/'background/config/sources.json').is_file());self.assertFalse((root/'Start-PAT.bat').exists());self.assertEqual(next((root/'.pat-backups').glob('*/legacy-launchers/Start-PAT.bat')).read_text(),'old launcher')
  def test_bad_checksum_leaves_application_unchanged(self):
   import tempfile,io
   from pathlib import Path

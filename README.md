@@ -11,9 +11,9 @@ Use only **[downloads/PAT-Intelligence-Windows.zip](downloads/PAT-Intelligence-W
 3. Double-click `pat-intelligence.exe`.
 4. The dashboard opens automatically. No terminal, Docker, Ubuntu, account, password, or admin setup is required.
 
-The app runs only while `pat-intelligence.exe` is open. Each computer keeps its own data in `C:\PAT\data`. To stop the app, use **ปิดโปรแกรม → ปิดโปรแกรม PAT**. Version: `2026.10.14.12`.
+The main folder contains only `pat-intelligence.exe` and `background`. Open only the executable; supporting files and local data stay under `C:\PAT\background`. The app runs only while the executable is open. To stop it, use **ปิดโปรแกรม → ปิดโปรแกรม PAT**. Version: `2026.10.14.13`.
 
-For Excel/PDF import, run `Install-Import-Tools.bat` once. If news collection has a problem, run `Check-Collector.bat`; its result is saved to `data\collector-check.json`.
+For Excel/PDF import, run `background\Install-Import-Tools.bat` once. If news collection has a problem, run `background\Check-Collector.bat`; its result is saved to `background\data\collector-check.json`.
 
 ## Simple daily workflow
 
@@ -32,7 +32,7 @@ Collection, cataloging, search, imports, qualitative dashboard estimates, and Ma
 
 The package contains one public-metadata seed through 14 October 2026. A new installation imports it once, then continues collecting permitted public RSS/news-sitemap metadata. Existing databases and review history are preserved during updates.
 
-Close the app before running `Update-PAT.bat`. The updater verifies the ZIP checksum and keeps `data`. Do not commit `data`, API keys, imported documents, or secrets to Git.
+Close the app before running `background\Update-PAT.bat`. The updater verifies the ZIP checksum and keeps `background\data`. The first start after upgrading an older installation moves existing data and source settings into `background` automatically. Do not commit local data, API keys, imported documents, or secrets to Git.
 
 The current guides are [HTML](docs/PAT-User-Guide.html) and [PDF](docs/PAT-User-Guide.pdf).
 

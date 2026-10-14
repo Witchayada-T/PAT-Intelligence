@@ -30,7 +30,7 @@ type app struct {
 	shutdown     chan struct{}
 }
 
-const appVersion = "2026.10.14.12"
+const appVersion = "2026.10.14.13"
 
 func (a *app) command(args ...string) ([]byte, error) {
 	if a.runner != nil {
@@ -67,7 +67,7 @@ func publicError(err error) string {
 		return "ฐานข้อมูลกำลังอัปเดต กรุณารอสักครู่แล้วลองใหม่"
 	}
 	if strings.Contains(lower, "traceback") || strings.Contains(lower, "exit status") || strings.Contains(lower, `file "`) {
-		return "งานภายในไม่สำเร็จ กรุณาลองอีกครั้ง หากยังพบปัญหาให้เปิด data\\pat-intelligence.log"
+		return "งานภายในไม่สำเร็จ กรุณาลองอีกครั้ง หากยังพบปัญหาให้เปิด background\\data\\pat-intelligence.log"
 	}
 	return message
 }
@@ -711,7 +711,7 @@ func startupFailure(root string, err error) {
 		return
 	}
 	path := filepath.Join(root, "data", "startup-error.html")
-	body := "<!doctype html><meta charset=utf-8><title>PAT Intelligence</title><style>body{font:18px Segoe UI,sans-serif;max-width:720px;margin:60px auto;padding:24px;color:#14334b}div{padding:20px;border-left:5px solid #b45f06;background:#fff4df}code{background:#edf2f4;padding:2px 5px}</style><h1>เปิด PAT Intelligence ไม่สำเร็จ</h1><div>" + html.EscapeString(publicError(err)) + "</div><p>ตรวจว่าได้ติดตั้ง Windows Python 3.11 ขึ้นไปและเลือก Add Python to PATH จากนั้นดับเบิลคลิก <code>pat-intelligence.exe</code> อีกครั้ง</p><p>รายละเอียดเพิ่มเติมอยู่ที่ <code>data\\pat-intelligence.log</code></p>"
+	body := "<!doctype html><meta charset=utf-8><title>PAT Intelligence</title><style>body{font:18px Segoe UI,sans-serif;max-width:720px;margin:60px auto;padding:24px;color:#14334b}div{padding:20px;border-left:5px solid #b45f06;background:#fff4df}code{background:#edf2f4;padding:2px 5px}</style><h1>เปิด PAT Intelligence ไม่สำเร็จ</h1><div>" + html.EscapeString(publicError(err)) + "</div><p>ตรวจว่าได้ติดตั้ง Windows Python 3.11 ขึ้นไปและเลือก Add Python to PATH จากนั้นดับเบิลคลิก <code>pat-intelligence.exe</code> อีกครั้ง</p><p>รายละเอียดเพิ่มเติมอยู่ที่ <code>background\\data\\pat-intelligence.log</code></p>"
 	if os.WriteFile(path, []byte(body), 0600) == nil {
 		openBrowser("file:///" + strings.ReplaceAll(filepath.ToSlash(path), " ", "%20"))
 	}
@@ -746,6 +746,142 @@ func applySourceMigrations(root string) error {
 	return os.WriteFile(path, updated, 0600)
 }
 
+func sourceVersion(value any) float64 {
+	switch number := value.(type) {
+	case float64:
+		return number
+	case int:
+		return float64(number)
+	}
+	return 0
+}
+
+func mergeLegacySources(legacyPath, currentPath string) error {
+	legacyData, err := os.ReadFile(legacyPath)
+	if err != nil {
+		return err
+	}
+	currentData, err := os.ReadFile(currentPath)
+	if err != nil {
+		return err
+	}
+	var legacy, current []map[string]any
+	if err := json.Unmarshal(legacyData, &legacy); err != nil {
+		return err
+	}
+	if err := json.Unmarshal(currentData, &current); err != nil {
+		return err
+	}
+	byName := make(map[string]map[string]any, len(legacy))
+	for _, source := range legacy {
+		if name, ok := source["name"].(string); ok && name != "" {
+			byName[name] = source
+		}
+	}
+	preserved := []string{"enabled", "pages_enabled", "feed_url", "page_hosts", "rights_basis", "page_delay_seconds", "priority"}
+	for _, source := range current {
+		name, _ := source["name"].(string)
+		previous := byName[name]
+		if previous == nil {
+			continue
+		}
+		connectorUpgrade := sourceVersion(source["connector_version"]) > sourceVersion(previous["connector_version"])
+		if !connectorUpgrade {
+			delete(source, "migration_enable_once")
+		}
+		for _, key := range preserved {
+			value, exists := previous[key]
+			if !exists {
+				continue
+			}
+			if connectorUpgrade && (key == "enabled" || key == "pages_enabled" || key == "feed_url" || key == "page_hosts" || key == "rights_basis" || key == "page_delay_seconds") {
+				continue
+			}
+			if source["kind"] == "feed_candidate" && previous["kind"] == "reference" && previous["feed_url"] == nil && (key == "enabled" || key == "feed_url" || key == "rights_basis") {
+				continue
+			}
+			source[key] = value
+		}
+		delete(byName, name)
+	}
+	for _, source := range legacy {
+		name, _ := source["name"].(string)
+		if _, exists := byName[name]; exists {
+			current = append(current, source)
+			delete(byName, name)
+		}
+	}
+	updated, err := json.MarshalIndent(current, "", "  ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(currentPath, append(updated, '\n'), 0600)
+}
+
+func prepareWindowsLayout(installRoot string) (string, error) {
+	systemRoot := filepath.Join(installRoot, "background")
+	if info, err := os.Stat(filepath.Join(systemRoot, "config", "sources.json")); err != nil || info.IsDir() {
+		return installRoot, nil
+	}
+	if err := os.MkdirAll(filepath.Join(systemRoot, "data"), 0700); err != nil {
+		return "", err
+	}
+	stamp := time.Now().Format("20060102-150405")
+	backup := filepath.Join(systemRoot, ".pat-backups", stamp, "legacy-layout")
+	legacyData := filepath.Join(installRoot, "data")
+	if entries, err := os.ReadDir(legacyData); err == nil {
+		for _, entry := range entries {
+			source := filepath.Join(legacyData, entry.Name())
+			target := filepath.Join(systemRoot, "data", entry.Name())
+			if _, err := os.Stat(target); os.IsNotExist(err) {
+				if err := os.Rename(source, target); err != nil {
+					return "", fmt.Errorf("move existing data: %w", err)
+				}
+				continue
+			}
+			conflict := filepath.Join(backup, "data-conflicts", entry.Name())
+			if err := os.MkdirAll(filepath.Dir(conflict), 0700); err != nil {
+				return "", err
+			}
+			if err := os.Rename(source, conflict); err != nil {
+				return "", fmt.Errorf("preserve existing data conflict: %w", err)
+			}
+		}
+		_ = os.Remove(legacyData)
+	}
+	legacyConfig := filepath.Join(installRoot, "config", "sources.json")
+	currentConfig := filepath.Join(systemRoot, "config", "sources.json")
+	if _, err := os.Stat(legacyConfig); err == nil {
+		if err := mergeLegacySources(legacyConfig, currentConfig); err != nil {
+			return "", fmt.Errorf("preserve source settings: %w", err)
+		}
+	}
+	legacyItems := []string{"collector", "config", "web", "seed", "docs", "README.md", "READ-ME.txt", "update_pat.py", "Update-PAT.bat", "Install-Import-Tools.bat", "requirements-import.txt", "Check-Collector.bat", "check_collector.py"}
+	for _, name := range legacyItems {
+		source := filepath.Join(installRoot, name)
+		if _, err := os.Stat(source); err != nil {
+			continue
+		}
+		target := filepath.Join(backup, name)
+		if err := os.MkdirAll(filepath.Dir(target), 0700); err != nil {
+			return "", err
+		}
+		if err := os.Rename(source, target); err != nil {
+			log.Printf("Cannot archive old layout item %s: %v", name, err)
+		}
+	}
+	legacyBackups := filepath.Join(installRoot, ".pat-backups")
+	if _, err := os.Stat(legacyBackups); err == nil {
+		target := filepath.Join(systemRoot, ".pat-backups", stamp, "previous-root-backups")
+		if err := os.MkdirAll(filepath.Dir(target), 0700); err == nil {
+			if err := os.Rename(legacyBackups, target); err != nil {
+				log.Printf("Cannot move previous updater backups: %v", err)
+			}
+		}
+	}
+	return systemRoot, nil
+}
+
 func main() {
 	defaultRoot := "."
 	defaultPython := "python3"
@@ -764,16 +900,56 @@ func main() {
 		log.Fatal("local Windows edition only accepts a loopback listen address")
 	}
 	selectedRoot := *root
+	installRoot := ""
 	if selectedRoot == "" {
 		executable, err := os.Executable()
 		if err != nil {
 			log.Fatal(err)
 		}
-		selectedRoot = filepath.Dir(executable)
+		installRoot = filepath.Dir(executable)
+		selectedRoot = installRoot
+		if _, err := os.Stat(filepath.Join(installRoot, "background", "config", "sources.json")); err == nil {
+			selectedRoot = filepath.Join(installRoot, "background")
+		}
 	}
 	absolute, err := filepath.Abs(selectedRoot)
 	if err != nil {
 		log.Fatal(err)
+	}
+	listenAddress := *listen
+	url := browserURL(listenAddress)
+	oldInstance := false
+	if version, active := runningVersion(url); active {
+		if version == appVersion {
+			openBrowser(url + "/?version=" + appVersion)
+			return
+		}
+		if !stopRunning(url) {
+			if installRoot != "" && selectedRoot != installRoot {
+				startupFailure(absolute, fmt.Errorf("an older PAT Intelligence process is still running; close it before the folder upgrade"))
+				return
+			}
+			// A pre-versioned copy may still be running. Use a free local port so
+			// this executable opens the current interface immediately.
+			if runtime.GOOS == "windows" && listenAddress == "127.0.0.1:8080" {
+				listenAddress = "127.0.0.1:0"
+				oldInstance = true
+			} else {
+				startupFailure(absolute, fmt.Errorf("an older PAT Intelligence process is still running; close it and open this version again"))
+				return
+			}
+		}
+	}
+	if installRoot != "" {
+		selectedRoot, err = prepareWindowsLayout(installRoot)
+		if err != nil {
+			startupFailure(installRoot, fmt.Errorf("background folder migration failed: %w", err))
+			return
+		}
+		absolute, err = filepath.Abs(selectedRoot)
+		if err != nil {
+			log.Fatal(err)
+		}
 	}
 	os.MkdirAll(filepath.Join(absolute, "data"), 0700)
 	if runtime.GOOS == "windows" {
@@ -785,26 +961,6 @@ func main() {
 			log.SetOutput(output)
 		}
 		archiveLegacyLaunchers(absolute)
-	}
-	listenAddress := *listen
-	url := browserURL(listenAddress)
-	oldInstance := false
-	if version, active := runningVersion(url); active {
-		if version == appVersion {
-			openBrowser(url + "/?version=" + appVersion)
-			return
-		}
-		if !stopRunning(url) {
-			// A pre-versioned copy may still be running. Use a free local port so
-			// this executable opens the current interface immediately.
-			if runtime.GOOS == "windows" && listenAddress == "127.0.0.1:8080" {
-				listenAddress = "127.0.0.1:0"
-				oldInstance = true
-			} else {
-				startupFailure(absolute, fmt.Errorf("an older PAT Intelligence process is still running; close it and open this version again"))
-				return
-			}
-		}
 	}
 	if _, err := exec.LookPath(*python); err != nil {
 		startupFailure(absolute, fmt.Errorf("Windows Python 3.11+ was not found in PATH"))

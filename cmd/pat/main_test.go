@@ -69,6 +69,38 @@ func TestSourceMigrationEnablesNewManagedConnectorOnce(t *testing.T) {
 	}
 }
 
+func TestBackgroundLayoutPreservesLegacyDataAndSourceSettings(t *testing.T) {
+	root := t.TempDir()
+	os.MkdirAll(filepath.Join(root, "background", "config"), 0700)
+	os.MkdirAll(filepath.Join(root, "background", "web"), 0700)
+	os.WriteFile(filepath.Join(root, "background", "config", "sources.json"), []byte(`[{"name":"Thai PBS","enabled":true},{"name":"BBC","enabled":true}]`), 0600)
+	os.MkdirAll(filepath.Join(root, "data"), 0700)
+	os.WriteFile(filepath.Join(root, "data", "news.sqlite3"), []byte("legacy-news"), 0600)
+	os.MkdirAll(filepath.Join(root, "config"), 0700)
+	os.WriteFile(filepath.Join(root, "config", "sources.json"), []byte(`[{"name":"Thai PBS","enabled":false},{"name":"Custom","enabled":true}]`), 0600)
+	os.MkdirAll(filepath.Join(root, "web"), 0700)
+	os.WriteFile(filepath.Join(root, "web", "old.html"), []byte("old"), 0600)
+	selected, err := prepareWindowsLayout(root)
+	if err != nil || selected != filepath.Join(root, "background") {
+		t.Fatalf("background layout not selected: root=%s error=%v", selected, err)
+	}
+	if data, err := os.ReadFile(filepath.Join(selected, "data", "news.sqlite3")); err != nil || string(data) != "legacy-news" {
+		t.Fatal("legacy database was not preserved")
+	}
+	var sources []map[string]any
+	data, _ := os.ReadFile(filepath.Join(selected, "config", "sources.json"))
+	if json.Unmarshal(data, &sources) != nil || sources[0]["enabled"] != false || sources[2]["name"] != "Custom" {
+		t.Fatalf("legacy source settings were not merged: %s", data)
+	}
+	if _, err := os.Stat(filepath.Join(root, "web")); !os.IsNotExist(err) {
+		t.Fatal("legacy web folder remains in the main folder")
+	}
+	matches, _ := filepath.Glob(filepath.Join(selected, ".pat-backups", "*", "legacy-layout", "web", "old.html"))
+	if len(matches) != 1 {
+		t.Fatal("legacy support files were not archived")
+	}
+}
+
 func TestLocalhostAllowedOnAnyLocalPort(t *testing.T) {
 	a := &app{}
 	for _, host := range []string{"localhost:8080", "localhost:18081", "127.0.0.1:18081", "[::1]:18081"} {

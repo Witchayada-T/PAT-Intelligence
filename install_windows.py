@@ -42,7 +42,8 @@ def safe_members(package: zipfile.ZipFile):
             or "\\" in entry.filename
         ):
             raise ValueError("Unsafe path in Windows package")
-        if parts[0].lower() in ("data", ".env", ".git"):
+        lowered = tuple(part.lower() for part in parts)
+        if parts[0].lower() in ("data", ".env", ".git") or lowered[:2] == ("background", "data"):
             raise ValueError("Windows package attempted to replace protected local data")
         yield entry
 
@@ -59,7 +60,9 @@ def install(target: Path) -> Path:
         stage = Path(temporary) / "files"
         with zipfile.ZipFile(ARCHIVE) as package:
             members = list(safe_members(package))
-            if "pat-intelligence.exe" not in package.namelist():
+            if "pat-intelligence.exe" not in package.namelist() or not any(
+                name.startswith("background/") for name in package.namelist()
+            ):
                 raise ValueError("Windows package does not contain the Go backend executable")
             package.extractall(stage, members=members)
 
@@ -77,8 +80,12 @@ def install(target: Path) -> Path:
                     saved.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(destination, saved)
                 destination.parent.mkdir(parents=True, exist_ok=True)
-                if relative.as_posix() == "config/sources.json" and destination.exists():
-                    old = json.loads(destination.read_text(encoding="utf-8"))
+                legacy_settings = target / "config" / "sources.json"
+                if relative.as_posix() == "background/config/sources.json" and (
+                    destination.exists() or legacy_settings.exists()
+                ):
+                    existing_settings = destination if destination.exists() else legacy_settings
+                    old = json.loads(existing_settings.read_text(encoding="utf-8"))
                     new = json.loads(source.read_text(encoding="utf-8"))
                     destination.write_text(
                         json.dumps(source_merge(old, new), ensure_ascii=False, indent=2) + "\n",
@@ -110,7 +117,7 @@ def main() -> int:
     installed = install(target)
     print(f"Installed verified Windows application to: {installed}")
     print("Existing data, accounts, approvals and local source settings were preserved.")
-    print(f"Next: open {installed} and double-click pat-intelligence.exe")
+    print(f"Next: open {installed} and double-click pat-intelligence.exe; supporting files are in background")
     return 0
 
 

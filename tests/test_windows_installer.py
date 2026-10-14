@@ -39,7 +39,7 @@ class WindowsInstallerTests(unittest.TestCase):
                 source,
                 {
                     "pat-intelligence.exe": b"go-backend",
-                    "config/sources.json": json.dumps(
+                    "background/config/sources.json": json.dumps(
                         [{"name": "Thai PBS", "enabled": True, "feed_url": "https://new.example/feed"}]
                     ),
                 },
@@ -57,7 +57,7 @@ class WindowsInstallerTests(unittest.TestCase):
                 ),
                 "old launcher",
             )
-            settings = json.loads((target / "config" / "sources.json").read_text(encoding="utf-8"))
+            settings = json.loads((target / "background" / "config" / "sources.json").read_text(encoding="utf-8"))
             self.assertFalse(settings[0]["enabled"])
             self.assertEqual(settings[0]["feed_url"], "https://custom.example/feed")
 
@@ -66,7 +66,7 @@ class WindowsInstallerTests(unittest.TestCase):
             root = Path(folder)
             source = root / "source"
             source.mkdir()
-            archive, manifest = self.package(source, {"pat-intelligence.exe": b"new"})
+            archive, manifest = self.package(source, {"pat-intelligence.exe": b"new", "background/config/sources.json": "[]"})
             manifest.write_text("0" * 64, encoding="utf-8")
             target = root / "PAT"
             target.mkdir()
@@ -84,7 +84,7 @@ class WindowsInstallerTests(unittest.TestCase):
             source = root / "source"
             source.mkdir()
             archive, manifest = self.package(
-                source, {"pat-intelligence.exe": b"backend", "data/news.sqlite3": b"overwrite"}
+                source, {"pat-intelligence.exe": b"backend", "background/config/sources.json": "[]", "background/data/news.sqlite3": b"overwrite"}
             )
             with patch.object(install_windows, "SOURCE_ROOT", source), patch.object(
                 install_windows, "ARCHIVE", archive

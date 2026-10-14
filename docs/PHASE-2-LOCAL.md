@@ -4,7 +4,7 @@ The economic module extends the existing Go/Python/SQLite app. The active releas
 
 ## Windows
 
-Use the single `downloads/PAT-Intelligence-Windows.zip`, or close the app and run `Update-PAT.bat` in an existing installation. Double-click `pat-intelligence.exe`; the browser opens the dashboard automatically. There is no administrator setup, user-account or sign-in step. Existing data is preserved. For Excel/PDF imports, run `Install-Import-Tools.bat` once. No Docker is required.
+Use the single `downloads/PAT-Intelligence-Windows.zip`, or close the app and run `background\Update-PAT.bat` in an existing installation. The main folder contains only `pat-intelligence.exe` and `background`; double-click the executable and the browser opens automatically. There is no administrator setup, user-account or sign-in step. Existing data is preserved. For Excel/PDF imports, run `background\Install-Import-Tools.bat` once. No Docker is required.
 
 The application listens on `127.0.0.1`, so only the Windows computer running it can reach the interface. The person using that computer can collect news, import evidence, edit drafts, approve reviews and change settings. Private request files and API keys never enter the distribution or Git.
 

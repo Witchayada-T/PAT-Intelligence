@@ -35,7 +35,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
 </aside>
 <main>
 <header class="hero">
-  <p class="eyebrow">คู่มือแอปปัจจุบัน · เวอร์ชัน 2026.10.14.12 · 14 ตุลาคม 2569</p>
+  <p class="eyebrow">คู่มือแอปปัจจุบัน · เวอร์ชัน 2026.10.14.13 · 14 ตุลาคม 2569</p>
   <h1>เริ่มใช้ PAT Intelligence</h1>
   <p>ตั้งแต่เปิดโปรแกรม ไปจนถึงรวบรวมข่าว อ่านประมาณการเชิงคุณภาพ และสร้าง Master Prompt โดยใช้แอป Windows ในเครื่องเดียว</p>
   <div class="actions">
@@ -50,7 +50,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
   <div class="section-head"><span class="number">1</span><h2>เปิดใช้ได้ทันทีในเครื่องนี้</h2></div>
   <div class="path-grid">
     <article class="path emphasis"><span class="role">โหมดผู้ตรวจทานในเครื่อง</span><h3>ไม่มีขั้นตอนบัญชีหรือสิทธิ Admin</h3><p>เปิดแดชบอร์ด รวบรวมและค้นข่าว ดูประมาณการผลกระทบ นำเข้าเอกสาร และสร้าง Master Prompt ได้ทันที โดยไม่มีหน้าสร้างบัญชี รหัสผ่าน หรือเข้าสู่ระบบ</p></article>
-    <article class="path"><span class="role">ข้อมูลอยู่ในเครื่อง</span><h3>แต่ละเครื่องแยกกัน</h3><p>ข่าว การตรวจทาน การตั้งค่า และไฟล์นำเข้าจะอยู่ในโฟลเดอร์ data ของคอมพิวเตอร์ที่ติดตั้ง</p></article>
+    <article class="path"><span class="role">ข้อมูลอยู่ในเครื่อง</span><h3>แต่ละเครื่องแยกกัน</h3><p>ข่าว การตรวจทาน การตั้งค่า และไฟล์นำเข้าจะอยู่ใน <code>background\data</code> ของคอมพิวเตอร์ที่ติดตั้ง</p></article>
   </div>
   <div class="callout"><strong>เหมาะกับการใช้งานในเครื่อง Windows เครื่องเดียว</strong><p>ผู้ที่เปิดโปรแกรมบนเครื่องนี้สามารถใช้เครื่องมือตรวจทานทั้งหมดได้ จึงควรควบคุมผู้ที่เข้าถึงคอมพิวเตอร์และโฟลเดอร์ข้อมูล</p></div>
 </section>
@@ -62,9 +62,13 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
     <article class="step"><strong>แตก ZIP ไปที่ C:\PAT</strong><p>ใช้ไฟล์ <code>PAT-Intelligence-Windows.zip</code> เพียงไฟล์เดียว และแตกไฟล์ทั้งหมดออกมา</p></article>
     <article class="step"><strong>เปิด pat-intelligence.exe</strong><p>ดับเบิลคลิกไฟล์เดียวนี้ โปรแกรมจะเปิดเบราว์เซอร์ที่ <code>http://127.0.0.1:8080</code> อัตโนมัติ ไม่ต้องเปิด Terminal</p></article>
     <article class="step"><strong>เริ่มใช้แดชบอร์ด</strong><p>หน้าเว็บเปิดโดยตรงในโหมดผู้ตรวจทาน ไม่ต้องสร้างบัญชี รหัสผ่าน หรือเข้าสู่ระบบ</p></article>
-    <article class="step"><strong>เพิ่มเครื่องมือนำเข้า เมื่อจำเป็น</strong><p>เปิด <code>Install-Import-Tools.bat</code> หนึ่งครั้ง หากต้องใช้ Excel หรือ PDF</p></article>
+    <article class="step"><strong>เพิ่มเครื่องมือนำเข้า เมื่อจำเป็น</strong><p>เปิด <code>background\Install-Import-Tools.bat</code> หนึ่งครั้ง หากต้องใช้ Excel หรือ PDF</p></article>
   </div>
-  <div class="callout warning"><strong>เก็บข้อมูลสำคัญไว้ในเครื่อง</strong><p>ห้ามส่งโฟลเดอร์ <code>C:\PAT\data</code> ในแชตหรือเก็บใน GitHub เพราะอาจมีเอกสารและประวัติการใช้งาน</p></div>
+  <pre><code>C:\PAT\
+├─ pat-intelligence.exe   ← ดับเบิลคลิกไฟล์นี้เพื่อใช้งาน
+└─ background\            ← ไฟล์ระบบ คู่มือ เครื่องมือ และข้อมูลในเครื่อง</code></pre>
+  <div class="callout"><strong>ใช้เพียงไฟล์เดียว</strong><p>สำหรับการใช้งานประจำวัน ให้เปิดเฉพาะ <code>pat-intelligence.exe</code> ไม่ต้องเปิดหรือย้ายไฟล์ภายใน <code>background</code></p></div>
+  <div class="callout warning"><strong>เก็บข้อมูลสำคัญไว้ในเครื่อง</strong><p>ห้ามส่งโฟลเดอร์ <code>C:\PAT\background\data</code> ในแชตหรือเก็บใน GitHub เพราะอาจมีเอกสารและประวัติการใช้งาน</p></div>
 </section>
 
 <section id="daily">
@@ -73,8 +77,8 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
   <table class="file-table"><thead><tr><th>ไฟล์</th><th>ใช้เมื่อใด</th></tr></thead><tbody>
     <tr><td><code>pat-intelligence.exe</code></td><td>เปิดแอปและเบราว์เซอร์ การดับเบิลคลิกซ้ำจะเปิดหน้าเว็บของโปรแกรมที่ทำงานอยู่</td></tr>
     <tr><td>ปุ่ม <b>ปิดโปรแกรม PAT</b></td><td>เปิดเมนู <b>ปิดโปรแกรม</b> แล้วใช้ปุ่มนี้ ก่อนสำรองข้อมูลหรือปิดเครื่อง</td></tr>
-    <tr><td><code>Check-Collector.bat</code></td><td>ตรวจสอบว่าตัวรวบรวมข่าวทำงานหรือไม่</td></tr>
-    <tr><td><code>Update-PAT.bat</code></td><td>อัปเดตโปรแกรมโดยรักษาข้อมูลเดิม หลังปิด PAT Intelligence</td></tr>
+    <tr><td><code>background\Check-Collector.bat</code></td><td>ใช้เฉพาะเมื่อจำเป็นต้องตรวจสอบตัวรวบรวมข่าว</td></tr>
+    <tr><td><code>background\Update-PAT.bat</code></td><td>ใช้เฉพาะเมื่อต้องอัปเดตโปรแกรม หลังปิด PAT Intelligence</td></tr>
   </tbody></table>
   <p class="lead">Python ตรวจข่าวที่ถึงรอบเมื่อเปิดแอป และตรวจทุก 30 นาทีขณะแอปทำงาน เลือกระดับ ภาพรวม (สูงสุด 20 รายการ/แหล่ง), ปานกลาง (50 รายการ/แหล่ง) หรือละเอียด (200 รายการ/แหล่ง) แล้วกด “ตรวจข่าวใหม่ด้วย Python” ตัวเลขนี้เป็นเพดานการตรวจ ไม่ใช่จำนวนข่าวผลลัพธ์ เพราะแต่ละแหล่งอาจมีรายการน้อยกว่า ข่าวซ้ำและข่าวที่ไม่ผ่านเกณฑ์จะไม่เพิ่มยอด แผงเรือขนส่งจะแสดงจำนวนที่ตรวจ ข่าวใหม่ ข่าวอัปเดต ข่าวซ้ำ และข่าวที่ตัดออก หากอินเทอร์เน็ตกลับมาระหว่างเปิดหน้าเว็บ ระบบจะลองใหม่อัตโนมัติ</p>
 </section>
@@ -111,10 +115,10 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
 <section id="problems">
   <div class="section-head"><span class="number">7</span><h2>เมื่อใช้งานไม่ได้ ให้เริ่มตรงนี้</h2></div>
   <div class="trouble-grid">
-    <article class="trouble"><h3>ดับเบิลคลิกแล้วไม่เปิด</h3><p>ตรวจว่า Windows Python 3.11+ ใช้งานได้ แล้วเปิด <code>data\startup-error.html</code> หรือ <code>data\pat-intelligence.log</code> เพื่ออ่านสาเหตุ</p></article>
+    <article class="trouble"><h3>ดับเบิลคลิกแล้วไม่เปิด</h3><p>ตรวจว่า Windows Python 3.11+ ใช้งานได้ แล้วเปิด <code>background\data\startup-error.html</code> หรือ <code>background\data\pat-intelligence.log</code> เพื่ออ่านสาเหตุ</p></article>
     <article class="trouble"><h3>ขึ้นว่าเชื่อมต่อโปรแกรม PAT ไม่ได้</h3><p>ดับเบิลคลิก <code>pat-intelligence.exe</code> อีกครั้ง หากยังไม่ได้ ให้ตรวจไฟล์บันทึกด้านบนและตรวจว่าพอร์ต 8080 ไม่ถูกโปรแกรมอื่นใช้</p></article>
-    <article class="trouble"><h3>ข่าวไม่อัปเดต</h3><p>เปิด <code>Check-Collector.bat</code> แล้วดูผลใน <code>data\collector-check.json</code> ความล้มเหลวของบางแหล่งไม่ลบข่าวเดิม</p></article>
-    <article class="trouble"><h3>ยังเห็นหน้า Admin หรือเมนู “งานวิเคราะห์” รุ่นเก่า</h3><p>ปิดโปรแกรมเดิม แตก ZIP ล่าสุดทับไฟล์โปรแกรม แล้วเปิด <code>pat-intelligence.exe</code> ใหม่ กด <strong>Ctrl+F5</strong> และตรวจเลขเวอร์ชันที่ท้ายหน้าให้เป็น <code>2026.10.14.12</code></p></article>
+    <article class="trouble"><h3>ข่าวไม่อัปเดต</h3><p>เปิด <code>background\Check-Collector.bat</code> แล้วดูผลใน <code>background\data\collector-check.json</code> ความล้มเหลวของบางแหล่งไม่ลบข่าวเดิม</p></article>
+    <article class="trouble"><h3>ยังเห็นหน้า Admin หรือเมนู “งานวิเคราะห์” รุ่นเก่า</h3><p>ปิดโปรแกรมเดิม แตก ZIP ล่าสุดทับไฟล์โปรแกรม แล้วเปิด <code>pat-intelligence.exe</code> ใหม่ กด <strong>Ctrl+F5</strong> และตรวจเลขเวอร์ชันที่ท้ายหน้าให้เป็น <code>2026.10.14.13</code></p></article>
   </div>
   <h3>คำถามที่พบบ่อย</h3>
   <details><summary>ต้องเปิด Ubuntu หรือ Docker หรือไม่?</summary><p>ไม่ต้อง แอป Windows ใช้ไฟล์ Go executable และ Windows Python โดยตรง</p></details>
@@ -127,8 +131,8 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
   <div class="section-head"><span class="number">8</span><h2>สำรองและอัปเดตอย่างปลอดภัย</h2></div>
   <div class="steps">
     <article class="step"><strong>หยุดโปรแกรม</strong><p>เปิดเมนู <b>ปิดโปรแกรม</b> แล้วกด <b>ปิดโปรแกรม PAT</b> ก่อนคัดลอกข้อมูล</p></article>
-    <article class="step"><strong>สำรองโฟลเดอร์ data</strong><p>คัดลอก <code>C:\PAT\data</code> ไปยังพื้นที่ที่ควบคุมสิทธิ เพราะมีข่าว ประวัติการตรวจทาน และเอกสารนำเข้า</p></article>
-    <article class="step"><strong>อัปเดตโปรแกรม</strong><p>เปิด <code>Update-PAT.bat</code> หรือใช้ตัวติดตั้งจาก Git โดยไม่ลบโฟลเดอร์ data</p></article>
+    <article class="step"><strong>สำรองโฟลเดอร์ข้อมูล</strong><p>คัดลอก <code>C:\PAT\background\data</code> ไปยังพื้นที่ที่ควบคุมสิทธิ เพราะมีข่าว ประวัติการตรวจทาน และเอกสารนำเข้า</p></article>
+    <article class="step"><strong>อัปเดตโปรแกรม</strong><p>เปิด <code>background\Update-PAT.bat</code> หรือใช้ตัวติดตั้งจาก Git โดยไม่ลบ <code>background\data</code></p></article>
     <article class="step"><strong>เปิดและตรวจผล</strong><p>ดับเบิลคลิก <code>pat-intelligence.exe</code> แล้วตรวจข่าว แค็ตตาล็อก ข้อมูลนำเข้า และ Master Prompt ว่าทำงานครบ</p></article>
   </div>
 </section>
