@@ -39,8 +39,11 @@ def url(value):
 
 def db(path):
  Path(path).parent.mkdir(parents=True, exist_ok=True)
- c = sqlite3.connect(path)
+ c = sqlite3.connect(path,timeout=30)
  c.row_factory = sqlite3.Row
+ c.execute('PRAGMA busy_timeout=30000')
+ if c.execute('PRAGMA journal_mode').fetchone()[0].casefold()!='wal':c.execute('PRAGMA journal_mode=WAL')
+ c.execute('PRAGMA synchronous=NORMAL')
  c.executescript('''
  CREATE TABLE IF NOT EXISTS articles(id INTEGER PRIMARY KEY, url TEXT UNIQUE, publisher TEXT, title TEXT, excerpt TEXT, published_at TEXT, retrieved_at TEXT, language TEXT, rights_basis TEXT, provenance TEXT, screening TEXT, reasons TEXT, content_hash TEXT);
  CREATE TABLE IF NOT EXISTS revisions(article_id INTEGER, content_hash TEXT, recorded_at TEXT, title TEXT, excerpt TEXT, UNIQUE(article_id,content_hash));
@@ -176,6 +179,7 @@ def collect(c, sources, depth='standard'):
       else:
        result=store(c,parse_thaigov_policy_page(fetch(address),address,source))
       counts[result]=counts.get(result,0)+1
+      c.commit()
     else:
      parser=parse_news_sitemap if source.get('type')=='news_sitemap' else parse_feed
      for position,item in enumerate(parser(fetch(endpoint),source)):
@@ -183,6 +187,7 @@ def collect(c, sources, depth='standard'):
       counts['checked']+=1;summary['checked']+=1
       if source.get('metadata_only'):item['excerpt']=''
       result=store(c,item);counts[result]=counts.get(result,0)+1
+      c.commit()
     status,detail='success',json.dumps(counts)
     for key,value in counts.items():
      if key!='checked':summary[key]=summary.get(key,0)+value

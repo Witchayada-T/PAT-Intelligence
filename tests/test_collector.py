@@ -86,6 +86,27 @@ class SitemapTests(unittest.TestCase):
    self.assertEqual(c.execute("SELECT count(*) FROM articles WHERE publisher='Royal Thai Government'").fetchone()[0],1)
    self.assertEqual(calls.count('https://www.thaigov.go.th/th/government-policy/read/207'),1)
    c.close()
+ def test_collection_releases_database_between_article_fetches(self):
+  import contextlib,io,sqlite3
+  from unittest.mock import patch
+  from collector.__main__ import collect
+  with tempfile.TemporaryDirectory() as tmp:
+   path=Path(tmp)/'concurrent.db';c=db(str(path))
+   source=dict(name='Royal Thai Government',enabled=True,type='thaigov_policy_sitemap',feed_url='https://www.thaigov.go.th/sitemap.xml',rights_basis='Public official metadata')
+   sitemap=b'''<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://www.thaigov.go.th/th/government-policy/read/207</loc><lastmod>2025-01-02T01:00:00Z</lastmod></url><url><loc>https://www.thaigov.go.th/th/government-policy/read/206</loc><lastmod>2025-01-01T01:00:00Z</lastmod></url></urlset>'''
+   probed=[]
+   def transport(address):
+    if address.endswith('/robots.txt'):return b'User-agent: *\nAllow: /'
+    if address.endswith('/sitemap.xml'):return sitemap
+    if address.endswith('/206'):
+     other=sqlite3.connect(path,timeout=.1)
+     try:other.execute('CREATE TABLE IF NOT EXISTS concurrency_probe(id INTEGER)');other.commit();probed.append(True)
+     finally:other.close()
+    ident=address.rsplit('/',1)[-1]
+    return f'''<meta property="og:title" content="รัฐบาลไทย | นโยบายท่าเรือ {ident}"><script>{{\\"published_at\\":\\"2025-01-0{'2' if ident=='207' else '1'}T08:00:00+07:00\\"}}</script>'''.encode()
+   with patch('collector.__main__.fetch',side_effect=transport),contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()):
+    self.assertFalse(collect(c,[source]))
+   self.assertEqual(probed,[True]);self.assertEqual(c.execute('SELECT count(*) FROM articles').fetchone()[0],2);c.close()
 
 class CollectionFailureVisibilityTests(unittest.TestCase):
  def test_success_survives_other_source_failure_with_visible_details(self):

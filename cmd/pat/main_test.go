@@ -122,6 +122,36 @@ func TestStateReportsCollectionProgressMetadata(t *testing.T) {
 	}
 }
 
+func TestStateHidesPythonTracebackAndWindowsPaths(t *testing.T) {
+	root := t.TempDir()
+	os.MkdirAll(filepath.Join(root, "config"), 0700)
+	os.WriteFile(filepath.Join(root, "config", "sources.json"), []byte(`[]`), 0600)
+	a := &app{root: root, runner: func(args ...string) ([]byte, error) {
+		return nil, fmt.Errorf(`exit status 1: Traceback File "C:\\PAT\\collector\\__main__.py": sqlite3.OperationalError: database is locked`)
+	}}
+	request := httptest.NewRequest("GET", "http://localhost:8080/api/state", nil)
+	response := httptest.NewRecorder()
+	a.handler().ServeHTTP(response, request)
+	body := response.Body.String()
+	if response.Code != 500 || strings.Contains(body, "Traceback") || strings.Contains(body, "collector") || strings.Contains(body, `C:\\PAT`) {
+		t.Fatalf("internal traceback was exposed: %s", body)
+	}
+	if !strings.Contains(body, "ฐานข้อมูลกำลังอัปเดต") {
+		t.Fatalf("friendly database message missing: %s", body)
+	}
+}
+
+func TestBackgroundJobResultHidesTechnicalOutput(t *testing.T) {
+	message := publicJobResult(fmt.Errorf(`exit status 1: Traceback File "C:\\PAT\\collector.py": database is locked`), []byte("Traceback from stdout"))
+	if strings.Contains(message, "Traceback") || strings.Contains(message, `C:\\PAT`) || !strings.Contains(message, "ฐานข้อมูลกำลังอัปเดต") {
+		t.Fatalf("technical job output was exposed: %s", message)
+	}
+	summary := publicJobResult(fmt.Errorf("one source failed"), []byte(`{"inserted":3,"failed_sources":1}`))
+	if !strings.Contains(summary, `"inserted":3`) {
+		t.Fatalf("safe partial result was hidden: %s", summary)
+	}
+}
+
 func TestLocalModeOpensWithoutAccountSetupOrLogin(t *testing.T) {
 	a := &app{}
 	request := httptest.NewRequest("GET", "http://127.0.0.1:8080/api/auth/status", nil)

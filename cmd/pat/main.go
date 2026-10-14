@@ -30,7 +30,7 @@ type app struct {
 	shutdown     chan struct{}
 }
 
-const appVersion = "2026.10.14.10"
+const appVersion = "2026.10.14.11"
 
 func (a *app) command(args ...string) ([]byte, error) {
 	if a.runner != nil {
@@ -56,6 +56,32 @@ func respond(w http.ResponseWriter, status int, value any) {
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(status)
 	json.NewEncoder(w).Encode(value)
+}
+func publicError(err error) string {
+	if err == nil {
+		return ""
+	}
+	message := err.Error()
+	lower := strings.ToLower(message)
+	if strings.Contains(lower, "database is locked") || strings.Contains(lower, "database table is locked") {
+		return "ฐานข้อมูลกำลังอัปเดต กรุณารอสักครู่แล้วลองใหม่"
+	}
+	if strings.Contains(lower, "traceback") || strings.Contains(lower, "exit status") || strings.Contains(lower, `file "`) {
+		return "งานภายในไม่สำเร็จ กรุณาลองอีกครั้ง หากยังพบปัญหาให้เปิด data\\pat-intelligence.log"
+	}
+	return message
+}
+func reportError(w http.ResponseWriter, status int, err error) {
+	log.Printf("Request failed: %v", err)
+	respond(w, status, map[string]string{"error": publicError(err)})
+}
+func publicJobResult(err error, out []byte) string {
+	result := "ไม่สำเร็จ: " + publicError(err)
+	clean := bytes.TrimSpace(out)
+	if json.Valid(clean) {
+		result += "\n" + string(clean)
+	}
+	return result
 }
 func (a *app) jsonCommand(command string, request any) ([]byte, error) {
 	body, err := json.Marshal(request)
@@ -91,12 +117,12 @@ func (a *app) handler() http.Handler {
 		}
 		out, err := a.command("status")
 		if err != nil {
-			respond(w, 500, map[string]string{"error": err.Error()})
+			reportError(w, 500, err)
 			return
 		}
 		sources, err := os.ReadFile(filepath.Join(a.root, "config", "sources.json"))
 		if err != nil {
-			respond(w, 500, map[string]string{"error": err.Error()})
+			reportError(w, 500, err)
 			return
 		}
 		a.mu.Lock()
@@ -138,7 +164,7 @@ func (a *app) handler() http.Handler {
 		args = append(args, "--period", period, "--port", port)
 		out, err := a.command(args...)
 		if err != nil {
-			respond(w, 500, map[string]string{"error": err.Error()})
+			reportError(w, 500, err)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -148,7 +174,7 @@ func (a *app) handler() http.Handler {
 		if r.Method == "GET" {
 			out, err := a.jsonCommand("actions", map[string]string{"action": "list"})
 			if err != nil {
-				respond(w, 500, map[string]string{"error": err.Error()})
+				reportError(w, 500, err)
 				return
 			}
 			w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -170,7 +196,7 @@ func (a *app) handler() http.Handler {
 		req["_admin"] = true
 		out, err := a.jsonCommand("actions", req)
 		if err != nil {
-			respond(w, 400, map[string]string{"error": err.Error()})
+			reportError(w, 400, err)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -180,7 +206,7 @@ func (a *app) handler() http.Handler {
 		if r.Method == "GET" {
 			out, err := a.jsonCommand("support", map[string]string{"action": "list"})
 			if err != nil {
-				respond(w, 500, map[string]string{"error": err.Error()})
+				reportError(w, 500, err)
 				return
 			}
 			w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -201,7 +227,7 @@ func (a *app) handler() http.Handler {
 		req["reviewer"] = userOf(r).Username
 		out, err := a.jsonCommand("support", req)
 		if err != nil {
-			respond(w, 400, map[string]string{"error": err.Error()})
+			reportError(w, 400, err)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -233,7 +259,7 @@ func (a *app) handler() http.Handler {
 		f.Close()
 		out, err := a.jsonCommand("support", map[string]string{"action": "import", "path": f.Name(), "kind": kind, "name": r.URL.Query().Get("name")})
 		if err != nil {
-			respond(w, 400, map[string]string{"error": err.Error()})
+			reportError(w, 400, err)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -289,7 +315,7 @@ func (a *app) handler() http.Handler {
 			req["_admin"] = true
 			out, err := a.jsonCommand(command, req)
 			if err != nil {
-				respond(w, 400, map[string]string{"error": err.Error()})
+				reportError(w, 400, err)
 				return
 			}
 			w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -304,7 +330,7 @@ func (a *app) handler() http.Handler {
 		args := []string{"usage"}
 		out, err := a.command(args...)
 		if err != nil {
-			respond(w, 500, map[string]string{"error": err.Error()})
+			reportError(w, 500, err)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -317,7 +343,7 @@ func (a *app) handler() http.Handler {
 		}
 		out, err := a.command("indicators")
 		if err != nil {
-			respond(w, 500, map[string]string{"error": err.Error()})
+			reportError(w, 500, err)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -327,7 +353,7 @@ func (a *app) handler() http.Handler {
 		if r.Method == "GET" {
 			out, err := a.command("assessments")
 			if err != nil {
-				respond(w, 500, map[string]string{"error": err.Error()})
+				reportError(w, 500, err)
 				return
 			}
 			w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -363,7 +389,7 @@ func (a *app) handler() http.Handler {
 		req["reviewer"] = userOf(r).Username
 		out, err := a.jsonCommand("assess", req)
 		if err != nil {
-			respond(w, 400, map[string]string{"error": err.Error()})
+			reportError(w, 400, err)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -388,7 +414,7 @@ func (a *app) handler() http.Handler {
 		}
 		out, err := a.command("list", "--query", r.URL.Query().Get("q"), "--page", page, "--catalog", catalog)
 		if err != nil {
-			respond(w, 500, map[string]string{"error": err.Error()})
+			reportError(w, 500, err)
 			return
 		}
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
@@ -447,7 +473,7 @@ func (a *app) handler() http.Handler {
 				a.busy = false
 				a.jobKind = ""
 				a.mu.Unlock()
-				respond(w, 500, map[string]string{"error": err.Error()})
+				reportError(w, 500, err)
 				return
 			}
 			var b bytes.Buffer
@@ -478,7 +504,8 @@ func (a *app) handler() http.Handler {
 			a.busy = false
 			a.jobKind = ""
 			if err != nil {
-				a.last = "Failed: " + err.Error() + "\n" + string(out)
+				log.Printf("Background job failed: %v; output: %s", err, out)
+				a.last = publicJobResult(err, out)
 			} else {
 				a.last = "Completed: " + string(out)
 			}
@@ -558,6 +585,7 @@ func (a *app) scheduledCollection() {
 		return
 	}
 	out, err := a.command("collect", "--modules", strings.Join(due.Modules, ","))
+	collectionOutput := append([]byte(nil), out...)
 	indicators, indicatorError := a.command("refresh-indicators")
 	if indicatorError != nil {
 		out = append(out, []byte(" Indicators: failed; see market panel.")...)
@@ -569,7 +597,8 @@ func (a *app) scheduledCollection() {
 	a.busy = false
 	a.jobKind = ""
 	if err != nil {
-		a.last = "Failed: " + err.Error() + "\n" + string(out)
+		log.Printf("Background job failed: %v; output: %s", err, out)
+		a.last = publicJobResult(err, collectionOutput)
 	} else {
 		a.last = "Completed: " + string(out)
 	}
@@ -682,7 +711,7 @@ func startupFailure(root string, err error) {
 		return
 	}
 	path := filepath.Join(root, "data", "startup-error.html")
-	body := "<!doctype html><meta charset=utf-8><title>PAT Intelligence</title><style>body{font:18px Segoe UI,sans-serif;max-width:720px;margin:60px auto;padding:24px;color:#14334b}div{padding:20px;border-left:5px solid #b45f06;background:#fff4df}code{background:#edf2f4;padding:2px 5px}</style><h1>เปิด PAT Intelligence ไม่สำเร็จ</h1><div>" + html.EscapeString(err.Error()) + "</div><p>ตรวจว่าได้ติดตั้ง Windows Python 3.11 ขึ้นไปและเลือก Add Python to PATH จากนั้นดับเบิลคลิก <code>pat-intelligence.exe</code> อีกครั้ง</p><p>รายละเอียดเพิ่มเติมอยู่ที่ <code>data\\pat-intelligence.log</code></p>"
+	body := "<!doctype html><meta charset=utf-8><title>PAT Intelligence</title><style>body{font:18px Segoe UI,sans-serif;max-width:720px;margin:60px auto;padding:24px;color:#14334b}div{padding:20px;border-left:5px solid #b45f06;background:#fff4df}code{background:#edf2f4;padding:2px 5px}</style><h1>เปิด PAT Intelligence ไม่สำเร็จ</h1><div>" + html.EscapeString(publicError(err)) + "</div><p>ตรวจว่าได้ติดตั้ง Windows Python 3.11 ขึ้นไปและเลือก Add Python to PATH จากนั้นดับเบิลคลิก <code>pat-intelligence.exe</code> อีกครั้ง</p><p>รายละเอียดเพิ่มเติมอยู่ที่ <code>data\\pat-intelligence.log</code></p>"
 	if os.WriteFile(path, []byte(body), 0600) == nil {
 		openBrowser("file:///" + strings.ReplaceAll(filepath.ToSlash(path), " ", "%20"))
 	}
