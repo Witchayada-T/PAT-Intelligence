@@ -55,6 +55,8 @@ def db(path):
   c.execute('DELETE FROM screening_version');c.execute('INSERT INTO screening_version VALUES(?)',(VERSION,));c.commit()
  from .economy import init as init_modules
  init_modules(c)
+ from .auth import init as init_accounts
+ init_accounts(c)
  return c
 
 def store(c, item):

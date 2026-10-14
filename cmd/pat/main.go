@@ -42,6 +42,9 @@ func (a *app) command(args ...string) ([]byte, error) {
 	cmd.Dir = a.root
 	// Python pipes can default to Windows legacy encodings; HTTP JSON is UTF-8.
 	cmd.Env = append(os.Environ(), "PYTHONIOENCODING=utf-8", "PYTHONUTF8=1")
+	if !a.authEnabled {
+		cmd.Env = append(cmd.Env, "PAT_LOCAL_REVIEWER=1")
+	}
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	out, err := cmd.Output()
@@ -686,7 +689,7 @@ func main() {
 		}
 	}
 
-	a := &app{root: absolute, python: *python, last: "No collection job started", hosts: allowed, authEnabled: true, shutdown: make(chan struct{}, 1)}
+	a := &app{root: absolute, python: *python, last: "No collection job started", hosts: allowed, authEnabled: false, shutdown: make(chan struct{}, 1)}
 	if _, err := os.Stat(filepath.Join(absolute, "data", "news.sqlite3")); os.IsNotExist(err) {
 		seed := filepath.Join(absolute, "seed", "collected-news.jsonl")
 		if _, err := os.Stat(seed); err == nil {

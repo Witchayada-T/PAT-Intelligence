@@ -50,6 +50,38 @@ func TestLocalhostAllowedOnAnyLocalPort(t *testing.T) {
 	}
 }
 
+func TestLocalModeOpensWithoutAdministratorSetupOrLogin(t *testing.T) {
+	a := &app{authEnabled: false}
+	request := httptest.NewRequest("GET", "http://127.0.0.1:8080/api/auth/status", nil)
+	request.RemoteAddr = "127.0.0.1:54321"
+	response := httptest.NewRecorder()
+	a.handler().ServeHTTP(response, request)
+	if response.Code != 200 {
+		t.Fatalf("local status returned %d", response.Code)
+	}
+	var status struct {
+		Authenticated bool     `json:"authenticated"`
+		Demo          bool     `json:"demo"`
+		SetupNeeded   bool     `json:"setup_needed"`
+		User          identity `json:"user"`
+	}
+	if json.Unmarshal(response.Body.Bytes(), &status) != nil || !status.Authenticated || !status.Demo || status.SetupNeeded {
+		t.Fatal("local mode required account setup or login")
+	}
+	if status.User.Username != "ผู้ตรวจทานในเครื่อง" || status.User.Role != "admin" {
+		t.Fatal("local reviewer identity missing")
+	}
+	for _, path := range []string{"/api/auth/setup", "/api/auth/login", "/api/accounts"} {
+		request = httptest.NewRequest("POST", "http://127.0.0.1:8080"+path, strings.NewReader(`{}`))
+		request.RemoteAddr = "127.0.0.1:54321"
+		response = httptest.NewRecorder()
+		a.handler().ServeHTTP(response, request)
+		if response.Code != 404 {
+			t.Fatalf("removed local account endpoint %s returned %d", path, response.Code)
+		}
+	}
+}
+
 func TestUserGuideOpensInlineAndPdfDownloads(t *testing.T) {
 	root := t.TempDir()
 	os.MkdirAll(filepath.Join(root, "docs"), 0700)

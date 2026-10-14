@@ -8,14 +8,14 @@ PAT Intelligence is distributed as one Windows application package. It runs the 
 2. Install Windows Python 3.11 or later and select **Add Python to PATH**.
 3. Extract the ZIP into `C:\PAT`.
 4. Double-click `pat-intelligence.exe`. The application opens `http://127.0.0.1:8080` automatically.
-5. Create the sole administrator in the browser, then create ordinary user accounts if other people will use this computer.
+5. The dashboard opens directly in local reviewer mode. There is no administrator setup, account or sign-in step.
 6. Run `Install-Import-Tools.bat` once if Excel or PDF imports are needed.
 
 ## Everyday use
 
-Double-click `pat-intelligence.exe`. It starts in the background and opens the dashboard. Repeated clicks reopen the running application. When finished, the administrator opens บัญชีของฉัน and selects ปิดโปรแกรม PAT.
+Double-click `pat-intelligence.exe`. It starts in the background and opens the dashboard. Repeated clicks reopen the running application. When finished, open ปิดโปรแกรม from the website menu and select ปิดโปรแกรม PAT.
 
-Collection and scheduled checks run while the application is open. Closing the application or shutting down the computer stops collection until the next launch. Each installation keeps a separate `data` folder containing its accounts, collected news, approvals, action history and imported evidence.
+Collection and scheduled checks run while the application is open. Closing the application or shutting down the computer stops collection until the next launch. Each installation keeps a separate `data` folder containing collected news, reviews, action history and imported evidence.
 
 ## Update without losing data
 
@@ -29,9 +29,9 @@ AI is optional. News collection, stored-news search, manual evidence export, rev
 
 ## Backup and recovery
 
-Stop the application before copying `C:\PAT\data` to protected backup storage. The backup can include password hashes and imported organizational material, so keep access restricted. Test restoration in a separate folder before replacing a working database.
+Stop the application before copying `C:\PAT\data` to protected backup storage. The backup can include imported organizational material, so keep access restricted. Test restoration in a separate folder before replacing a working database.
 
-Startup errors open a local explanation page and are recorded in `C:\PAT\data\pat-intelligence.log`. Sessions are invalidated when the application restarts.
+Startup errors open a local explanation page and are recorded in `C:\PAT\data\pat-intelligence.log`.
 
 ## Scope
 

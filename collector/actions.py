@@ -1,5 +1,5 @@
-"""Append-only internal action tracker linked to authenticated PAT accounts."""
-import datetime as dt
+"""Append-only internal action tracker for local reviewer or account-backed use."""
+import datetime as dt,os
 from .__main__ import now
 
 STATUSES = ('assigned', 'in_progress', 'awaiting_review', 'completed', 'cancelled')
@@ -21,7 +21,7 @@ def listing(c):
  items=[]
  for row in rows:
   item=dict(row);item['history']=[dict(h) for h in c.execute('''SELECT h.*,u.username actor_name FROM action_history h JOIN accounts u ON u.id=h.actor_id WHERE h.action_id=? ORDER BY h.id DESC''',(row['id'],))];items.append(item)
- owners=[dict(r) for r in c.execute("SELECT id,username FROM accounts WHERE enabled=1 ORDER BY role='admin' DESC,username")]
+ owners=[dict(r) for r in c.execute("SELECT id,username FROM accounts WHERE enabled=1"+(" AND id=0" if os.environ.get('PAT_LOCAL_REVIEWER')=='1' else '')+" ORDER BY role='admin' DESC,username")]
  return dict(items=items,owners=owners,statuses=STATUSES)
 
 def mutate(c,request):

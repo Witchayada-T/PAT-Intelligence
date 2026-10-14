@@ -1,5 +1,6 @@
-import tempfile,unittest
+import os,tempfile,unittest
 from pathlib import Path
+from unittest.mock import patch
 from collector.__main__ import db
 from collector.auth import init as auth_init,create
 from collector.actions import listing,mutate
@@ -22,3 +23,12 @@ class ActionTests(unittest.TestCase):
  def test_cancel_requires_reason(self):
   ident=mutate(self.c,dict(action='create',title='ตรวจสอบ',owner_id=2,due_date='2026-10-20',_actor_id=1,_admin=True))
   with self.assertRaises(ValueError):mutate(self.c,dict(action='update',id=ident,status='cancelled',_actor_id=1,_admin=True))
+
+class LocalReviewerActionTests(unittest.TestCase):
+ def test_local_mode_needs_no_account_setup(self):
+  with tempfile.TemporaryDirectory() as folder,patch.dict(os.environ,{'PAT_LOCAL_REVIEWER':'1'}):
+   c=db(str(Path(folder)/'news.sqlite3'))
+   self.assertEqual(listing(c)['owners'],[{'id':0,'username':'ผู้ตรวจทานในเครื่อง'}])
+   ident=mutate(c,dict(action='create',title='ตรวจสอบข่าว',owner_id=0,due_date='2026-10-20',_actor_id=0,_admin=True))
+   self.assertEqual(listing(c)['items'][0]['id'],ident)
+   c.close()

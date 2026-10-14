@@ -6,6 +6,8 @@ def init(c):
  c.executescript('''CREATE TABLE IF NOT EXISTS accounts(id INTEGER PRIMARY KEY,username TEXT UNIQUE,password_hash TEXT,salt TEXT,role TEXT,enabled INTEGER DEFAULT 1,failed_attempts INTEGER DEFAULT 0,lock_until TEXT,created_at TEXT);
  CREATE UNIQUE INDEX IF NOT EXISTS sole_admin ON accounts(role) WHERE role='admin';
  CREATE TABLE IF NOT EXISTS account_audit(id INTEGER PRIMARY KEY,actor_id INTEGER,subject_id INTEGER,action TEXT,created_at TEXT);''');c.commit()
+ if os.environ.get('PAT_LOCAL_REVIEWER')=='1':
+  c.execute("INSERT OR IGNORE INTO accounts(id,username,role,enabled,created_at) VALUES(0,'ผู้ตรวจทานในเครื่อง','local',1,?)",(stamp(),));c.commit()
 def stamp():return dt.datetime.now(dt.timezone.utc).isoformat()
 def validate_password(password):
  if not isinstance(password,str) or not 12<=len(password)<=200:raise ValueError('Use a password of 12–200 characters')

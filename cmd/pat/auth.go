@@ -76,7 +76,7 @@ func (a *app) invalidateSessions(id int) {
 }
 func (a *app) authenticate(r *http.Request) (identity, bool) {
 	if !a.authEnabled {
-		return identity{0, "Local reviewer demo", "admin"}, true
+		return identity{0, "ผู้ตรวจทานในเครื่อง", "admin"}, true
 	}
 	c, err := r.Cookie("pat_session")
 	if err != nil || len(c.Value) != 64 {
@@ -92,6 +92,24 @@ func (a *app) authenticate(r *http.Request) (identity, bool) {
 	return s.User, true
 }
 func (a *app) authRoutes(mux *http.ServeMux) {
+	if !a.authEnabled {
+		mux.HandleFunc("/api/auth/status", func(w http.ResponseWriter, r *http.Request) {
+			if r.Method != "GET" {
+				respond(w, 405, map[string]string{"error": "Method not allowed"})
+				return
+			}
+			respond(w, 200, map[string]any{
+				"authenticated":   true,
+				"user":            identity{0, "ผู้ตรวจทานในเครื่อง", "admin"},
+				"demo":            true,
+				"setup_needed":    false,
+				"setup_available": false,
+			})
+		})
+		mux.HandleFunc("/api/auth/", func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })
+		mux.HandleFunc("/api/accounts", func(w http.ResponseWriter, r *http.Request) { http.NotFound(w, r) })
+		return
+	}
 	mux.HandleFunc("/api/auth/status", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "GET" {
 			respond(w, 405, map[string]string{"error": "Method not allowed"})

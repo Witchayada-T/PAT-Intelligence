@@ -29,13 +29,13 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
 <aside class="side">
   <div class="brand"><div class="brand-mark">PAT</div><div><strong>INTELLIGENCE</strong><small>คู่มือเริ่มใช้งาน</small></div></div>
   <nav aria-label="สารบัญ">
-    <a href="#roles">เลือกตามบทบาท</a><a href="#install">ติดตั้งครั้งแรก</a><a href="#daily">เปิดใช้ทุกวัน</a><a href="#dashboard">อ่านแดชบอร์ด</a><a href="#review">วิเคราะห์และอนุมัติ</a><a href="#ai">AI และโทเคน</a><a href="#problems">แก้ปัญหา</a><a href="#backup">สำรองข้อมูล</a>
+    <a href="#roles">โหมดใช้งานในเครื่อง</a><a href="#install">ติดตั้งครั้งแรก</a><a href="#daily">เปิดใช้ทุกวัน</a><a href="#dashboard">อ่านแดชบอร์ด</a><a href="#review">วิเคราะห์และอนุมัติ</a><a href="#ai">AI และโทเคน</a><a href="#problems">แก้ปัญหา</a><a href="#backup">สำรองข้อมูล</a>
   </nav>
   <p class="side-note">โปรแกรมทำงานในคอมพิวเตอร์ Windows เครื่องนี้ ข้อมูลไม่ถูกส่งไปยังเครื่องอื่นโดยอัตโนมัติ</p>
 </aside>
 <main>
 <header class="hero">
-  <p class="eyebrow">คู่มือฉบับง่าย · 12 ตุลาคม 2569</p>
+  <p class="eyebrow">คู่มือฉบับง่าย · 14 ตุลาคม 2569</p>
   <h1>เริ่มใช้ PAT Intelligence</h1>
   <p>ตั้งแต่เปิดโปรแกรม ไปจนถึงอ่านข่าว วิเคราะห์ผลกระทบ และอนุมัติข้อมูล โดยใช้แอป Windows ในเครื่องเดียว</p>
   <div class="actions">
@@ -47,32 +47,32 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
 <div class="content">
 
 <section id="roles">
-  <div class="section-head"><span class="number">1</span><h2>เริ่มจากบทบาทของคุณ</h2></div>
+  <div class="section-head"><span class="number">1</span><h2>เปิดใช้ได้ทันทีในเครื่องนี้</h2></div>
   <div class="path-grid">
-    <article class="path admin"><span class="role">ผู้ดูแลระบบ</span><h3>ติดตั้งและดูแลข้อมูล</h3><p>สร้างบัญชีผู้ใช้ ตรวจข่าว นำเข้าเอกสาร แก้ไขผลวิเคราะห์ อนุมัติข้อมูล และสำรองโฟลเดอร์ data</p></article>
-    <article class="path"><span class="role">ผู้ใช้งาน</span><h3>อ่านและถามคำถาม</h3><p>เปิดภาพรวม อ่านข่าวที่เกี่ยวข้อง ดูผลที่อนุมัติแล้ว ถามผู้ช่วย PAT และติดตามงานที่ได้รับมอบหมาย</p></article>
+    <article class="path admin"><span class="role">โหมดผู้ตรวจทานในเครื่อง</span><h3>ไม่ต้องตั้งค่าบัญชี</h3><p>เปิดแดชบอร์ด อ่านข่าว นำเข้าเอกสาร ถามผู้ช่วย แก้ไขผลวิเคราะห์ และอนุมัติข้อมูลได้โดยไม่ต้องสร้างผู้ดูแลหรือเข้าสู่ระบบ</p></article>
+    <article class="path"><span class="role">ข้อมูลอยู่ในเครื่อง</span><h3>แต่ละเครื่องแยกกัน</h3><p>ข่าว การตรวจทาน การตั้งค่า และไฟล์นำเข้าจะอยู่ในโฟลเดอร์ data ของคอมพิวเตอร์ที่ติดตั้ง</p></article>
   </div>
-  <div class="callout"><strong>ใช้หลายคนบนคอมพิวเตอร์เดียวได้</strong><p>ผู้ดูแลสร้างบัญชีให้แต่ละคน แต่ถ้าติดตั้งในคอมพิวเตอร์คนละเครื่อง ข้อมูลและบัญชีจะแยกจากกัน</p></div>
+  <div class="callout"><strong>เหมาะกับการใช้งานในเครื่อง Windows เครื่องเดียว</strong><p>ผู้ที่เปิดโปรแกรมบนเครื่องนี้สามารถใช้เครื่องมือตรวจทานทั้งหมดได้ จึงควรควบคุมผู้ที่เข้าถึงคอมพิวเตอร์และโฟลเดอร์ข้อมูล</p></div>
 </section>
 
 <section id="install">
-  <div class="section-head"><span class="number">2</span><h2>ติดตั้งครั้งแรก — ผู้ดูแลทำครั้งเดียว</h2></div>
+  <div class="section-head"><span class="number">2</span><h2>ติดตั้งครั้งแรก</h2></div>
   <div class="steps">
     <article class="step"><strong>เตรียม Windows Python</strong><p>ติดตั้ง Python 3.11 ขึ้นไป และเลือก <b>Add Python to PATH</b> ในหน้าติดตั้ง</p></article>
     <article class="step"><strong>แตก ZIP ไปที่ C:\PAT</strong><p>ใช้ไฟล์ <code>PAT-Intelligence-Windows.zip</code> เพียงไฟล์เดียว และแตกไฟล์ทั้งหมดออกมา</p></article>
     <article class="step"><strong>เปิด pat-intelligence.exe</strong><p>ดับเบิลคลิกไฟล์เดียวนี้ โปรแกรมจะเปิดเบราว์เซอร์ที่ <code>http://127.0.0.1:8080</code> อัตโนมัติ</p></article>
-    <article class="step"><strong>สร้างผู้ดูแลในหน้าเว็บ</strong><p>ครั้งแรกให้สร้างชื่อผู้ดูแลภาษาอังกฤษหรือตัวเลข 3–64 ตัว และรหัสผ่านอย่างน้อย 12 ตัวอักษร แล้วระบบจะเข้าสู่ระบบให้</p></article>
+    <article class="step"><strong>เริ่มใช้แดชบอร์ด</strong><p>หน้าเว็บเปิดโดยตรงในโหมดผู้ตรวจทาน ไม่ต้องสร้างบัญชี รหัสผ่าน หรือเข้าสู่ระบบ</p></article>
     <article class="step"><strong>เพิ่มเครื่องมือนำเข้า เมื่อจำเป็น</strong><p>เปิด <code>Install-Import-Tools.bat</code> หนึ่งครั้ง หากต้องใช้ Excel หรือ PDF</p></article>
   </div>
-  <div class="callout warning"><strong>เก็บข้อมูลสำคัญไว้ในเครื่อง</strong><p>ห้ามส่งรหัสผ่าน คีย์ AI หรือโฟลเดอร์ <code>C:\PAT\data</code> ในแชตหรือเก็บใน GitHub</p></div>
+  <div class="callout warning"><strong>เก็บข้อมูลสำคัญไว้ในเครื่อง</strong><p>ห้ามส่งคีย์ AI หรือโฟลเดอร์ <code>C:\PAT\data</code> ในแชตหรือเก็บใน GitHub</p></div>
 </section>
 
 <section id="daily">
   <div class="section-head"><span class="number">3</span><h2>เปิดใช้ในแต่ละวัน</h2></div>
-  <div class="flow" aria-label="ขั้นตอนใช้งานประจำวัน"><span>ดับเบิลคลิก<br><b>pat-intelligence.exe</b></span><b>→</b><span>เบราว์เซอร์<br>เปิดอัตโนมัติ</span><b>→</b><span>เข้าสู่ระบบ</span><b>→</b><span>อ่านแดชบอร์ด<br>และข่าว</span></div>
+  <div class="flow" aria-label="ขั้นตอนใช้งานประจำวัน"><span>ดับเบิลคลิก<br><b>pat-intelligence.exe</b></span><b>→</b><span>เบราว์เซอร์<br>เปิดอัตโนมัติ</span><b>→</b><span>เปิดแดชบอร์ด<br>ได้ทันที</span><b>→</b><span>อ่านแดชบอร์ด<br>และข่าว</span></div>
   <table class="file-table"><thead><tr><th>ไฟล์</th><th>ใช้เมื่อใด</th></tr></thead><tbody>
     <tr><td><code>pat-intelligence.exe</code></td><td>เปิดแอปและเบราว์เซอร์ การดับเบิลคลิกซ้ำจะเปิดหน้าเว็บของโปรแกรมที่ทำงานอยู่</td></tr>
-    <tr><td>ปุ่ม <b>ปิดโปรแกรม PAT</b></td><td>ผู้ดูแลใช้ปุ่มนี้ในเมนูบัญชีของฉัน ก่อนสำรองข้อมูลหรือปิดเครื่อง</td></tr>
+    <tr><td>ปุ่ม <b>ปิดโปรแกรม PAT</b></td><td>เปิดเมนู <b>ปิดโปรแกรม</b> แล้วใช้ปุ่มนี้ ก่อนสำรองข้อมูลหรือปิดเครื่อง</td></tr>
     <tr><td><code>Check-Collector.bat</code></td><td>ตรวจสอบว่าตัวรวบรวมข่าวทำงานหรือไม่</td></tr>
     <tr><td><code>Update-PAT.bat</code></td><td>อัปเดตโปรแกรมโดยรักษาข้อมูลเดิม หลังปิด PAT Intelligence</td></tr>
   </tbody></table>
@@ -93,7 +93,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
 
 <section id="review">
   <div class="section-head"><span class="number">5</span><h2>จากข่าวไปสู่ข้อมูลที่อนุมัติ</h2></div>
-  <div class="flow" aria-label="กระบวนการตรวจทาน"><span>ข่าวและหลักฐาน</span><b>→</b><span>ฉบับร่างวิเคราะห์</span><b>→</b><span>ผู้ดูแลตรวจแก้</span><b>→</b><span>อนุมัติให้ผู้ใช้เห็น</span></div>
+  <div class="flow" aria-label="กระบวนการตรวจทาน"><span>ข่าวและหลักฐาน</span><b>→</b><span>ฉบับร่างวิเคราะห์</span><b>→</b><span>ผู้ตรวจทานตรวจแก้</span><b>→</b><span>อนุมัติเป็นข้อมูลที่ตรวจทานแล้ว</span></div>
   <div class="callout"><strong>อย่ารวมแรงกดดันบวกและลบเป็นตัวเลขเดียว</strong><p>ตรวจรายได้ ต้นทุน ปริมาณสินค้า และชื่อเสียงแยกกัน พร้อมทิศทาง ระยะเวลา ความมั่นใจ สมมติฐาน และข้อมูลที่ยังขาด</p></div>
   <p>ตัวเลขประมาณการต้องมีฐานข้อมูล แหล่งอ้างอิง และสมมติฐานที่ชัดเจน ผลของ AI ไม่ใช่ข้อเท็จจริงด้านผลประกอบการจนกว่าจะผ่านการตรวจทาน</p>
 </section>
@@ -104,7 +104,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
     <article class="path"><span class="role">ไม่ใช้โทเคน</span><h3>รวบรวมและค้นข่าว</h3><p>การดึงข่าวด้วย Python การค้นข่าวที่เก็บไว้ การเปิดลิงก์ และการนำเข้าข้อมูลด้วยตนเองไม่เรียก GPT</p></article>
     <article class="path admin"><span class="role">ใช้โทเคน</span><h3>กดขอให้ GPT วิเคราะห์</h3><p>ระบบเรียก API เมื่อผู้ใช้กดวิเคราะห์ สร้างรายงาน หรือถามผู้ช่วยผ่าน API เท่านั้น</p></article>
   </div>
-  <div class="callout warning"><strong>ChatGPT subscription ไม่ใช่ API billing</strong><p>เมื่อต้องการเชื่อมอัตโนมัติ ผู้ดูแลต้องมี OpenAI API project และเก็บ <code>PAT_GPT_API_KEY</code> ใน Windows Environment Variables ห้ามใส่คีย์ในหน้าเว็บหรือ GitHub</p></div>
+  <div class="callout warning"><strong>ChatGPT subscription ไม่ใช่ API billing</strong><p>เมื่อต้องการเชื่อมอัตโนมัติ ผู้รับผิดชอบ API ต้องมี OpenAI API project และเก็บ <code>PAT_GPT_API_KEY</code> ใน Windows Environment Variables ห้ามใส่คีย์ในหน้าเว็บหรือ GitHub</p></div>
 </section>
 
 <section id="problems">
@@ -113,22 +113,22 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
     <article class="trouble"><h3>ดับเบิลคลิกแล้วไม่เปิด</h3><p>ตรวจว่า Windows Python 3.11+ ใช้งานได้ แล้วเปิด <code>data\startup-error.html</code> หรือ <code>data\pat-intelligence.log</code> เพื่ออ่านสาเหตุ</p></article>
     <article class="trouble"><h3>ขึ้นว่าเชื่อมต่อโปรแกรม PAT ไม่ได้</h3><p>ดับเบิลคลิก <code>pat-intelligence.exe</code> อีกครั้ง หากยังไม่ได้ ให้ตรวจไฟล์บันทึกด้านบนและตรวจว่าพอร์ต 8080 ไม่ถูกโปรแกรมอื่นใช้</p></article>
     <article class="trouble"><h3>ข่าวไม่อัปเดต</h3><p>เปิด <code>Check-Collector.bat</code> แล้วดูผลใน <code>data\collector-check.json</code> ความล้มเหลวของบางแหล่งไม่ลบข่าวเดิม</p></article>
-    <article class="trouble"><h3>ลืมรหัสผ่านผู้ดูแล</h3><p>กู้คืนจากสำเนา <code>C:\PAT\data</code> ที่ควบคุมสิทธิ หรือติดต่อผู้ดูแลทางเทคนิค การรีเซ็ตรหัสผ่านจะไม่เปิดไว้ในหน้าเว็บสาธารณะ</p></article>
+    <article class="trouble"><h3>ยังเห็นหน้าเข้าสู่ระบบเดิม</h3><p>ปิดโปรแกรม อัปเดตเป็น ZIP ล่าสุด เปิดใหม่ แล้วกด <code>Ctrl+F5</code> ในเบราว์เซอร์เพื่อล้างไฟล์หน้าเว็บรุ่นเก่า</p></article>
   </div>
   <h3>คำถามที่พบบ่อย</h3>
   <details><summary>ต้องเปิด Ubuntu หรือ Docker หรือไม่?</summary><p>ไม่ต้อง แอป Windows ใช้ไฟล์ Go executable และ Windows Python โดยตรง</p></details>
   <details><summary>ทำไมมือถือหรือคอมพิวเตอร์อีกเครื่องเปิด 127.0.0.1 ไม่ได้?</summary><p><code>127.0.0.1</code> หมายถึงเครื่องที่กำลังเปิดเบราว์เซอร์ แอปรุ่นนี้ตั้งใจให้ใช้บนคอมพิวเตอร์ Windows ที่ติดตั้งไว้</p></details>
-  <details><summary>ติดตั้งหลายเครื่องแล้วข้อมูลเหมือนกันหรือไม่?</summary><p>ตรรกะโปรแกรมเหมือนกัน แต่ข่าว บัญชี การอนุมัติ และไฟล์นำเข้าของแต่ละเครื่องแยกกัน</p></details>
+  <details><summary>ติดตั้งหลายเครื่องแล้วข้อมูลเหมือนกันหรือไม่?</summary><p>ตรรกะโปรแกรมเหมือนกัน แต่ข่าว การตรวจทาน การอนุมัติ และไฟล์นำเข้าของแต่ละเครื่องแยกกัน</p></details>
   <details><summary>ไม่มี API key ยังใช้งานได้หรือไม่?</summary><p>ได้ การรวบรวมข่าว ค้นข่าว ตรวจทาน นำเข้าหลักฐาน และส่งออกชุดข้อมูลยังทำงาน การวิเคราะห์ GPT อัตโนมัติจะยังไม่พร้อม</p></details>
 </section>
 
 <section id="backup">
   <div class="section-head"><span class="number">8</span><h2>สำรองและอัปเดตอย่างปลอดภัย</h2></div>
   <div class="steps">
-    <article class="step"><strong>หยุดโปรแกรม</strong><p>ผู้ดูแลเปิดเมนูบัญชีของฉัน แล้วกด <b>ปิดโปรแกรม PAT</b> ก่อนคัดลอกข้อมูล</p></article>
-    <article class="step"><strong>สำรองโฟลเดอร์ data</strong><p>คัดลอก <code>C:\PAT\data</code> ไปยังพื้นที่ที่ควบคุมสิทธิ เพราะมีบัญชีและเอกสารนำเข้า</p></article>
+    <article class="step"><strong>หยุดโปรแกรม</strong><p>เปิดเมนู <b>ปิดโปรแกรม</b> แล้วกด <b>ปิดโปรแกรม PAT</b> ก่อนคัดลอกข้อมูล</p></article>
+    <article class="step"><strong>สำรองโฟลเดอร์ data</strong><p>คัดลอก <code>C:\PAT\data</code> ไปยังพื้นที่ที่ควบคุมสิทธิ เพราะมีข่าว ประวัติการตรวจทาน และเอกสารนำเข้า</p></article>
     <article class="step"><strong>อัปเดตโปรแกรม</strong><p>เปิด <code>Update-PAT.bat</code> หรือใช้ตัวติดตั้งจาก Git โดยไม่ลบโฟลเดอร์ data</p></article>
-    <article class="step"><strong>เปิดและตรวจผล</strong><p>ดับเบิลคลิก <code>pat-intelligence.exe</code> แล้วตรวจข่าว บัญชี และผลที่อนุมัติว่ายังอยู่ครบ</p></article>
+    <article class="step"><strong>เปิดและตรวจผล</strong><p>ดับเบิลคลิก <code>pat-intelligence.exe</code> แล้วตรวจข่าว การตั้งค่า และผลที่อนุมัติว่ายังอยู่ครบ</p></article>
   </div>
 </section>
 
