@@ -237,7 +237,7 @@
     "name": "Royal Thai Government",
     "website_url": "https://www.thaigov.go.th/th/news",
     "tier": "ทางการ · ข่าวนโยบายไทย",
-    "access_method": "หน้าเว็บข่าวรัฐบาลไทยทางการ · รอตรวจ robots และช่องทาง feed ก่อนเปิดรวบรวมอัตโนมัติ",
+    "access_method": "เว็บไซต์สาธารณะ · เปิดอ่านได้โดยไม่เข้าสู่ระบบ · การรวบรวมอัตโนมัติรอตรวจโครงสร้างหน้าและ robots",
     "kind": "reference",
     "enabled": false,
     "pages_enabled": false,
