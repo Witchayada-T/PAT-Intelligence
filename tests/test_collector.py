@@ -71,7 +71,8 @@ class CollectionFailureVisibilityTests(unittest.TestCase):
     return b'<rss><channel><item><title>Thai shipping exports</title><link>https://working.example/news</link><pubDate>Wed, 01 Jan 2025 00:00:00 GMT</pubDate></item></channel></rss>'
    stdout=io.StringIO();stderr=io.StringIO()
    with patch('collector.__main__.fetch',side_effect=transport),contextlib.redirect_stdout(stdout),contextlib.redirect_stderr(stderr):failed=collect(c,sources)
-   self.assertTrue(failed);self.assertEqual(json.loads(stdout.getvalue())['inserted'],1)
+   summary=json.loads(stdout.getvalue());self.assertTrue(failed);self.assertEqual(summary['inserted'],1);self.assertEqual(summary['checked'],1)
    self.assertEqual(c.execute('SELECT count(*) FROM articles').fetchone()[0],1)
+   working=json.loads(c.execute("SELECT detail FROM runs WHERE source='Working'").fetchone()[0]);self.assertEqual(working['checked'],1)
    row=c.execute("SELECT detail FROM runs WHERE source='Failed'").fetchone();self.assertIn('unavailable',row[0])
    self.assertIn('Collecting: Working',stderr.getvalue());c.close()

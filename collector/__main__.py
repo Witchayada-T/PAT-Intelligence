@@ -126,7 +126,7 @@ def collect(c, sources, depth='standard'):
  if depth not in limits:raise ValueError('Invalid collection depth')
  item_limit=limits[depth]
  failed=False
- summary={'depth':depth,'items_per_source_limit':item_limit,'inserted':0,'updated':0,'duplicate':0,'outside_window':0,'disabled_sources':0,'failed_sources':0}
+ summary={'depth':depth,'items_per_source_limit':item_limit,'checked':0,'inserted':0,'updated':0,'duplicate':0,'excluded':0,'outside_window':0,'disabled_sources':0,'failed_sources':0}
  for source in sorted(sources,key=lambda s:s.get('priority',100)):
   if source.get('kind') in ('reference','indicator_reference'):continue
   run=c.execute('INSERT INTO runs(source,started_at,status) VALUES(?,?,?)',(source['name'],now(),'running')).lastrowid;c.commit()
@@ -142,14 +142,16 @@ def collect(c, sources, depth='standard'):
     p=urllib.parse.urlsplit(endpoint)
     robots.parse(fetch(urllib.parse.urlunsplit((p.scheme,p.netloc,'/robots.txt','',''))).decode().splitlines())
     if not robots.can_fetch(USER_AGENT,endpoint): raise ValueError('robots.txt disallows collection')
-    counts={}
+    counts={'checked':0}
     parser=parse_news_sitemap if source.get('type')=='news_sitemap' else parse_feed
     for position,item in enumerate(parser(fetch(endpoint),source)):
      if position>=item_limit:break
+     counts['checked']+=1;summary['checked']+=1
      if source.get('metadata_only'):item['excerpt']=''
      result=store(c,item);counts[result]=counts.get(result,0)+1
     status,detail='success',json.dumps(counts)
-    for key,value in counts.items():summary[key]=summary.get(key,0)+value
+    for key,value in counts.items():
+     if key!='checked':summary[key]=summary.get(key,0)+value
    c.execute('UPDATE runs SET finished_at=?,status=?,detail=? WHERE id=?',(now(),status,detail,run));c.commit()
   except Exception as e:
    c.rollback();failed=True;summary['failed_sources']+=1
@@ -329,7 +331,9 @@ def main():
  elif args.command=='status':
   latest=c.execute("SELECT a.publisher,a.title,a.published_at,a.retrieved_at,a.url FROM articles a JOIN article_catalog ac ON ac.article_id=a.id WHERE ac.catalog IN ('pat_maritime_logistics','energy_costs','thai_economy','global_economy','policy_announcements') ORDER BY a.published_at DESC LIMIT 1").fetchone()
   successful=c.execute("SELECT source,finished_at,detail FROM runs WHERE status='success' ORDER BY id DESC LIMIT 1").fetchone()
-  print(json.dumps({'coverage_is_complete':False,'collector_method':'Python HTTP collection from permitted RSS, news sitemaps and configured public pages','collection_uses_ai':False,'latest_article':dict(latest) if latest else None,'last_successful_collection':dict(successful) if successful else None,'observed_records_by_publisher_year':[dict(r) for r in c.execute("SELECT a.publisher,substr(a.published_at,1,4) year,count(*) records FROM articles a JOIN article_catalog ac ON ac.article_id=a.id WHERE ac.catalog IN ('pat_maritime_logistics','energy_costs','thai_economy','global_economy','policy_announcements') GROUP BY a.publisher,year")],'runs':[dict(r) for r in c.execute('SELECT * FROM runs ORDER BY id DESC LIMIT 30')]},ensure_ascii=False,indent=2))
+  catalog_counts={r['catalog']:r['records'] for r in c.execute("SELECT catalog,count(*) records FROM article_catalog WHERE catalog IN ('pat_maritime_logistics','energy_costs','thai_economy','global_economy','policy_announcements') GROUP BY catalog")}
+  catalog_counts['all']=sum(catalog_counts.values())
+  print(json.dumps({'coverage_is_complete':False,'collector_method':'Python HTTP collection from permitted RSS, news sitemaps and configured public pages','collection_uses_ai':False,'latest_article':dict(latest) if latest else None,'last_successful_collection':dict(successful) if successful else None,'catalog_counts':catalog_counts,'observed_records_by_publisher_year':[dict(r) for r in c.execute("SELECT a.publisher,substr(a.published_at,1,4) year,count(*) records FROM articles a JOIN article_catalog ac ON ac.article_id=a.id WHERE ac.catalog IN ('pat_maritime_logistics','energy_costs','thai_economy','global_economy','policy_announcements') GROUP BY a.publisher,year")],'runs':[dict(r) for r in c.execute('SELECT * FROM runs ORDER BY id DESC LIMIT 30')]},ensure_ascii=False,indent=2))
  else:
   sources=json.loads(Path(args.sources).read_text())
   while True:

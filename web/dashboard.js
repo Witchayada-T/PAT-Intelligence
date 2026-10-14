@@ -9,6 +9,7 @@ function formField(form,labelText,type='text'){
  const label=node('label',labelText),input=node(type==='textarea'?'textarea':'input');input.type=type==='textarea'?'text':type;input.id='dashboard-'+crypto.randomUUID();label.htmlFor=input.id;if(type==='textarea')input.rows=3;form.append(label,input);return input
 }
 function dashboardLink(item,label){const a=node('a',label||item.title);a.href=item.url;a.target='_blank';a.rel='noopener noreferrer';return a}
+function groupPressures(items){const groups=new Map();for(const item of items){const key=[item.direction,item.severity,item.timeframe,item.confidence,item.rationale,item.estimated].join('|');if(!groups.has(key))groups.set(key,{...item,stories:[]});groups.get(key).stories.push(item)}return [...groups.values()]}
 
 async function loadExecutive(){
  const period=$('dashboard-period').value,port=$('dashboard-port').value;$('executive-status').textContent='กำลังโหลดข้อมูลที่ตรวจทานแล้ว…';
@@ -22,7 +23,7 @@ async function loadExecutive(){
    const positives=panel.pressures.filter(x=>x.direction==='positive'),negatives=panel.pressures.filter(x=>x.direction==='negative'),mixed=panel.pressures.filter(x=>!['positive','negative'].includes(x.direction));
    for(const [label,items,kind] of [['แรงส่งเชิงบวก',positives,'positive'],['แรงกดดันเชิงลบ',negatives,'negative'],['ประเด็นผสม / ยังไม่แน่ชัด',mixed,'mixed']]){
     if(!items.length)continue;const group=node('div',undefined,'pressure-group '+kind);group.append(node('strong',label));
-    for(const item of items){const row=node('div',undefined,'pressure-row');const basis=item.estimated?'ประมาณการจากข่าว · ยังไม่ใช่ผลจริง':'ตรวจโดย '+item.reviewer;row.append(dashboardLink(item),node('p',item.rationale),node('small','ทิศทาง '+directionText[item.direction]+' · ระดับ '+severityText[item.severity]+' · '+timeframeText[item.timeframe]+' · ความมั่นใจ '+confidenceText[item.confidence]+' · '+basis));group.append(row)}card.append(group)
+    for(const item of groupPressures(items)){const row=node('div',undefined,'pressure-row');const basis=item.estimated?'ประมาณการจากข่าว · ยังไม่ใช่ผลจริง':'ตรวจโดย '+item.reviewer;row.append(node('p',item.rationale),node('small','ทิศทาง '+directionText[item.direction]+' · ระดับ '+severityText[item.severity]+' · '+timeframeText[item.timeframe]+' · ความมั่นใจ '+confidenceText[item.confidence]+' · '+basis));const evidence=node('details');evidence.append(node('summary','ข่าวประกอบ '+item.stories.length+' รายการ'));for(const story of item.stories){const line=node('p');line.append(dashboardLink(story));evidence.append(line)}row.append(evidence);group.append(row)}card.append(group)
    }
    if(!panel.pressures.length)card.append(node('p','ยังไม่มีหลักฐานเพียงพอสำหรับประมาณการในมิตินี้','empty-compact'));
    const evidence=node('details');evidence.append(node('summary','ดูหลักฐานที่เกี่ยวข้อง '+panel.evidence_count+' รายการ'));for(const source of panel.sources){const line=node('p');line.append(dashboardLink(source,source.publisher+' · '+source.title));evidence.append(line)}if(!panel.sources.length)evidence.append(node('p','ยังไม่มีหลักฐานในช่วงที่เลือก','meta'));card.append(evidence);$('exposure-grid').append(card)

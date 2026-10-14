@@ -30,7 +30,7 @@ type app struct {
 	shutdown     chan struct{}
 }
 
-const appVersion = "2026.10.14.6"
+const appVersion = "2026.10.14.7"
 
 func (a *app) command(args ...string) ([]byte, error) {
 	if a.runner != nil {
@@ -499,14 +499,6 @@ func (a *app) handler() http.Handler {
 			w.Header().Set("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'")
 		}
 		http.ServeFile(w, r, filepath.Join(a.root, "docs", name))
-	})
-	mux.HandleFunc("/api/guide", func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != "GET" {
-			respond(w, 405, map[string]string{"error": "Method not allowed"})
-			return
-		}
-		w.Header().Set("Content-Disposition", "attachment; filename=PAT-OpenAI-Guide.pdf")
-		http.ServeFile(w, r, filepath.Join(a.root, "docs", "PAT-OpenAI-Registration-and-Connection-Guide.pdf"))
 	})
 	mux.HandleFunc("/api/shutdown", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "POST" || r.Header.Get("X-PAT-Request") != "local" || !localRequest(r) {
