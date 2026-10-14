@@ -2,6 +2,7 @@
 const directionText={positive:'บวก',negative:'ลบ',mixed:'ทั้งบวกและลบ',uncertain:'ยังไม่ทราบ'};
 const confidenceText={high:'สูง',medium:'ปานกลาง',low:'ต่ำ'};
 const timeframeText={immediate:'ภายใน 1 เดือน',medium:'3–12 เดือน',long:'1–3 ปี',unknown:'ยังไม่ทราบ'};
+const severityText={high:'สูง',medium:'ปานกลาง',low:'ต่ำ',not_assessed:'ยังไม่ระบุ'};
 const actionStatusText={assigned:'มอบหมายแล้ว',in_progress:'กำลังดำเนินการ',awaiting_review:'รอตรวจรับ',completed:'เสร็จสมบูรณ์',cancelled:'ยกเลิก'};
 
 function formField(form,labelText,type='text'){
@@ -17,13 +18,13 @@ async function loadExecutive(){
   $('exposure-grid').replaceChildren();
   for(const panel of brief.dimensions){
    const card=node('article',undefined,'exposure-card');card.dataset.dimension=panel.id;
-   const head=node('div',undefined,'exposure-head');head.append(node('span',panel.label,'exposure-label'),node('span',panel.pressures.length?'ตรวจทานแล้ว':'รอการประเมิน','review-state'));card.append(head,node('h3',panel.assessment));
+   const hasReviewed=panel.pressures.some(x=>!x.estimated),hasEstimate=panel.pressures.some(x=>x.estimated);const head=node('div',undefined,'exposure-head');head.append(node('span',panel.label,'exposure-label'),node('span',hasReviewed?'ตรวจทานแล้ว':hasEstimate?'ประมาณการเบื้องต้น':'หลักฐานไม่พอ','review-state'));card.append(head,node('h3',panel.assessment));
    const positives=panel.pressures.filter(x=>x.direction==='positive'),negatives=panel.pressures.filter(x=>x.direction==='negative'),mixed=panel.pressures.filter(x=>!['positive','negative'].includes(x.direction));
    for(const [label,items,kind] of [['แรงส่งเชิงบวก',positives,'positive'],['แรงกดดันเชิงลบ',negatives,'negative'],['ประเด็นผสม / ยังไม่แน่ชัด',mixed,'mixed']]){
     if(!items.length)continue;const group=node('div',undefined,'pressure-group '+kind);group.append(node('strong',label));
-    for(const item of items){const row=node('div',undefined,'pressure-row');row.append(dashboardLink(item),node('p',item.rationale),node('small','ทิศทาง '+directionText[item.direction]+' · ความรุนแรงยังไม่ระบุ · '+timeframeText[item.timeframe]+' · ความมั่นใจ '+confidenceText[item.confidence]+' · ตรวจโดย '+item.reviewer));group.append(row)}card.append(group)
+    for(const item of items){const row=node('div',undefined,'pressure-row');const basis=item.estimated?'ประมาณการจากข่าว · ยังไม่ใช่ผลจริง':'ตรวจโดย '+item.reviewer;row.append(dashboardLink(item),node('p',item.rationale),node('small','ทิศทาง '+directionText[item.direction]+' · ระดับ '+severityText[item.severity]+' · '+timeframeText[item.timeframe]+' · ความมั่นใจ '+confidenceText[item.confidence]+' · '+basis));group.append(row)}card.append(group)
    }
-   if(!panel.pressures.length)card.append(node('p','ยังไม่มีข้อสรุปที่ผ่านการอนุมัติ แสดงหลักฐาน '+panel.evidence_count+' รายการเพื่อรอตรวจทาน','empty-compact'));
+   if(!panel.pressures.length)card.append(node('p','ยังไม่มีหลักฐานเพียงพอสำหรับประมาณการในมิตินี้','empty-compact'));
    const evidence=node('details');evidence.append(node('summary','ดูหลักฐานที่เกี่ยวข้อง '+panel.evidence_count+' รายการ'));for(const source of panel.sources){const line=node('p');line.append(dashboardLink(source,source.publisher+' · '+source.title));evidence.append(line)}if(!panel.sources.length)evidence.append(node('p','ยังไม่มีหลักฐานในช่วงที่เลือก','meta'));card.append(evidence);$('exposure-grid').append(card)
   }
   $('priority-issues').replaceChildren();

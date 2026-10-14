@@ -120,6 +120,17 @@
     "access_method": "เว็บไซต์อ้างอิง / ช่องทางข้อมูลตามสิทธิใช้งาน"
   },
   {
+    "name": "PAT Annual Report 2025",
+    "website_url": "http://www.web.port.co.th/annualreport/en/2025/index.html",
+    "purpose": "บริบทโครงสร้างบริการและผลการดำเนินงานระดับองค์กร ไม่ใช้แทนข้อมูลแยกรายได้ ต้นทุน หรือปริมาณสินค้า",
+    "tier": "ทางการ",
+    "access_method": "รายงานประจำปีสาธารณะ · ใช้เป็นแหล่งอ้างอิงเท่านั้น",
+    "kind": "reference",
+    "enabled": false,
+    "pages_enabled": false,
+    "priority": 8
+  },
+  {
     "name": "Global Times",
     "priority": 8,
     "enabled": false,

@@ -11,7 +11,7 @@ Use only **[downloads/PAT-Intelligence-Windows.zip](downloads/PAT-Intelligence-W
 3. Double-click `pat-intelligence.exe`.
 4. The dashboard opens automatically. No terminal, Docker, Ubuntu, account, password, or admin setup is required.
 
-The app runs only while `pat-intelligence.exe` is open. Each computer keeps its own data in `C:\PAT\data`. To stop the app, use **ปิดโปรแกรม → ปิดโปรแกรม PAT**. Version: `2026.10.14.4`.
+The app runs only while `pat-intelligence.exe` is open. Each computer keeps its own data in `C:\PAT\data`. To stop the app, use **ปิดโปรแกรม → ปิดโปรแกรม PAT**. Version: `2026.10.14.5`.
 
 For Excel/PDF import, run `Install-Import-Tools.bat` once. If news collection has a problem, run `Check-Collector.bat`; its result is saved to `data\collector-check.json`.
 
@@ -24,7 +24,9 @@ For Excel/PDF import, run `Install-Import-Tools.bat` once. If news collection ha
 5. Open **สรุปข่าวประจำวัน**, choose the date and either **ข่าวที่เกี่ยวข้องกับ กทท.** or **ข่าวเศรษฐกิจไทยและโลก · ทุกอุตสาหกรรม**, then press **1. สร้าง Master Prompt**. Both outputs are concise management-level executive briefs built from stored evidence without calling AI or using tokens.
 6. Copy the prompt to an approved AI, or connect an API later. Any AI result remains a draft until a person reviews it.
 
-Collection, cataloging, search, imports, and Master Prompt generation use no AI tokens. Tokens are used only when a user explicitly requests GPT analysis through a configured API. ChatGPT subscriptions and OpenAI API billing are separate.
+The executive dashboard also shows qualitative estimated direction, severity, horizon, and confidence from stored news when no reviewed assessment exists. It never invents baht, TEU, or exact performance figures; the PAT annual report is organizational context only.
+
+Collection, cataloging, search, imports, dashboard estimates, and Master Prompt generation use no AI tokens. Tokens are used only when a user explicitly requests GPT analysis through a configured API. ChatGPT subscriptions and OpenAI API billing are separate.
 
 ## Data and updates
 
