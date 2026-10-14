@@ -35,7 +35,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
 </aside>
 <main>
 <header class="hero">
-  <p class="eyebrow">คู่มือแอปปัจจุบัน · เวอร์ชัน 2026.10.14.2 · 14 ตุลาคม 2569</p>
+  <p class="eyebrow">คู่มือแอปปัจจุบัน · เวอร์ชัน 2026.10.14.3 · 14 ตุลาคม 2569</p>
   <h1>เริ่มใช้ PAT Intelligence</h1>
   <p>ตั้งแต่เปิดโปรแกรม ไปจนถึงอ่านข่าว วิเคราะห์ผลกระทบ และอนุมัติข้อมูล โดยใช้แอป Windows ในเครื่องเดียว</p>
   <div class="actions">
@@ -69,14 +69,14 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
 
 <section id="daily">
   <div class="section-head"><span class="number">3</span><h2>เปิดใช้ในแต่ละวัน</h2></div>
-  <div class="flow" aria-label="ขั้นตอนใช้งานประจำวัน"><span>ดับเบิลคลิก<br><b>pat-intelligence.exe</b></span><b>→</b><span>เบราว์เซอร์<br>เปิดอัตโนมัติ</span><b>→</b><span>เปิดแดชบอร์ด<br>ได้ทันที</span><b>→</b><span>อ่านแดชบอร์ด<br>และข่าว</span></div>
+  <div class="flow" aria-label="ขั้นตอนใช้งานประจำวัน"><span>1. เปิด<br><b>pat-intelligence.exe</b></span><b>→</b><span>2. ตรวจข่าว<br>และเลือกแค็ตตาล็อก</span><b>→</b><span>3. สร้าง<br>Master Prompt</span></div>
   <table class="file-table"><thead><tr><th>ไฟล์</th><th>ใช้เมื่อใด</th></tr></thead><tbody>
     <tr><td><code>pat-intelligence.exe</code></td><td>เปิดแอปและเบราว์เซอร์ การดับเบิลคลิกซ้ำจะเปิดหน้าเว็บของโปรแกรมที่ทำงานอยู่</td></tr>
     <tr><td>ปุ่ม <b>ปิดโปรแกรม PAT</b></td><td>เปิดเมนู <b>ปิดโปรแกรม</b> แล้วใช้ปุ่มนี้ ก่อนสำรองข้อมูลหรือปิดเครื่อง</td></tr>
     <tr><td><code>Check-Collector.bat</code></td><td>ตรวจสอบว่าตัวรวบรวมข่าวทำงานหรือไม่</td></tr>
     <tr><td><code>Update-PAT.bat</code></td><td>อัปเดตโปรแกรมโดยรักษาข้อมูลเดิม หลังปิด PAT Intelligence</td></tr>
   </tbody></table>
-  <p class="lead">การรวบรวมข่าวตามรอบทำงานเมื่อแอปเปิดอยู่เท่านั้น ปิดแอปหรือปิดคอมพิวเตอร์แล้วงานจะหยุด และกลับมาทำต่อเมื่อเปิดครั้งถัดไป</p>
+  <p class="lead">Python ตรวจข่าวที่ถึงรอบเมื่อเปิดแอป และตรวจทุก 30 นาทีขณะแอปทำงาน กด “ตรวจข่าวใหม่ด้วย Python” ได้ทันที แผงเรือขนส่งจะแสดงแหล่งข่าวที่กำลังตรวจ จำนวนที่เสร็จ และเปอร์เซ็นต์ หากอินเทอร์เน็ตกลับมาระหว่างเปิดหน้าเว็บ ระบบจะลองใหม่อัตโนมัติ การรวบรวมไม่เรียก AI หรือใช้โทเคน</p>
 </section>
 
 <section id="dashboard">
@@ -84,9 +84,9 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
   <div class="card-grid">
     <article class="card menu-card"><span class="menu-icon">01</span><h3>ภาพรวมผู้บริหาร</h3><p>เริ่มจากรายได้ ต้นทุน ปริมาณสินค้า และชื่อเสียง พร้อมหลักฐานและวันที่ตรวจทาน</p></article>
     <article class="card menu-card"><span class="menu-icon">02</span><h3>โต๊ะนักวิเคราะห์</h3><p>ดูข่าวรอตรวจ ประเด็นเร่งด่วน และสถานะงานที่ต้องตัดสินใจ</p></article>
-    <article class="card menu-card"><span class="menu-icon">03</span><h3>ข่าวที่เกี่ยวข้อง</h3><p>ค้นข่าวตามคำสำคัญ เปิดต้นฉบับ และเลือกข่าวไปวิเคราะห์ โดยภาษาไทยแสดงก่อน</p></article>
+    <article class="card menu-card"><span class="menu-icon">03</span><h3>แค็ตตาล็อกข่าว</h3><p>มี 5 กลุ่ม: กทท./เดินเรือ/โลจิสติกส์, พลังงาน/ต้นทุน, เศรษฐกิจไทย, เศรษฐกิจโลก และประกาศ/นโยบายภาครัฐ ระบบตัดกีฬา เกม และบันเทิงออก</p></article>
     <article class="card menu-card"><span class="menu-icon">04</span><h3>ตลาดและค่าระวาง</h3><p>แสดงการ์ดเฉพาะค่าตัวเลขที่ระบบดึงได้จริง ส่วน SCFI และแหล่งที่ยังดึงค่าไม่ได้จะไม่สร้างการ์ดเปล่า แต่คงเป็นลิงก์ใต้หัวข้อ “เว็บไซต์ข้อมูลตลาดเพิ่มเติม” ให้เปิดดูต้นทางเอง</p></article>
-    <article class="card menu-card"><span class="menu-icon">05</span><h3>ถามผู้ช่วย PAT</h3><p>เลือกหลักฐาน แล้วถามผลที่อาจเกิดกับ กทท. คำตอบเป็นฉบับร่างที่ต้องตรวจทาน</p></article>
+    <article class="card menu-card"><span class="menu-icon">05</span><h3>สรุปข่าวประจำวัน</h3><p>เลือกวันแล้วกด “1. สร้าง Master Prompt” ค่าเริ่มต้นรวมทั้ง 5 แค็ตตาล็อก ก่อนไปใช้กับ AI ที่ได้รับอนุมัติ การสร้าง Prompt เองไม่ใช้โทเคน</p></article>
     <article class="card menu-card"><span class="menu-icon">06</span><h3>การดำเนินการ</h3><p>มอบหมายเจ้าของ กำหนดวันครบกำหนด บันทึกหลักฐาน และยืนยันงานที่เสร็จ</p></article>
   </div>
 </section>
@@ -101,7 +101,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
 <section id="ai">
   <div class="section-head"><span class="number">6</span><h2>AI และโทเคนแบบเข้าใจง่าย</h2></div>
   <div class="path-grid">
-    <article class="path"><span class="role">ไม่ใช้โทเคน</span><h3>รวบรวมและค้นข่าว</h3><p>การดึงข่าวด้วย Python การค้นข่าวที่เก็บไว้ การเปิดลิงก์ และการนำเข้าข้อมูลด้วยตนเองไม่เรียก GPT</p></article>
+    <article class="path"><span class="role">ไม่ใช้โทเคน</span><h3>รวบรวม จัดแค็ตตาล็อก ค้นข่าว และสร้าง Prompt</h3><p>การดึงข่าวด้วย Python การจัดหมวด ค้นข่าว เปิดลิงก์ นำเข้าข้อมูล และสร้าง Master Prompt ไม่เรียก GPT</p></article>
     <article class="path emphasis"><span class="role">ใช้โทเคน</span><h3>กดขอให้ GPT วิเคราะห์</h3><p>ระบบเรียก API เมื่อผู้ใช้กดวิเคราะห์ สร้างรายงาน หรือถามผู้ช่วยผ่าน API เท่านั้น</p></article>
   </div>
   <div class="callout warning"><strong>ChatGPT subscription ไม่ใช่ API billing</strong><p>เมื่อต้องการเชื่อมอัตโนมัติ ผู้รับผิดชอบ API ต้องมี OpenAI API project และเก็บ <code>PAT_GPT_API_KEY</code> ใน Windows Environment Variables ห้ามใส่คีย์ในหน้าเว็บหรือ GitHub</p></div>
@@ -113,7 +113,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
     <article class="trouble"><h3>ดับเบิลคลิกแล้วไม่เปิด</h3><p>ตรวจว่า Windows Python 3.11+ ใช้งานได้ แล้วเปิด <code>data\startup-error.html</code> หรือ <code>data\pat-intelligence.log</code> เพื่ออ่านสาเหตุ</p></article>
     <article class="trouble"><h3>ขึ้นว่าเชื่อมต่อโปรแกรม PAT ไม่ได้</h3><p>ดับเบิลคลิก <code>pat-intelligence.exe</code> อีกครั้ง หากยังไม่ได้ ให้ตรวจไฟล์บันทึกด้านบนและตรวจว่าพอร์ต 8080 ไม่ถูกโปรแกรมอื่นใช้</p></article>
     <article class="trouble"><h3>ข่าวไม่อัปเดต</h3><p>เปิด <code>Check-Collector.bat</code> แล้วดูผลใน <code>data\collector-check.json</code> ความล้มเหลวของบางแหล่งไม่ลบข่าวเดิม</p></article>
-    <article class="trouble"><h3>ยังเห็นหน้า Admin หรือการ์ดตลาดรุ่นเก่า</h3><p>ปิดหน้าต่างโปรแกรมเดิม แตก ZIP ล่าสุดทับไฟล์โปรแกรม แล้วเปิด <code>pat-intelligence.exe</code> ใหม่ แอปปัจจุบันล้างแคชหน้าเก่าและพยายามหยุดโปรแกรมรุ่นเดิมให้อัตโนมัติ ตรวจเลขเวอร์ชันที่ท้ายหน้าให้เป็น <code>2026.10.14.2</code></p></article>
+    <article class="trouble"><h3>ยังเห็นหน้า Admin หรือเมนูข่าวรุ่นเก่า</h3><p>ปิดโปรแกรมเดิม แตก ZIP ล่าสุดทับไฟล์โปรแกรม แล้วเปิด <code>pat-intelligence.exe</code> ใหม่ ตรวจเลขเวอร์ชันที่ท้ายหน้าให้เป็น <code>2026.10.14.3</code></p></article>
   </div>
   <h3>คำถามที่พบบ่อย</h3>
   <details><summary>ต้องเปิด Ubuntu หรือ Docker หรือไม่?</summary><p>ไม่ต้อง แอป Windows ใช้ไฟล์ Go executable และ Windows Python โดยตรง</p></details>

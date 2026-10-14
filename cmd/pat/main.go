@@ -25,10 +25,12 @@ type app struct {
 	mu           sync.Mutex
 	busy         bool
 	last         string
+	jobKind      string
+	jobStarted   time.Time
 	shutdown     chan struct{}
 }
 
-const appVersion = "2026.10.14.2"
+const appVersion = "2026.10.14.3"
 
 func (a *app) command(args ...string) ([]byte, error) {
 	if a.runner != nil {
@@ -98,9 +100,13 @@ func (a *app) handler() http.Handler {
 			return
 		}
 		a.mu.Lock()
-		busy, last := a.busy, a.last
+		busy, last, jobKind, jobStarted := a.busy, a.last, a.jobKind, a.jobStarted
 		a.mu.Unlock()
-		respond(w, 200, map[string]any{"collection": json.RawMessage(out), "sources": json.RawMessage(sources), "busy": busy, "last_job": last})
+		started := ""
+		if !jobStarted.IsZero() {
+			started = jobStarted.UTC().Format(time.RFC3339Nano)
+		}
+		respond(w, 200, map[string]any{"collection": json.RawMessage(out), "sources": json.RawMessage(sources), "busy": busy, "last_job": last, "job_kind": jobKind, "job_started_at": started})
 	})
 	mux.HandleFunc("/api/brief", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "GET" {
@@ -343,8 +349,10 @@ func (a *app) handler() http.Handler {
 			return
 		}
 		a.busy = true
+		a.jobKind = "analysis"
+		a.jobStarted = time.Now()
 		a.mu.Unlock()
-		defer func() { a.mu.Lock(); a.busy = false; a.mu.Unlock() }()
+		defer func() { a.mu.Lock(); a.busy = false; a.jobKind = ""; a.mu.Unlock() }()
 		r.Body = http.MaxBytesReader(w, r.Body, 100000)
 		var req map[string]any
 		if err := json.NewDecoder(r.Body).Decode(&req); err != nil || req == nil {
@@ -370,15 +378,15 @@ func (a *app) handler() http.Handler {
 		if page == "" {
 			page = "1"
 		}
-		scope := r.URL.Query().Get("scope")
-		if scope == "" {
-			scope = "relevant"
+		catalog := r.URL.Query().Get("catalog")
+		if catalog == "" {
+			catalog = "pat_maritime_logistics"
 		}
-		if scope != "relevant" && scope != "general" && scope != "all" && scope != "maritime" {
-			respond(w, 400, map[string]string{"error": "Invalid news scope"})
+		if catalog != "pat_maritime_logistics" && catalog != "energy_costs" && catalog != "thai_economy" && catalog != "global_economy" && catalog != "policy_announcements" && catalog != "all" {
+			respond(w, 400, map[string]string{"error": "Invalid news catalog"})
 			return
 		}
-		out, err := a.command("list", "--query", r.URL.Query().Get("q"), "--page", page, "--scope", scope)
+		out, err := a.command("list", "--query", r.URL.Query().Get("q"), "--page", page, "--catalog", catalog)
 		if err != nil {
 			respond(w, 500, map[string]string{"error": err.Error()})
 			return
@@ -396,6 +404,10 @@ func (a *app) handler() http.Handler {
 			http.Error(w, "Invalid request", 403)
 			return
 		}
+		jobKind := r.URL.Query().Get("kind")
+		if jobKind == "" {
+			jobKind = "collect"
+		}
 		a.mu.Lock()
 		if a.busy {
 			a.mu.Unlock()
@@ -403,6 +415,8 @@ func (a *app) handler() http.Handler {
 			return
 		}
 		a.busy = true
+		a.jobKind = jobKind
+		a.jobStarted = time.Now()
 		a.mu.Unlock()
 		args := []string{"collect"}
 		if r.URL.Query().Get("kind") == "economy" {
@@ -418,6 +432,7 @@ func (a *app) handler() http.Handler {
 			if err != nil {
 				a.mu.Lock()
 				a.busy = false
+				a.jobKind = ""
 				a.mu.Unlock()
 				respond(w, 500, map[string]string{"error": err.Error()})
 				return
@@ -432,6 +447,7 @@ func (a *app) handler() http.Handler {
 				os.Remove(f.Name())
 				a.mu.Lock()
 				a.busy = false
+				a.jobKind = ""
 				a.mu.Unlock()
 				respond(w, 400, map[string]string{"error": "Invalid archive or file larger than 10 MB"})
 				return
@@ -447,6 +463,7 @@ func (a *app) handler() http.Handler {
 			a.mu.Lock()
 			defer a.mu.Unlock()
 			a.busy = false
+			a.jobKind = ""
 			if err != nil {
 				a.last = "Failed: " + err.Error() + "\n" + string(out)
 			} else {
@@ -523,12 +540,15 @@ func (a *app) scheduledCollection() {
 		return
 	}
 	a.busy = true
+	a.jobKind = "collect"
+	a.jobStarted = time.Now()
 	a.mu.Unlock()
 	dueData, dueError := a.command("monitor-due")
 	var due struct{ Modules []string }
 	if dueError != nil || json.Unmarshal(dueData, &due) != nil || len(due.Modules) == 0 {
 		a.mu.Lock()
 		a.busy = false
+		a.jobKind = ""
 		a.mu.Unlock()
 		return
 	}
@@ -542,6 +562,7 @@ func (a *app) scheduledCollection() {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	a.busy = false
+	a.jobKind = ""
 	if err != nil {
 		a.last = "Failed: " + err.Error() + "\n" + string(out)
 	} else {

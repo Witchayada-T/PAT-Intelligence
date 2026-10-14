@@ -22,6 +22,9 @@ class CollectorTests(unittest.TestCase):
   self.assertEqual(screen('Thai export tariffs')[0],'industry_candidate')
   self.assertEqual(screen('Sport results')[0],'general')
   self.assertEqual(screen(self.item['title'])[0],'direct')
+ def test_excluded_topics_are_not_stored(self):
+  self.assertEqual(store(self.c,dict(self.item,url='https://example.org/sport',title='Football sports results')),'excluded')
+  self.assertEqual(self.c.execute("SELECT count(*) FROM articles WHERE url='https://example.org/sport'").fetchone()[0],0)
  def test_feed_and_import_resume(self):
   source=dict(name='Fixture',rights_basis='Test',feed_url='https://example.org/feed')
   body=b'<rss><channel><item><title>Thai shipping</title><link>https://example.org/1</link><pubDate>Wed, 01 Jan 2025 00:00:00 GMT</pubDate></item></channel></rss>'

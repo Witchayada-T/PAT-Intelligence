@@ -17,7 +17,7 @@ from pathlib import Path
 
 START = '2015-01-01'
 USER_AGENT = 'PATIntelligenceCollector/0.1'
-from .screening import screen, VERSION
+from .screening import excluded,screen,VERSION
 
 def now():
  return dt.datetime.now(dt.timezone.utc).isoformat()
@@ -66,9 +66,12 @@ def store(c, item):
  if not START <= published[:10] <= now()[:10]: return 'outside_window'
  title, excerpt = item['title'], item.get('excerpt','')
  if not isinstance(title,str) or not isinstance(excerpt,str): raise ValueError('Text fields must be strings')
+ previous = c.execute('SELECT id,content_hash FROM articles WHERE url=?',(u,)).fetchone()
+ if excluded(title+' '+excerpt):
+  if previous:c.execute('INSERT OR REPLACE INTO article_catalog VALUES(?,?)',(previous['id'],'excluded'))
+  return 'excluded'
  classification, reasons = screen(title+' '+excerpt)
  digest = hashlib.sha256((title+'\n'+excerpt).encode()).hexdigest()
- previous = c.execute('SELECT id,content_hash FROM articles WHERE url=?',(u,)).fetchone()
  if previous and previous['content_hash'] == digest: return 'duplicate'
  values = (u,item['publisher'],title,excerpt,published,now(),item.get('language') or ('th' if re.search('[\u0e00-\u0e7f]',title+excerpt) else 'und'),item['rights_basis'],item['provenance'],classification,json.dumps(reasons,ensure_ascii=False),digest)
  c.execute('''INSERT INTO articles(url,publisher,title,excerpt,published_at,retrieved_at,language,rights_basis,provenance,screening,reasons,content_hash) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(url) DO UPDATE SET title=excluded.title,excerpt=excluded.excerpt,retrieved_at=excluded.retrieved_at,screening=excluded.screening,reasons=excluded.reasons,content_hash=excluded.content_hash''',values)
@@ -173,7 +176,7 @@ def main():
  sub=commands.add_parser('enqueue');sub.add_argument('file');sub.add_argument('--sources',default='config/sources.json')
  sub=commands.add_parser('crawl');sub.add_argument('--sources',default='config/sources.json');sub.add_argument('--limit',type=int,default=20)
  sub=commands.add_parser('search');sub.add_argument('query');sub.add_argument('--limit',type=int,default=50)
- sub=commands.add_parser('list');sub.add_argument('--query',default='');sub.add_argument('--page',type=int,default=1);sub.add_argument('--scope',choices=['relevant','general','maritime','all'],default='relevant')
+ sub=commands.add_parser('list');sub.add_argument('--query',default='');sub.add_argument('--page',type=int,default=1);sub.add_argument('--catalog',choices=['pat_maritime_logistics','energy_costs','thai_economy','global_economy','policy_announcements','all'],default='pat_maritime_logistics')
  sub=commands.add_parser('brief');sub.add_argument('--day');sub.add_argument('--period',choices=['active','24h','7d','30d','year'],default='active');sub.add_argument('--port',choices=['all','laem_chabang','bangkok','regional'],default='all')
  sub=commands.add_parser('auth');sub.add_argument('--input',required=True)
  sub=commands.add_parser('assistant');sub.add_argument('--input',required=True)
@@ -239,11 +242,12 @@ def main():
    print(json.dumps(result,ensure_ascii=False))
   except (ValueError,KeyError,TypeError) as e:print(str(e),file=__import__('sys').stderr);raise SystemExit(1)
  elif args.command=='assistant':
-  from .assistant import prepare,ask,save,history,settings,configure,review,approved
+  from .assistant import prepare,ask,save,history,settings,configure,review,approved,daily_prompt
   request=json.loads(Path(args.input).read_text(encoding='utf-8'))
   try:
    action=request.get('action','history')
    if action=='prepare':result=prepare(c,request)
+   elif action=='daily_prompt':result=daily_prompt(c,request)
    elif action=='ask':result=dict(id=ask(c,request))
    elif action=='import':result=dict(id=save(c,request['packet_id'],request['payload'],'Manual ChatGPT / user supplied',request.get('_user_id',0)))
    elif action=='approved':result=dict(items=approved(c))
@@ -296,13 +300,21 @@ def main():
   print(json.dumps(daily(c,args.day,args.period,args.port),ensure_ascii=False))
  elif args.command=='list':
   term='%'+args.query+'%';page=max(1,args.page)
-  predicate={'relevant':"screening IN ('direct','industry_candidate')",'general':"screening='general'",'maritime':"screening!='general' AND (screening='direct' OR reasons LIKE '%การเดินเรือ%' OR reasons LIKE '%ค่าระวาง%' OR reasons LIKE '%ท่าเรือ%' OR reasons LIKE '%เส้นทางเดินเรือ%')",'all':'1=1'}[args.scope]
-  where='('+predicate+') AND (title LIKE ? OR excerpt LIKE ?)'
-  total=c.execute('SELECT count(*) FROM articles WHERE '+where,(term,term)).fetchone()[0]
-  rows=c.execute('SELECT * FROM articles WHERE '+where+' ORDER BY (language="th") DESC,published_at DESC LIMIT 20 OFFSET ?',(term,term,(page-1)*20))
-  print(json.dumps(dict(items=[dict(r) for r in rows],total=total,page=page,page_size=20),ensure_ascii=False))
+  from .economy import CATALOGS
+  visible=tuple(CATALOGS)
+  if args.catalog=='all':
+   placeholders=','.join('?' for _ in visible);predicate='ac.catalog IN ('+placeholders+')';catalog_params=list(visible)
+  else:predicate='ac.catalog=?';catalog_params=[args.catalog]
+  where='('+predicate+') AND (a.title LIKE ? OR a.excerpt LIKE ?)'
+  params=catalog_params+[term,term]
+  total=c.execute('SELECT count(*) FROM articles a JOIN article_catalog ac ON ac.article_id=a.id WHERE '+where,params).fetchone()[0]
+  rows=c.execute('SELECT a.*,ac.catalog FROM articles a JOIN article_catalog ac ON ac.article_id=a.id WHERE '+where+' ORDER BY (a.language="th") DESC,a.published_at DESC LIMIT 20 OFFSET ?',params+[(page-1)*20])
+  items=[]
+  for row in rows:
+   item=dict(row);item['catalog_label']=CATALOGS[item['catalog']];items.append(item)
+  print(json.dumps(dict(items=items,total=total,page=page,page_size=20,catalog=args.catalog,catalogs=CATALOGS),ensure_ascii=False))
  elif args.command=='search':
-  rows=c.execute('SELECT * FROM articles WHERE title LIKE ? OR excerpt LIKE ? ORDER BY (language="th") DESC,published_at DESC LIMIT ?',('%'+args.query+'%','%'+args.query+'%',min(500,max(1,args.limit))))
+  rows=c.execute("SELECT a.* FROM articles a JOIN article_catalog ac ON ac.article_id=a.id WHERE ac.catalog!='excluded' AND (a.title LIKE ? OR a.excerpt LIKE ?) ORDER BY (a.language='th') DESC,a.published_at DESC LIMIT ?",('%'+args.query+'%','%'+args.query+'%',min(500,max(1,args.limit))))
   print(json.dumps([dict(r) for r in rows],ensure_ascii=False,indent=2))
  elif args.command=='usage':
   from .analysis import usage
@@ -311,14 +323,17 @@ def main():
   from .economy import due
   print(json.dumps(due(c)))
  elif args.command=='status':
-  print(json.dumps({'coverage_is_complete':False,'observed_records_by_publisher_year':[dict(r) for r in c.execute('SELECT publisher,substr(published_at,1,4) year,count(*) records FROM articles GROUP BY publisher,year')],'runs':[dict(r) for r in c.execute('SELECT * FROM runs ORDER BY id DESC LIMIT 30')]},ensure_ascii=False,indent=2))
+  latest=c.execute("SELECT a.publisher,a.title,a.published_at,a.retrieved_at,a.url FROM articles a JOIN article_catalog ac ON ac.article_id=a.id WHERE ac.catalog IN ('pat_maritime_logistics','energy_costs','thai_economy','global_economy','policy_announcements') ORDER BY a.published_at DESC LIMIT 1").fetchone()
+  successful=c.execute("SELECT source,finished_at,detail FROM runs WHERE status='success' ORDER BY id DESC LIMIT 1").fetchone()
+  print(json.dumps({'coverage_is_complete':False,'collector_method':'Python HTTP collection from permitted RSS, news sitemaps and configured public pages','collection_uses_ai':False,'latest_article':dict(latest) if latest else None,'last_successful_collection':dict(successful) if successful else None,'observed_records_by_publisher_year':[dict(r) for r in c.execute("SELECT a.publisher,substr(a.published_at,1,4) year,count(*) records FROM articles a JOIN article_catalog ac ON ac.article_id=a.id WHERE ac.catalog IN ('pat_maritime_logistics','energy_costs','thai_economy','global_economy','policy_announcements') GROUP BY a.publisher,year")],'runs':[dict(r) for r in c.execute('SELECT * FROM runs ORDER BY id DESC LIMIT 30')]},ensure_ascii=False,indent=2))
  else:
   sources=json.loads(Path(args.sources).read_text())
   while True:
    failed=collect(c,sources)
-   from .economy import mark_collection
-   mark_collection(c,args.modules.split(','))
-   if args.command=='collect': raise SystemExit(1 if failed else 0)
+   if not failed:
+    from .economy import mark_collection
+    mark_collection(c,args.modules.split(','))
+   if args.command=='collect':raise SystemExit(1 if failed else 0)
    time.sleep(1800)
 
 if __name__=='__main__': main()

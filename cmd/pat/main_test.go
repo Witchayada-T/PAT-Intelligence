@@ -49,6 +49,47 @@ func TestLocalhostAllowedOnAnyLocalPort(t *testing.T) {
 	}
 }
 
+func TestArticlesUseCatalogFilter(t *testing.T) {
+	var got []string
+	a := &app{runner: func(args ...string) ([]byte, error) {
+		got = append([]string(nil), args...)
+		return []byte(`{"items":[],"total":0}`), nil
+	}}
+	request := httptest.NewRequest("GET", "http://localhost:8080/api/articles?catalog=energy_costs&q=brent&page=2", nil)
+	response := httptest.NewRecorder()
+	a.handler().ServeHTTP(response, request)
+	if response.Code != 200 || strings.Join(got, " ") != "list --query brent --page 2 --catalog energy_costs" {
+		t.Fatalf("catalog was not passed to Python: status=%d args=%v", response.Code, got)
+	}
+	request = httptest.NewRequest("GET", "http://localhost:8080/api/articles?catalog=entertainment", nil)
+	response = httptest.NewRecorder()
+	a.handler().ServeHTTP(response, request)
+	if response.Code != 400 {
+		t.Fatalf("invalid catalog returned %d", response.Code)
+	}
+}
+
+func TestStateReportsCollectionProgressMetadata(t *testing.T) {
+	root := t.TempDir()
+	os.MkdirAll(filepath.Join(root, "config"), 0700)
+	os.WriteFile(filepath.Join(root, "config", "sources.json"), []byte(`[]`), 0600)
+	started := time.Date(2026, 10, 14, 3, 0, 0, 0, time.UTC)
+	a := &app{root: root, busy: true, jobKind: "collect", jobStarted: started, runner: func(args ...string) ([]byte, error) {
+		return []byte(`{"runs":[],"observed_records_by_publisher_year":[]}`), nil
+	}}
+	request := httptest.NewRequest("GET", "http://localhost:8080/api/state", nil)
+	response := httptest.NewRecorder()
+	a.handler().ServeHTTP(response, request)
+	var state struct {
+		Busy         bool   `json:"busy"`
+		JobKind      string `json:"job_kind"`
+		JobStartedAt string `json:"job_started_at"`
+	}
+	if response.Code != 200 || json.Unmarshal(response.Body.Bytes(), &state) != nil || !state.Busy || state.JobKind != "collect" || state.JobStartedAt != started.Format(time.RFC3339Nano) {
+		t.Fatalf("progress metadata missing: status=%d body=%s", response.Code, response.Body.String())
+	}
+}
+
 func TestLocalModeOpensWithoutAccountSetupOrLogin(t *testing.T) {
 	a := &app{}
 	request := httptest.NewRequest("GET", "http://127.0.0.1:8080/api/auth/status", nil)

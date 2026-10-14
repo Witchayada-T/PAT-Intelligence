@@ -35,4 +35,4 @@ Startup errors open a local explanation page and are recorded in `C:\PAT\data\pa
 
 ## Scope
 
-The active release is local Windows only. The interface remains responsive for the computer's browser, but other devices do not receive a shared public URL. Previous VPS, Docker, Render, Cloudflare Tunnel and Linux launcher material is retained under `unused/` for historical reference and is not required by this release.
+The active release is local Windows only. The interface remains responsive for the computer's browser, but other devices do not receive a shared public URL. Superseded VPS, Docker, Render, Cloudflare Tunnel and Linux launcher files have been removed from the current release.

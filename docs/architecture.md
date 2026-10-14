@@ -6,4 +6,4 @@ The browser never receives publisher credentials or AI keys. Go restricts the se
 
 `pat-intelligence.exe` is the single active launcher. It finds its installation folder, checks Windows Python, starts the local Go service and opens the dashboard without account setup or sign-in. The reviewer stops the application from ปิดโปรแกรม. Scheduled collection runs only while the local application is running.
 
-Each installation has an independent SQLite database. Moving or copying program files does not merge data between computers. Updates preserve the `data` folder and source configuration. Previous public-hosting and container designs are archived under `unused/hosting/` and are outside the active release.
+Each installation has an independent SQLite database. Moving or copying program files does not merge data between computers. Updates preserve the `data` folder and source configuration. Public-hosting and container files are outside the current local Windows release.
