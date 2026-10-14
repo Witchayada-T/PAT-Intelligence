@@ -4,9 +4,9 @@ Thai-first news collection website with a Go backend and Python collector. The i
 
 ## Local Windows application — the active delivery route
 
-Download **[PAT-Intelligence-Windows.zip](downloads/PAT-Intelligence-Windows.zip)** only. Install Python 3.11+ with “Add Python to PATH”, extract into `C:\PAT`, and double-click `pat-intelligence.exe`. The browser opens the dashboard directly; there is no administrator setup, account creation, password or sign-in step. Run Install-Import-Tools.bat once only when Excel/PDF imports are needed.
+Download **[PAT-Intelligence-Windows.zip](downloads/PAT-Intelligence-Windows.zip)** only. Install Python 3.11+ with “Add Python to PATH”, extract into `C:\PAT`, and double-click `pat-intelligence.exe`. The default browser opens `http://127.0.0.1:8080` automatically; no terminal, administrator role, account creation, password or sign-in is used. Run Install-Import-Tools.bat once only when Excel/PDF imports are needed.
 
-For normal use, double-click `pat-intelligence.exe`. Repeated clicks reuse the running application and reopen the dashboard. To stop it, open ปิดโปรแกรม from the website menu and select ปิดโปรแกรม PAT. Startup problems open a local help page and are recorded in `data/pat-intelligence.log`.
+For normal use, double-click `pat-intelligence.exe`. Repeated clicks reuse the current running application and reopen the dashboard. A newer executable detects an older local process, tries to stop it safely, and opens the current interface; if the old process cannot stop, the current app uses another free loopback port. The footer shows version `2026.10.14.2`. To stop it, open ปิดโปรแกรม from the website menu and select ปิดโปรแกรม PAT. Startup problems open a local help page and are recorded in `data/pat-intelligence.log`.
 
 Every Windows installation uses the same application logic but keeps its own local SQLite data, reviews, approvals and settings. The application runs only while that computer is on. It does not require Docker, Ubuntu, a VPS, a domain or a public server.
 
@@ -16,7 +16,7 @@ The package includes the application executable and `Update-PAT.bat`. Close the 
 
 When upgrading from the earlier BAT/VBS release, use its `Stop-PAT.vbs` once to stop the old process, then run `Update-PAT.bat`. The existing updater recognizes the retained `pat-intelligence.exe` filename. After the update, open only that executable; the obsolete launch scripts are archived automatically.
 
-Alternative ZIPs and standalone exports are in `unused/`, for reference only. The single current download is in `downloads/`.
+The single current user download is `downloads/PAT-Intelligence-Windows.zip`. Old ZIP/EXE release artifacts have been removed from Git.
 
 ## Startup or collector problems
 
@@ -33,6 +33,7 @@ If collection appears absent, run `Check-Collector.bat` in that same folder. It 
 - Ten configurable economic categories, five report types, independent module monitoring, and verified Excel/CSV/PDF quantitative evidence extend the same SQLite store. See [local module guide](docs/PHASE-2-LOCAL.md).
 - The daily brief separates reviewed assessments from insufficient/unreviewed evidence. It does not invent PAT revenue, costs or TEU.
 - Oil adapters are implemented but cloud access was blocked. Freight/bunker/actual PAT tariff values need verified data access. EPPO is the preferred Thai fuel reference; public-page extraction remains unverified. See [market/news status](docs/LIVE-MARKET-AND-NEWS.md).
+- The market view creates cards only for numeric observations actually retrieved. Sources without a usable value, including SCFI until connected, remain clickable under “เว็บไซต์ข้อมูลตลาดเพิ่มเติม” and do not appear as empty cards.
 - The responsive interface can be opened from the Windows computer's browser. No public site or native mobile binary is part of the active local release. See [local installation](docs/DEPLOYMENT.md).
 
 ## AI connection and operator handover
@@ -43,7 +44,7 @@ No AI connection is required now. The OpenAI adapter is on the backend; Claude n
 
 ## Source folders
 
-`collector/` Python; `cmd/pat/` Go; `web/` local UI; `config/` sources/taxonomy; `scripts/` collection/distribution helpers; `seed/` initial public metadata; `docs/` active local guides/research; `tests/` Python tests; `release/` updater manifest; `unused/` archived hosting, platform and old-package artifacts.
+`collector/` Python; `cmd/pat/` Go; `web/` local UI; `config/` sources/taxonomy; `scripts/` collection/distribution helpers; `seed/` initial public metadata; `docs/` active local guides/research; `tests/` Python tests; `release/` updater manifest; `unused/` source and documentation retained only for historical reference.
 
 ## Developer commands
 

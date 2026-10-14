@@ -3,7 +3,6 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"net/http"
 	"net/http/httptest"
 	"os"
 	"os/exec"
@@ -14,15 +13,15 @@ import (
 	"unicode/utf8"
 )
 
-func TestHostedAccessAndMutationProtection(t *testing.T) {
+func TestLocalApplicationRejectsExternalHostnamesAndCrossSiteMutation(t *testing.T) {
 	root := t.TempDir()
 	os.MkdirAll(filepath.Join(root, "config"), 0700)
 	os.WriteFile(filepath.Join(root, "config", "sources.json"), []byte(`[]`), 0600)
-	a := &app{root: root, hosts: []string{"pat.example.org"}, runner: func(args ...string) ([]byte, error) { return []byte(`{"items":[],"total":0}`), nil }}
+	a := &app{root: root, runner: func(args ...string) ([]byte, error) { return []byte(`{"items":[],"total":0}`), nil }}
 	for _, tc := range []struct {
 		host string
 		want int
-	}{{"pat.example.org", 200}, {"pat.example.org:443", 200}, {"attacker.invalid", 403}} {
+	}{{"localhost", 200}, {"127.0.0.1:8080", 200}, {"pat.example.org", 403}, {"attacker.invalid", 403}} {
 		req := httptest.NewRequest("GET", "http://"+tc.host+"/api/articles", nil)
 		response := httptest.NewRecorder()
 		a.handler().ServeHTTP(response, req)
@@ -30,7 +29,7 @@ func TestHostedAccessAndMutationProtection(t *testing.T) {
 			t.Fatalf("%s returned %d", tc.host, response.Code)
 		}
 	}
-	req := httptest.NewRequest("POST", "http://pat.example.org/api/job", nil)
+	req := httptest.NewRequest("POST", "http://localhost/api/job", nil)
 	response := httptest.NewRecorder()
 	a.handler().ServeHTTP(response, req)
 	if response.Code != 403 {
@@ -50,8 +49,8 @@ func TestLocalhostAllowedOnAnyLocalPort(t *testing.T) {
 	}
 }
 
-func TestLocalModeOpensWithoutAdministratorSetupOrLogin(t *testing.T) {
-	a := &app{authEnabled: false}
+func TestLocalModeOpensWithoutAccountSetupOrLogin(t *testing.T) {
+	a := &app{}
 	request := httptest.NewRequest("GET", "http://127.0.0.1:8080/api/auth/status", nil)
 	request.RemoteAddr = "127.0.0.1:54321"
 	response := httptest.NewRecorder()
@@ -61,14 +60,14 @@ func TestLocalModeOpensWithoutAdministratorSetupOrLogin(t *testing.T) {
 	}
 	var status struct {
 		Authenticated bool     `json:"authenticated"`
-		Demo          bool     `json:"demo"`
+		LocalMode     bool     `json:"local_mode"`
 		SetupNeeded   bool     `json:"setup_needed"`
 		User          identity `json:"user"`
 	}
-	if json.Unmarshal(response.Body.Bytes(), &status) != nil || !status.Authenticated || !status.Demo || status.SetupNeeded {
+	if json.Unmarshal(response.Body.Bytes(), &status) != nil || !status.Authenticated || !status.LocalMode || status.SetupNeeded {
 		t.Fatal("local mode required account setup or login")
 	}
-	if status.User.Username != "ผู้ตรวจทานในเครื่อง" || status.User.Role != "admin" {
+	if status.User.Username != "ผู้ตรวจทานในเครื่อง" || status.User.Role != "reviewer" {
 		t.Fatal("local reviewer identity missing")
 	}
 	for _, path := range []string{"/api/auth/setup", "/api/auth/login", "/api/accounts"} {
@@ -159,149 +158,35 @@ func TestPythonThaiOutputIgnoresLegacyWindowsEncoding(t *testing.T) {
 	}
 }
 
-func TestAuthenticatedRolesAndAssistantOwnership(t *testing.T) {
+func TestLocalReviewerCanUseReviewTools(t *testing.T) {
 	root := t.TempDir()
 	os.MkdirAll(filepath.Join(root, "data"), 0700)
 	var last map[string]any
-	a := &app{root: root, authEnabled: true, runner: func(args ...string) ([]byte, error) {
+	a := &app{root: root, runner: func(args ...string) ([]byte, error) {
 		if args[0] == "assistant" {
 			data, _ := os.ReadFile(args[2])
 			json.Unmarshal(data, &last)
 		}
 		return []byte(`{"items":[]}`), nil
 	}}
-	sign := httptest.NewRecorder()
-	req := httptest.NewRequest("GET", "http://localhost:8080/", nil)
-	a.startSession(sign, req, identity{2, "reader", "user"})
-	cookie := sign.Result().Cookies()[0]
-	for _, tc := range []struct {
-		method, path string
-		want         int
-	}{{"GET", "/api/articles", 200}, {"GET", "/api/assessments", 403}, {"POST", "/api/support", 403}, {"GET", "/api/accounts", 403}, {"GET", "/api/usage", 200}} {
-		r := httptest.NewRequest(tc.method, "http://localhost:8080"+tc.path, nil)
-		r.AddCookie(cookie)
-		w := httptest.NewRecorder()
-		a.handler().ServeHTTP(w, r)
-		if w.Code != tc.want {
-			t.Fatalf("%s %s: %d", tc.method, tc.path, w.Code)
-		}
-	}
-	r := httptest.NewRequest("POST", "http://localhost:8080/api/assistant", strings.NewReader(`{"action":"history","_user_id":99,"_admin":true}`))
-	r.AddCookie(cookie)
+	r := httptest.NewRequest("POST", "http://localhost:8080/api/assistant", strings.NewReader(`{"action":"history","_user_id":99,"_admin":false}`))
 	r.Header.Set("X-PAT-Request", "local")
 	w := httptest.NewRecorder()
 	a.handler().ServeHTTP(w, r)
-	if w.Code != 200 || last["_user_id"] != float64(2) || last["_admin"] != false {
-		t.Fatal("browser identity must not override authenticated ownership")
-	}
-	r = httptest.NewRequest("POST", "http://localhost:8080/api/assistant", strings.NewReader(`{"action":"configure"}`))
-	r.AddCookie(cookie)
-	r.Header.Set("X-PAT-Request", "local")
-	w = httptest.NewRecorder()
-	a.handler().ServeHTTP(w, r)
-	if w.Code != 403 {
-		t.Fatal("user changed master prompt")
-	}
-	a.invalidateSessions(2)
-	r = httptest.NewRequest("GET", "http://localhost:8080/api/articles", nil)
-	r.AddCookie(cookie)
-	w = httptest.NewRecorder()
-	a.handler().ServeHTTP(w, r)
-	if w.Code != 401 {
-		t.Fatal("revoked session accepted")
-	}
-}
-func TestAnonymousApiDeniedAndSharedCookieSecure(t *testing.T) {
-	a := &app{authEnabled: true, hosts: []string{"pat.example.org"}}
-	r := httptest.NewRequest("GET", "https://pat.example.org/api/articles", nil)
-	w := httptest.NewRecorder()
-	a.handler().ServeHTTP(w, r)
-	if w.Code != 401 {
-		t.Fatal("anonymous API request accepted")
-	}
-	w = httptest.NewRecorder()
-	a.startSession(w, r, identity{1, "admin", "admin"})
-	c := w.Result().Cookies()[0]
-	if !c.HttpOnly || !c.Secure || c.SameSite != http.SameSiteStrictMode {
-		t.Fatal("shared cookie protections missing")
+	if w.Code != 200 || last["_user_id"] != float64(0) || last["_admin"] != true || last["_reviewer"] != "ผู้ตรวจทานในเครื่อง" {
+		t.Fatal("local reviewer did not receive review tools")
 	}
 }
 
-func TestHostedSetupTokenGateAndUserCannotMutateEconomy(t *testing.T) {
-	root := t.TempDir()
-	os.MkdirAll(filepath.Join(root, "data"), 0700)
-	calls := 0
-	a := &app{root: root, authEnabled: true, hosts: []string{"pat.example.org"}, runner: func(args ...string) ([]byte, error) {
-		calls++
-		return []byte(`{"id":1,"username":"owner","role":"admin"}`), nil
-	}}
-	t.Setenv("PAT_ADMIN_SETUP_TOKEN", "fixture-setup-token-32-characters-minimum")
-	request := func(body string) int {
-		r := httptest.NewRequest("POST", "https://pat.example.org/api/auth/setup", strings.NewReader(body))
-		r.Header.Set("X-PAT-Request", "local")
-		w := httptest.NewRecorder()
-		a.handler().ServeHTTP(w, r)
-		return w.Code
-	}
-	if request(`{"username":"owner","password":"Fixture owner password","setup_token":"wrong"}`) != 403 || calls != 0 {
-		t.Fatal("wrong setup token reached account creation")
-	}
-	if request(`{"username":"owner","password":"Fixture owner password","setup_token":"fixture-setup-token-32-characters-minimum"}`) != 200 || calls != 1 {
-		t.Fatal("valid setup rejected")
-	}
-	sign := httptest.NewRecorder()
-	r := httptest.NewRequest("GET", "http://localhost:8080/", nil)
-	a.startSession(sign, r, identity{2, "reader", "user"})
-	cookie := sign.Result().Cookies()[0]
-	r = httptest.NewRequest("POST", "http://localhost:8080/api/economy", strings.NewReader(`{"action":"generate"}`))
-	r.Header.Set("X-PAT-Request", "local")
-	r.AddCookie(cookie)
-	w := httptest.NewRecorder()
-	a.handler().ServeHTTP(w, r)
-	if w.Code != 403 {
-		t.Fatal("user generated administrator report")
-	}
-	r = httptest.NewRequest("POST", "http://localhost:8080/api/assistant", strings.NewReader(`null`))
-	r.Header.Set("X-PAT-Request", "local")
-	w = httptest.NewRecorder()
-	a.startSession(w, r, identity{1, "owner", "admin"})
-	r.AddCookie(w.Result().Cookies()[0])
-	w = httptest.NewRecorder()
-	a.handler().ServeHTTP(w, r)
-	if w.Code != 400 {
-		t.Fatal("null JSON must return validation error")
-	}
-}
-
-func TestLocalFirstAdministratorNeedsNoSetupScript(t *testing.T) {
-	root := t.TempDir()
-	os.MkdirAll(filepath.Join(root, "data"), 0700)
-	a := &app{root: root, authEnabled: true, runner: func(args ...string) ([]byte, error) {
-		return []byte(`{"id":1,"username":"owner","role":"admin"}`), nil
-	}}
-	r := httptest.NewRequest("POST", "http://127.0.0.1:8080/api/auth/setup", strings.NewReader(`{"username":"owner","password":"Fixture owner password"}`))
-	r.RemoteAddr = "127.0.0.1:54321"
-	r.Header.Set("X-PAT-Request", "local")
-	w := httptest.NewRecorder()
-	a.handler().ServeHTTP(w, r)
-	if w.Code != 200 || len(w.Result().Cookies()) == 0 {
-		t.Fatal("local browser first-administrator setup failed")
-	}
-}
-
-func TestOnlyLocalAdministratorCanStopApplication(t *testing.T) {
-	a := &app{authEnabled: true, shutdown: make(chan struct{}, 1)}
-	sign := httptest.NewRecorder()
-	base := httptest.NewRequest("GET", "http://127.0.0.1:8080/", nil)
-	a.startSession(sign, base, identity{1, "owner", "admin"})
+func TestLocalReviewerCanStopApplication(t *testing.T) {
+	a := &app{shutdown: make(chan struct{}, 1)}
 	request := httptest.NewRequest("POST", "http://127.0.0.1:8080/api/shutdown", nil)
 	request.RemoteAddr = "127.0.0.1:54321"
 	request.Header.Set("X-PAT-Request", "local")
-	request.AddCookie(sign.Result().Cookies()[0])
 	response := httptest.NewRecorder()
 	a.handler().ServeHTTP(response, request)
 	if response.Code != 202 {
-		t.Fatalf("local administrator shutdown returned %d", response.Code)
+		t.Fatalf("local reviewer shutdown returned %d", response.Code)
 	}
 	select {
 	case <-a.shutdown:
@@ -316,6 +201,19 @@ func TestBrowserURLUsesSelectedLocalPort(t *testing.T) {
 	}
 	if got := browserURL("0.0.0.0:8080"); got != "http://127.0.0.1:8080" {
 		t.Fatalf("unexpected wildcard browser URL: %s", got)
+	}
+}
+
+func TestLocalEditionOnlyBindsLoopback(t *testing.T) {
+	for _, address := range []string{"127.0.0.1:8080", "localhost:8080", "[::1]:8080"} {
+		if !localListenAddress(address) {
+			t.Fatalf("local address rejected: %s", address)
+		}
+	}
+	for _, address := range []string{"0.0.0.0:8080", ":8080", "pat.example.org:8080"} {
+		if localListenAddress(address) {
+			t.Fatalf("external address accepted: %s", address)
+		}
 	}
 }
 

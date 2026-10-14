@@ -20,14 +20,20 @@ textarea {
   background: #fff;
 }
 
-.indicator-references summary {
+.indicator-references h3 {
   color: var(--navy, #14334b);
   font-weight: 700;
-  cursor: pointer;
+  margin-top: 0;
 }
 
 .reference-links {
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem 1rem;
+}
+
+footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
 }

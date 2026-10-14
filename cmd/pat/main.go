@@ -21,15 +21,14 @@ import (
 
 type app struct {
 	root, python string
-	hosts        []string
 	runner       func(...string) ([]byte, error)
 	mu           sync.Mutex
 	busy         bool
 	last         string
-	authEnabled  bool
-	sessions     map[string]session
 	shutdown     chan struct{}
 }
+
+const appVersion = "2026.10.14.2"
 
 func (a *app) command(args ...string) ([]byte, error) {
 	if a.runner != nil {
@@ -42,9 +41,7 @@ func (a *app) command(args ...string) ([]byte, error) {
 	cmd.Dir = a.root
 	// Python pipes can default to Windows legacy encodings; HTTP JSON is UTF-8.
 	cmd.Env = append(os.Environ(), "PYTHONIOENCODING=utf-8", "PYTHONUTF8=1")
-	if !a.authEnabled {
-		cmd.Env = append(cmd.Env, "PAT_LOCAL_REVIEWER=1")
-	}
+	cmd.Env = append(cmd.Env, "PAT_LOCAL_REVIEWER=1")
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
 	out, err := cmd.Output()
@@ -78,6 +75,13 @@ func (a *app) jsonCommand(command string, request any) ([]byte, error) {
 func (a *app) handler() http.Handler {
 	mux := http.NewServeMux()
 	a.authRoutes(mux)
+	mux.HandleFunc("/api/app-info", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			respond(w, http.StatusMethodNotAllowed, map[string]string{"error": "Method not allowed"})
+			return
+		}
+		respond(w, http.StatusOK, map[string]any{"name": "PAT Intelligence", "version": appVersion, "mode": "local-reviewer"})
+	})
 	mux.HandleFunc("/api/state", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "GET" {
 			http.Error(w, "Method not allowed", 405)
@@ -157,7 +161,7 @@ func (a *app) handler() http.Handler {
 		}
 		u := userOf(r)
 		req["_actor_id"] = u.ID
-		req["_admin"] = u.Role == "admin"
+		req["_admin"] = true
 		out, err := a.jsonCommand("actions", req)
 		if err != nil {
 			respond(w, 400, map[string]string{"error": err.Error()})
@@ -188,9 +192,7 @@ func (a *app) handler() http.Handler {
 			return
 		}
 		req["action"] = "metric"
-		if a.authEnabled {
-			req["reviewer"] = userOf(r).Username
-		}
+		req["reviewer"] = userOf(r).Username
 		out, err := a.jsonCommand("support", req)
 		if err != nil {
 			respond(w, 400, map[string]string{"error": err.Error()})
@@ -236,7 +238,7 @@ func (a *app) handler() http.Handler {
 			http.Error(w, "Method not allowed", 405)
 			return
 		}
-		out, err := a.jsonCommand("support", map[string]any{"action": "file", "id": r.URL.Query().Get("id"), "_verified_only": userOf(r).Role != "admin"})
+		out, err := a.jsonCommand("support", map[string]any{"action": "file", "id": r.URL.Query().Get("id"), "_verified_only": false})
 		if err != nil {
 			http.Error(w, "Document not found", 404)
 			return
@@ -276,22 +278,9 @@ func (a *app) handler() http.Handler {
 				return
 			}
 			u := userOf(r)
-			if command == "assistant" && u.Role != "admin" && req["action"] != "ask" && req["action"] != "history" && req["action"] != "prepare" && req["action"] != "import" {
-				respond(w, 403, map[string]string{"error": "Administrator access required"})
-				return
-			}
-			if command == "economy" && u.Role != "admin" {
-				if req["action"] != "query" && req["action"] != "settings" {
-					respond(w, 403, map[string]string{"error": "Administrator access required"})
-					return
-				}
-				if req["action"] == "settings" {
-					req["action"] = "catalog"
-				}
-			}
 			req["_user_id"] = u.ID
 			req["_reviewer"] = u.Username
-			req["_admin"] = u.Role == "admin"
+			req["_admin"] = true
 			out, err := a.jsonCommand(command, req)
 			if err != nil {
 				respond(w, 400, map[string]string{"error": err.Error()})
@@ -307,9 +296,6 @@ func (a *app) handler() http.Handler {
 			return
 		}
 		args := []string{"usage"}
-		if userOf(r).Role != "admin" {
-			args = append(args, "--owner", fmt.Sprint(userOf(r).ID))
-		}
 		out, err := a.command(args...)
 		if err != nil {
 			respond(w, 500, map[string]string{"error": err.Error()})
@@ -366,9 +352,7 @@ func (a *app) handler() http.Handler {
 			return
 		}
 		req["_user_id"] = userOf(r).ID
-		if a.authEnabled {
-			req["reviewer"] = userOf(r).Username
-		}
+		req["reviewer"] = userOf(r).Username
 		out, err := a.jsonCommand("assess", req)
 		if err != nil {
 			respond(w, 400, map[string]string{"error": err.Error()})
@@ -499,10 +483,6 @@ func (a *app) handler() http.Handler {
 			respond(w, 403, map[string]string{"error": "Invalid local shutdown request"})
 			return
 		}
-		if userOf(r).Role != "admin" {
-			respond(w, 403, map[string]string{"error": "Administrator access required"})
-			return
-		}
 		respond(w, 202, map[string]bool{"stopping": true})
 		if a.shutdown != nil {
 			go func() {
@@ -533,11 +513,6 @@ func (a *app) allowedHost(host string) bool {
 	name = strings.Trim(name, "[]")
 	if strings.EqualFold(name, "localhost") || net.ParseIP(name).IsLoopback() {
 		return true
-	}
-	for _, allowed := range a.hosts {
-		if strings.EqualFold(name, strings.TrimSpace(allowed)) && strings.TrimSpace(allowed) != "" {
-			return true
-		}
 	}
 	return false
 }
@@ -584,6 +559,45 @@ func running(url string) bool {
 	return response.StatusCode == http.StatusOK
 }
 
+func runningVersion(url string) (string, bool) {
+	client := &http.Client{Timeout: 800 * time.Millisecond}
+	response, err := client.Get(url + "/api/app-info")
+	if err == nil {
+		defer response.Body.Close()
+		var info struct {
+			Version string `json:"version"`
+		}
+		if response.StatusCode == http.StatusOK && json.NewDecoder(response.Body).Decode(&info) == nil {
+			return info.Version, true
+		}
+	}
+	return "", running(url)
+}
+
+func stopRunning(url string) bool {
+	request, err := http.NewRequest(http.MethodPost, url+"/api/shutdown", nil)
+	if err != nil {
+		return false
+	}
+	request.Header.Set("X-PAT-Request", "local")
+	client := &http.Client{Timeout: 1200 * time.Millisecond}
+	response, err := client.Do(request)
+	if err != nil {
+		return false
+	}
+	response.Body.Close()
+	if response.StatusCode != http.StatusAccepted {
+		return false
+	}
+	for attempt := 0; attempt < 20; attempt++ {
+		time.Sleep(100 * time.Millisecond)
+		if !running(url) {
+			return true
+		}
+	}
+	return false
+}
+
 func browserURL(address string) string {
 	host, port, err := net.SplitHostPort(address)
 	if err != nil {
@@ -593,6 +607,15 @@ func browserURL(address string) string {
 		host = "127.0.0.1"
 	}
 	return "http://" + net.JoinHostPort(host, port)
+}
+
+func localListenAddress(address string) bool {
+	host, _, err := net.SplitHostPort(address)
+	if err != nil {
+		return false
+	}
+	host = strings.Trim(host, "[]")
+	return strings.EqualFold(host, "localhost") || net.ParseIP(host).IsLoopback()
 }
 
 var legacyLaunchers = []string{
@@ -651,9 +674,11 @@ func main() {
 	root := flag.String("root", defaultRoot, "Project directory")
 	python := flag.String("python", defaultPython, "Python executable")
 	listen := flag.String("listen", "127.0.0.1:8080", "Listen address; external binding requires protected reverse proxy")
-	hosts := flag.String("hosts", os.Getenv("PAT_ALLOWED_HOSTS"), "Comma-separated public hostnames")
 	interval := flag.Duration("collect-interval", defaultInterval, "Scheduled collection interval; 0 disables")
 	flag.Parse()
+	if !localListenAddress(*listen) {
+		log.Fatal("local Windows edition only accepts a loopback listen address")
+	}
 	selectedRoot := *root
 	if selectedRoot == "" {
 		executable, err := os.Executable()
@@ -673,23 +698,31 @@ func main() {
 		}
 		archiveLegacyLaunchers(absolute)
 	}
-	url := browserURL(*listen)
-	if running(url) {
-		openBrowser(url)
-		return
+	listenAddress := *listen
+	url := browserURL(listenAddress)
+	oldInstance := false
+	if version, active := runningVersion(url); active {
+		if version == appVersion {
+			openBrowser(url + "/?version=" + appVersion)
+			return
+		}
+		if !stopRunning(url) {
+			// A pre-versioned copy may still be running. Use a free local port so
+			// this executable opens the current interface immediately.
+			if runtime.GOOS == "windows" && listenAddress == "127.0.0.1:8080" {
+				listenAddress = "127.0.0.1:0"
+				oldInstance = true
+			} else {
+				startupFailure(absolute, fmt.Errorf("an older PAT Intelligence process is still running; close it and open this version again"))
+				return
+			}
+		}
 	}
 	if _, err := exec.LookPath(*python); err != nil {
 		startupFailure(absolute, fmt.Errorf("Windows Python 3.11+ was not found in PATH"))
 		return
 	}
-	allowed := []string{}
-	for _, host := range strings.Split(*hosts, ",") {
-		if host = strings.TrimSpace(host); host != "" {
-			allowed = append(allowed, host)
-		}
-	}
-
-	a := &app{root: absolute, python: *python, last: "No collection job started", hosts: allowed, authEnabled: false, shutdown: make(chan struct{}, 1)}
+	a := &app{root: absolute, python: *python, last: "No collection job started", shutdown: make(chan struct{}, 1)}
 	if _, err := os.Stat(filepath.Join(absolute, "data", "news.sqlite3")); os.IsNotExist(err) {
 		seed := filepath.Join(absolute, "seed", "collected-news.jsonl")
 		if _, err := os.Stat(seed); err == nil {
@@ -699,7 +732,7 @@ func main() {
 			}
 		}
 	}
-	if *interval > 0 {
+	if *interval > 0 && !oldInstance {
 		go func() {
 			a.scheduledCollection()
 			poll := *interval
@@ -713,7 +746,7 @@ func main() {
 			}
 		}()
 	}
-	listener, err := net.Listen("tcp", *listen)
+	listener, err := net.Listen("tcp", listenAddress)
 	if err != nil {
 		startupFailure(absolute, fmt.Errorf("cannot start local application: %w", err))
 		return
@@ -721,8 +754,9 @@ func main() {
 	server := &http.Server{Handler: a.handler(), ReadHeaderTimeout: 5 * time.Second}
 	errors := make(chan error, 1)
 	go func() { errors <- server.Serve(listener) }()
-	log.Printf("PAT Intelligence listening on %s", *listen)
-	openBrowser(url)
+	url = browserURL(listener.Addr().String())
+	log.Printf("PAT Intelligence %s listening on %s", appVersion, listener.Addr().String())
+	openBrowser(url + "/?version=" + appVersion)
 	select {
 	case <-a.shutdown:
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)

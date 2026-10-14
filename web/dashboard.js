@@ -35,7 +35,7 @@ async function loadExecutive(){
 
 function renderActions(data){
  $('action-create').replaceChildren();$('action-list').replaceChildren();
- if(window.PATRole==='admin'){
+ if(window.PATCanReview){
   const details=node('details',undefined,'action-create');details.append(node('summary','มอบหมายการดำเนินการใหม่'));const form=node('form');form.noValidate=true;
   const title=formField(form,'สิ่งที่ต้องดำเนินการ'),description=formField(form,'รายละเอียดและผลที่คาดหวัง','textarea'),due=formField(form,'กำหนดเสร็จ','date');
   const ownerLabel=node('label','ผู้รับผิดชอบ'),owner=node('select');owner.id='action-owner';ownerLabel.htmlFor=owner.id;for(const item of data.owners){const option=node('option',item.username);option.value=item.id;owner.append(option)}form.append(ownerLabel,owner);const error=node('p');error.setAttribute('role','alert');
@@ -43,7 +43,7 @@ function renderActions(data){
  }
  if(!data.items.length)$('action-list').append(node('p','ยังไม่มีการดำเนินการที่มอบหมาย','empty'));
  for(const item of data.items){const card=node('article',undefined,'action-card');const head=node('div',undefined,'action-head');head.append(node('strong',item.title),node('span',actionStatusText[item.status],'status-chip '+item.status));card.append(head,node('p',item.description||'ไม่มีรายละเอียดเพิ่มเติม'),node('p','ผู้รับผิดชอบ '+item.owner_name+' · กำหนด '+new Intl.DateTimeFormat('th-TH',{dateStyle:'medium'}).format(new Date(item.due_date+'T00:00:00')),'meta'));if(item.completion_evidence)card.append(node('p','หลักฐาน: '+item.completion_evidence));if(item.cancelled_reason)card.append(node('p','เหตุผลยกเลิก: '+item.cancelled_reason,'meta'));
-  const canOwner=item.owner_name===window.PATUsername&&!['completed','cancelled'].includes(item.status),canAdmin=window.PATRole==='admin'&&!['completed','cancelled'].includes(item.status);
+  const canOwner=item.owner_name===window.PATUsername&&!['completed','cancelled'].includes(item.status),canAdmin=window.PATCanReview&&!['completed','cancelled'].includes(item.status);
   if(canOwner||canAdmin){const form=node('form',undefined,'action-update');form.noValidate=true;const status=node('select');const allowed=canAdmin?['assigned','in_progress','awaiting_review','completed','cancelled']:['in_progress','awaiting_review'];for(const key of allowed){const option=node('option',actionStatusText[key]);option.value=key;status.append(option)}status.value=allowed.includes(item.status)?item.status:allowed[0];const evidence=formField(form,'หลักฐานการดำเนินงาน','textarea');evidence.value=item.completion_evidence||'';const reason=formField(form,'เหตุผลเมื่อยกเลิก','text');const save=node('button','บันทึกสถานะ');save.type='submit';const error=node('p');error.setAttribute('role','alert');form.prepend(status);form.append(save,error);form.onsubmit=async event=>{event.preventDefault();save.disabled=true;error.textContent='';try{await api('/api/actions',{method:'POST',headers:{'X-PAT-Request':'local','Content-Type':'application/json'},body:JSON.stringify({action:'update',id:item.id,status:status.value,completion_evidence:evidence.value,cancelled_reason:reason.value})});await loadExecutive();feedback('บันทึกสถานะและประวัติแล้ว')}catch(e){error.textContent=e.message}finally{save.disabled=false}};card.append(form)}
   const history=node('details');history.append(node('summary','ประวัติ '+item.history.length+' รายการ'));for(const h of item.history)history.append(node('p',timestamp(h.recorded_at)+' · '+h.actor_name+' · '+actionStatusText[h.status]+(h.note?' · '+h.note:''),'meta'));card.append(history);$('action-list').append(card)
  }
@@ -59,4 +59,4 @@ async function loadAnalyst(){
 $('dashboard-period').onchange=loadExecutive;$('dashboard-port').onchange=loadExecutive;
 for(const button of document.querySelectorAll('[data-open-view]'))button.onclick=()=>{openView(button.dataset.openView);if(button.dataset.openView==='analysis')assessments()};
 document.querySelector('[data-view="executive"]').addEventListener('click',loadExecutive);document.querySelector('[data-view="analyst"]').addEventListener('click',loadAnalyst);
-window.PATReady.then(()=>{if(!window.PATAuthenticated)return;$('news').hidden=true;$('executive').hidden=false;openView('executive');loadExecutive();if(window.PATRole==='admin')loadAnalyst()});
+window.PATReady.then(()=>{if(!window.PATAuthenticated)return;$('news').hidden=true;$('executive').hidden=false;openView('executive');loadExecutive();if(window.PATCanReview)loadAnalyst()});
