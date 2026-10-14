@@ -27,7 +27,8 @@ window.PATReady.then(()=>{if(!window.PATAuthenticated)return;state();articles();
 if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(items=>Promise.all(items.map(item=>item.unregister()))).catch(()=>{});
 if('caches' in window)caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith('pat-shell-')).map(key=>caches.delete(key)))).catch(()=>{});
 
-for(const button of document.querySelectorAll('[data-catalog]')){button.setAttribute('aria-pressed',String(button.dataset.catalog===catalog));button.onclick=()=>{catalog=button.dataset.catalog;page=1;for(const b of document.querySelectorAll('[data-catalog]'))b.setAttribute('aria-pressed',String(b===button));articles()}}
+function updateCatalogReference(){$('policy-source-reference').hidden=catalog!=='policy_announcements'}
+for(const button of document.querySelectorAll('[data-catalog]')){button.setAttribute('aria-pressed',String(button.dataset.catalog===catalog));button.onclick=()=>{catalog=button.dataset.catalog;page=1;for(const b of document.querySelectorAll('[data-catalog]'))b.setAttribute('aria-pressed',String(b===button));updateCatalogReference();articles()}}updateCatalogReference()
 window.addEventListener('online',()=>{feedback('อินเทอร์เน็ตกลับมาแล้ว · กำลังตรวจข่าวใหม่ด้วย Python');if(!busy)job('collect')});
 
 function field(parent,labelText,value,multiline=true){const id='f-'+crypto.randomUUID();const label=node('label',labelText);label.htmlFor=id;const input=node(multiline?'textarea':'input');input.id=id;input.value=value||'';if(multiline)input.rows=3;parent.append(label,input);return input}
