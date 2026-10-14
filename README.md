@@ -11,7 +11,7 @@ Use only **[downloads/PAT-Intelligence-Windows.zip](downloads/PAT-Intelligence-W
 3. Double-click `pat-intelligence.exe`.
 4. The dashboard opens automatically. No terminal, Docker, Ubuntu, account, password, or admin setup is required.
 
-The app runs only while `pat-intelligence.exe` is open. Each computer keeps its own data in `C:\PAT\data`. To stop the app, use **ปิดโปรแกรม → ปิดโปรแกรม PAT**. Version: `2026.10.14.9`.
+The app runs only while `pat-intelligence.exe` is open. Each computer keeps its own data in `C:\PAT\data`. To stop the app, use **ปิดโปรแกรม → ปิดโปรแกรม PAT**. Version: `2026.10.14.10`.
 
 For Excel/PDF import, run `Install-Import-Tools.bat` once. If news collection has a problem, run `Check-Collector.bat`; its result is saved to `data\collector-check.json`.
 

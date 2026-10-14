@@ -56,6 +56,36 @@ class SitemapTests(unittest.TestCase):
    def read(self,limit):return gzip.compress(b'User-agent: *\nAllow: /')
   with patch('urllib.request.urlopen',return_value=Response()):
    self.assertEqual(fetch('https://example.org/robots.txt'),b'User-agent: *\nAllow: /')
+ def test_thaigov_policy_sitemap_and_page_metadata(self):
+  from collector.__main__ import parse_thaigov_policy_sitemap,parse_thaigov_policy_page
+  sitemap=b'''<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://www.thaigov.go.th/th/home</loc><lastmod>2026-10-14T04:21:22Z</lastmod></url><url><loc>https://www.thaigov.go.th/th/government-policy/read/207</loc><lastmod>2026-10-14T03:58:15Z</lastmod></url></urlset>'''
+  entries=list(parse_thaigov_policy_sitemap(sitemap))
+  self.assertEqual(entries,[('https://www.thaigov.go.th/th/government-policy/read/207','2026-10-14T03:58:15Z')])
+  page='''<html><head><meta property="og:title" content="รัฐบาลไทย | มาตรการส่งออกและโลจิสติกส์"/></head><body><script>self.__next_f.push([1,"{\\"published_at\\":\\"2026-10-14T10:58:15+07:00\\"}"])</script></body></html>'''.encode()
+  item=parse_thaigov_policy_page(page,entries[0][0],dict(name='Royal Thai Government',rights_basis='Public official metadata'))
+  self.assertEqual(item['title'],'มาตรการส่งออกและโลจิสติกส์')
+  self.assertEqual(item['published_at'],'2026-10-14T10:58:15+07:00')
+
+ def test_thaigov_collection_reuses_unchanged_sitemap_items(self):
+  import contextlib,io
+  from unittest.mock import patch
+  from collector.__main__ import collect
+  with tempfile.TemporaryDirectory() as tmp:
+   c=db(str(Path(tmp)/'thaigov.db'))
+   source=dict(name='Royal Thai Government',enabled=True,type='thaigov_policy_sitemap',feed_url='https://www.thaigov.go.th/sitemap.xml',rights_basis='Public official metadata')
+   sitemap=b'''<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://www.thaigov.go.th/th/government-policy/read/207</loc><lastmod>2025-01-01T01:00:00Z</lastmod></url></urlset>'''
+   page='''<meta property="og:title" content="รัฐบาลไทย | นโยบายส่งออกและท่าเรือ"><script>{\\"published_at\\":\\"2025-01-01T08:00:00+07:00\\"}</script>'''.encode()
+   calls=[]
+   def transport(address):
+    calls.append(address)
+    if address.endswith('/robots.txt'):return b'User-agent: *\nAllow: /'
+    if address.endswith('/sitemap.xml'):return sitemap
+    return page
+   with patch('collector.__main__.fetch',side_effect=transport),contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()):
+    self.assertFalse(collect(c,[source]));self.assertFalse(collect(c,[source]))
+   self.assertEqual(c.execute("SELECT count(*) FROM articles WHERE publisher='Royal Thai Government'").fetchone()[0],1)
+   self.assertEqual(calls.count('https://www.thaigov.go.th/th/government-policy/read/207'),1)
+   c.close()
 
 class CollectionFailureVisibilityTests(unittest.TestCase):
  def test_success_survives_other_source_failure_with_visible_details(self):

@@ -37,6 +37,38 @@ func TestLocalApplicationRejectsExternalHostnamesAndCrossSiteMutation(t *testing
 	}
 }
 
+func TestSourceMigrationEnablesNewManagedConnectorOnce(t *testing.T) {
+	root := t.TempDir()
+	os.MkdirAll(filepath.Join(root, "config"), 0700)
+	path := filepath.Join(root, "config", "sources.json")
+	os.WriteFile(path, []byte(`[{"name":"Royal Thai Government","enabled":false,"migration_enable_once":true},{"name":"Custom","enabled":false}]`), 0600)
+	if err := applySourceMigrations(root); err != nil {
+		t.Fatal(err)
+	}
+	var sources []map[string]any
+	data, _ := os.ReadFile(path)
+	if json.Unmarshal(data, &sources) != nil || sources[0]["enabled"] != true {
+		t.Fatal("managed connector was not enabled")
+	}
+	if _, exists := sources[0]["migration_enable_once"]; exists {
+		t.Fatal("one-time migration marker was retained")
+	}
+	if sources[1]["enabled"] != false {
+		t.Fatal("unrelated source setting changed")
+	}
+	sources[0]["enabled"] = false
+	data, _ = json.Marshal(sources)
+	os.WriteFile(path, data, 0600)
+	if err := applySourceMigrations(root); err != nil {
+		t.Fatal(err)
+	}
+	data, _ = os.ReadFile(path)
+	json.Unmarshal(data, &sources)
+	if sources[0]["enabled"] != false {
+		t.Fatal("user choice was overwritten after the one-time migration")
+	}
+}
+
 func TestLocalhostAllowedOnAnyLocalPort(t *testing.T) {
 	a := &app{}
 	for _, host := range []string{"localhost:8080", "localhost:18081", "127.0.0.1:18081", "[::1]:18081"} {

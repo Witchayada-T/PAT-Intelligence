@@ -124,6 +124,11 @@ class LocalModulesTests(unittest.TestCase):
   store(self.c,unrelated);store(self.c,relevant);self.c.commit()
   rows=dict(self.c.execute("SELECT a.url,ac.catalog FROM articles a JOIN article_catalog ac ON ac.article_id=a.id WHERE a.url IN (?,?)",(unrelated['url'],relevant['url'])).fetchall())
   self.assertEqual(rows[unrelated['url']],'general');self.assertEqual(rows[relevant['url']],'policy_announcements')
+ def test_official_government_source_enters_policy_catalog(self):
+  policy=dict(self.base,url='https://www.thaigov.go.th/th/government-policy/read/207',publisher='Royal Thai Government',title='มาตรการช่วยเหลือผู้ประสบอุทกภัย')
+  store(self.c,policy);self.c.commit()
+  article=self.c.execute('SELECT id FROM articles WHERE url=?',(policy['url'],)).fetchone()[0]
+  self.assertEqual(economy.catalog(self.c,article),'policy_announcements')
  def test_sports_games_entertainment_are_not_stored_or_prompted(self):
   for number,title in enumerate(['Thai football final','เปิดตัวเกมใหม่','ดาราร่วมงานบันเทิง'],1):
    self.assertEqual(store(self.c,dict(self.base,url=f'https://example.org/excluded-{number}',title=title)),'excluded')

@@ -15,8 +15,11 @@ def source_merge(old,new):
   previous=by_name.pop(item['name'],None)
   merged=dict(item)
   if previous:
+   connector_upgrade=int(item.get('connector_version',0))>int(previous.get('connector_version',0))
+   if not connector_upgrade:merged.pop('migration_enable_once',None)
    for key in preserved:
     if key in previous:
+     if connector_upgrade and key in ('enabled','pages_enabled','feed_url','page_hosts','rights_basis','page_delay_seconds'):continue
      if item.get('kind')=='feed_candidate' and previous.get('kind')=='reference' and not previous.get('feed_url') and key in ('enabled','feed_url','rights_basis'):continue
      merged[key]=previous[key]
   result.append(merged)

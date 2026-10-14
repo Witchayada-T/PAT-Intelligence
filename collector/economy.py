@@ -78,8 +78,9 @@ def assign_catalog(c,article):
  category_codes={r['code'] for r in c.execute('SELECT n.code FROM article_categories x JOIN news_categories n ON n.id=x.category_id WHERE x.article_id=? AND n.is_active=1',(article['id'],))}
  economic=bool(category_codes-{'geopolitics'})
  strategic=screening=='direct' or bool(matches(text,PORT_TERMS)) or bool(matches(text,OIL_TERMS)) or economic
+ official=any(name in publisher for name in OFFICIAL_PUBLISHERS)
  if excluded(text):catalog='excluded'
- elif strategic and (matches(text,POLICY_TERMS) or any(name in publisher for name in OFFICIAL_PUBLISHERS)):catalog='policy_announcements'
+ elif official or (strategic and matches(text,POLICY_TERMS)):catalog='policy_announcements'
  elif matches(text,OIL_TERMS):catalog='energy_costs'
  elif matches(text,PORT_TERMS):catalog='pat_maritime_logistics'
  elif economic and (matches(text,THAI_TERMS) or any(name in publisher for name in THAI_PUBLISHERS)):catalog='thai_economy'

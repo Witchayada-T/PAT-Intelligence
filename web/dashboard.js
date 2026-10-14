@@ -51,14 +51,7 @@ function renderActions(data){
  }
 }
 
-async function loadAnalyst(){
- try{const [brief,actions]=await Promise.all([api('/api/brief?period=active&port=all'),api('/api/actions')]);const awaiting=actions.items.filter(x=>x.status==='awaiting_review').length,active=actions.items.filter(x=>['assigned','in_progress'].includes(x.status)).length,dimensions=brief.dimensions.filter(x=>x.evidence_count>0).length;
-  $('analyst-metrics').replaceChildren();for(const [label,value,detail] of [['ข่าวรอตรวจ',brief.total,'ช่วง 30 วันล่าสุด'],['มิติที่มีหลักฐาน',dimensions,'รายได้ ต้นทุน สินค้า ชื่อเสียง'],['งานกำลังดำเนินการ',active,'มอบหมายแล้วหรือกำลังทำ'],['งานรอตรวจรับ',awaiting,'ต้องยืนยันหลักฐาน']]){const card=node('article');card.append(node('span',label),node('strong',String(value)),node('small',detail));$('analyst-metrics').append(card)}
-  $('analyst-queue').replaceChildren();for(const story of brief.stories.slice(0,6)){const row=node('article');row.append(node('span','รอตรวจ','queue-state'),dashboardLink(story),node('span',story.publisher,'meta'));$('analyst-queue').append(row)}if(!brief.stories.length)$('analyst-queue').append(node('p','ไม่มีข่าวในคิวช่วงนี้','empty'))
- }catch(e){$('analyst-queue').replaceChildren(node('p','โหลดโต๊ะนักวิเคราะห์ไม่สำเร็จ: '+e.message,'empty'))}
-}
-
 $('dashboard-period').onchange=loadExecutive;$('dashboard-port').onchange=loadExecutive;
 for(const button of document.querySelectorAll('[data-open-view]'))button.onclick=()=>openView(button.dataset.openView);
-document.querySelector('[data-view="executive"]').addEventListener('click',loadExecutive);document.querySelector('[data-view="analyst"]').addEventListener('click',loadAnalyst);
-window.PATReady.then(()=>{if(!window.PATAuthenticated)return;$('news').hidden=true;$('executive').hidden=false;openView('executive');loadExecutive();if(window.PATCanReview)loadAnalyst()});
+document.querySelector('[data-view="executive"]').addEventListener('click',loadExecutive);
+window.PATReady.then(()=>{if(!window.PATAuthenticated)return;$('news').hidden=true;$('executive').hidden=false;openView('executive');loadExecutive()});

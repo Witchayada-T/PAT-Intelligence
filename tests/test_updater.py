@@ -7,6 +7,16 @@ class UpdaterTests(unittest.TestCase):
  def test_reference_upgrades_to_requested_feed_adapter(self):
   result=source_merge([dict(name='Splash247',kind='reference',enabled=False)],[dict(name='Splash247',kind='feed_candidate',enabled=True,feed_url='https://splash247.com/feed/')])
   self.assertTrue(result[0]['enabled'])
+ def test_connector_version_upgrades_managed_collection_fields(self):
+  old=dict(name='Royal Thai Government',kind='reference',enabled=False,feed_url=None,connector_version=0)
+  new=dict(name='Royal Thai Government',kind='official_sitemap',enabled=True,feed_url='https://www.thaigov.go.th/sitemap.xml',rights_basis='Public official metadata',connector_version=1)
+  result=source_merge([old],[new])[0]
+  self.assertTrue(result['enabled']);self.assertEqual(result['feed_url'],new['feed_url']);self.assertEqual(result['rights_basis'],new['rights_basis'])
+ def test_one_time_connector_migration_does_not_repeat(self):
+  old=dict(name='Royal Thai Government',kind='official_sitemap',enabled=False,connector_version=1)
+  new=dict(name='Royal Thai Government',kind='official_sitemap',enabled=True,connector_version=1,migration_enable_once=True)
+  result=source_merge([old],[new])[0]
+  self.assertFalse(result['enabled']);self.assertNotIn('migration_enable_once',result)
  def test_checksum_install_preserves_database(self):
   import tempfile,io,zipfile,hashlib,json
   from pathlib import Path

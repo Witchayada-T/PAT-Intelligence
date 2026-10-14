@@ -30,7 +30,7 @@ type app struct {
 	shutdown     chan struct{}
 }
 
-const appVersion = "2026.10.14.9"
+const appVersion = "2026.10.14.10"
 
 func (a *app) command(args ...string) ([]byte, error) {
 	if a.runner != nil {
@@ -688,6 +688,35 @@ func startupFailure(root string, err error) {
 	}
 }
 
+func applySourceMigrations(root string) error {
+	path := filepath.Join(root, "config", "sources.json")
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+	var sources []map[string]any
+	if err := json.Unmarshal(data, &sources); err != nil {
+		return err
+	}
+	changed := false
+	for _, source := range sources {
+		if enable, ok := source["migration_enable_once"].(bool); ok && enable {
+			source["enabled"] = true
+			delete(source, "migration_enable_once")
+			changed = true
+		}
+	}
+	if !changed {
+		return nil
+	}
+	updated, err := json.MarshalIndent(sources, "", "  ")
+	if err != nil {
+		return err
+	}
+	updated = append(updated, '\n')
+	return os.WriteFile(path, updated, 0600)
+}
+
 func main() {
 	defaultRoot := "."
 	defaultPython := "python3"
@@ -719,6 +748,10 @@ func main() {
 	}
 	os.MkdirAll(filepath.Join(absolute, "data"), 0700)
 	if runtime.GOOS == "windows" {
+		if err := applySourceMigrations(absolute); err != nil {
+			startupFailure(absolute, fmt.Errorf("source configuration migration failed: %w", err))
+			return
+		}
 		if output, err := os.OpenFile(filepath.Join(absolute, "data", "pat-intelligence.log"), os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0600); err == nil {
 			log.SetOutput(output)
 		}

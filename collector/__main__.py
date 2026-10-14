@@ -13,6 +13,7 @@ import urllib.parse
 import urllib.request
 import urllib.robotparser
 import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
 from pathlib import Path
 
 START = '2015-01-01'
@@ -103,6 +104,27 @@ def parse_news_sitemap(body,source):
  for entry in root.findall('s:url',ns):
   yield dict(url=entry.findtext('s:loc',namespaces=ns),publisher=source['name'],title=entry.findtext('n:news/n:title',namespaces=ns),published_at=entry.findtext('n:news/n:publication_date',namespaces=ns),excerpt='',language='th',rights_basis=source['rights_basis'],provenance=source['feed_url'])
 
+def parse_thaigov_policy_sitemap(body):
+ if b'<!DOCTYPE' in body.upper() or b'<!ENTITY' in body.upper(): raise ValueError('XML declarations not supported')
+ root=ET.fromstring(body);ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
+ for entry in root.findall('s:url',ns):
+  address=entry.findtext('s:loc',namespaces=ns) or ''
+  if re.fullmatch(r'https://www\.thaigov\.go\.th/th/government-policy/read/\d+',address):
+   yield address,entry.findtext('s:lastmod',namespaces=ns) or ''
+
+class ThaiGovMetadata(HTMLParser):
+ def __init__(self):super().__init__();self.title=''
+ def handle_starttag(self,tag,attrs):
+  attrs=dict(attrs)
+  if tag=='meta' and attrs.get('property')=='og:title':self.title=attrs.get('content','').strip()
+
+def parse_thaigov_policy_page(body,address,source):
+ text=body.decode('utf-8','replace');parser=ThaiGovMetadata();parser.feed(text)
+ match=re.search(r'\\"published_at\\":\\"([^"\\]+)\\"',text)
+ title=re.sub(r'^รัฐบาลไทย\s*\|\s*','',parser.title).strip()
+ if not title or not match:raise ValueError('Thai Government policy metadata is incomplete')
+ return dict(url=address,publisher=source['name'],title=title,excerpt='',published_at=match.group(1),language='th',rights_basis=source['rights_basis'],provenance=source.get('feed_url',address))
+
 def fetch(address):
  req=urllib.request.Request(address,headers={'User-Agent':USER_AGENT})
  for attempt in range(3):
@@ -143,12 +165,24 @@ def collect(c, sources, depth='standard'):
     robots.parse(fetch(urllib.parse.urlunsplit((p.scheme,p.netloc,'/robots.txt','',''))).decode().splitlines())
     if not robots.can_fetch(USER_AGENT,endpoint): raise ValueError('robots.txt disallows collection')
     counts={'checked':0}
-    parser=parse_news_sitemap if source.get('type')=='news_sitemap' else parse_feed
-    for position,item in enumerate(parser(fetch(endpoint),source)):
-     if position>=item_limit:break
-     counts['checked']+=1;summary['checked']+=1
-     if source.get('metadata_only'):item['excerpt']=''
-     result=store(c,item);counts[result]=counts.get(result,0)+1
+    if source.get('type')=='thaigov_policy_sitemap':
+     entries=parse_thaigov_policy_sitemap(fetch(endpoint))
+     for position,(address,lastmod) in enumerate(entries):
+      if position>=item_limit:break
+      counts['checked']+=1;summary['checked']+=1
+      previous=c.execute('SELECT retrieved_at FROM articles WHERE url=?',(address,)).fetchone()
+      if previous and lastmod and date(lastmod)<=previous['retrieved_at']:
+       result='duplicate'
+      else:
+       result=store(c,parse_thaigov_policy_page(fetch(address),address,source))
+      counts[result]=counts.get(result,0)+1
+    else:
+     parser=parse_news_sitemap if source.get('type')=='news_sitemap' else parse_feed
+     for position,item in enumerate(parser(fetch(endpoint),source)):
+      if position>=item_limit:break
+      counts['checked']+=1;summary['checked']+=1
+      if source.get('metadata_only'):item['excerpt']=''
+      result=store(c,item);counts[result]=counts.get(result,0)+1
     status,detail='success',json.dumps(counts)
     for key,value in counts.items():
      if key!='checked':summary[key]=summary.get(key,0)+value
