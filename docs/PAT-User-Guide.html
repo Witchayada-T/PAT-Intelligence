@@ -29,7 +29,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
 <aside class="side">
   <div class="brand"><div class="brand-mark">PAT</div><div><strong>INTELLIGENCE</strong><small>คู่มือเริ่มใช้งาน</small></div></div>
   <nav aria-label="สารบัญ">
-    <a href="#daily">ใช้งานประจำวัน</a><a href="#roles">โหมดใช้งานในเครื่อง</a><a href="#install">ติดตั้งครั้งแรก</a><a href="#dashboard">อ่านแดชบอร์ด</a><a href="#review">ประมาณการผลกระทบ</a><a href="#prompt">Master Prompt</a><a href="#exit">ปิดโปรแกรม</a><a href="#problems">แก้ปัญหา</a><a href="#backup">สำรองข้อมูล</a>
+    <a href="#daily">1. ใช้งานประจำวัน เริ่มตรงนี้</a><a href="#install">3. ติดตั้งครั้งแรก</a><a href="#dashboard">4. เมนูไหนใช้ทำอะไร</a><a href="#review">5. จากข่าวสู่ประมาณการผลกระทบ</a><a href="#prompt">6. สร้างและใช้ Master Prompt</a><a href="#exit">7. ปิดโปรแกรมอย่างถูกต้อง</a>
   </nav>
   <p class="side-note">โปรแกรมทำงานในคอมพิวเตอร์ Windows เครื่องนี้ ข้อมูลไม่ถูกส่งไปยังเครื่องอื่นโดยอัตโนมัติ</p>
 </aside>
@@ -57,15 +57,6 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
   </tbody></table>
   <p class="lead">Python ตรวจข่าวที่ถึงรอบเมื่อเปิดแอป และตรวจทุก 30 นาทีขณะแอปทำงาน เลือกระดับ ภาพรวม (สูงสุด 20 รายการ/แหล่ง), ปานกลาง (50 รายการ/แหล่ง) หรือละเอียด (200 รายการ/แหล่ง) แล้วกด “ตรวจข่าวใหม่ด้วย Python” ตัวเลขนี้เป็นเพดานการตรวจ ไม่ใช่จำนวนข่าวผลลัพธ์ เพราะแต่ละแหล่งอาจมีรายการน้อยกว่า ข่าวซ้ำและข่าวที่ไม่ผ่านเกณฑ์จะไม่เพิ่มยอด แผงเรือขนส่งจะแสดงจำนวนที่ตรวจ ข่าวใหม่ ข่าวอัปเดต ข่าวซ้ำ และข่าวที่ตัดออก หากอินเทอร์เน็ตกลับมาระหว่างเปิดหน้าเว็บ ระบบจะลองใหม่อัตโนมัติ</p>
   <div class="callout"><strong>ถ้าเปิดโปรแกรมครั้งแรก</strong><p>ไปที่ <a href="#install">ติดตั้งครั้งแรก</a> แล้วกลับมาเริ่มขั้นตอนประจำวันนี้</p></div>
-</section>
-
-<section id="roles">
-  <div class="section-head"><span class="number">2</span><h2>เปิดใช้ได้ทันทีในเครื่องนี้</h2></div>
-  <div class="path-grid">
-    <article class="path emphasis"><span class="role">โหมดผู้ตรวจทานในเครื่อง</span><h3>ไม่มีขั้นตอนบัญชีหรือสิทธิ Admin</h3><p>เปิดแดชบอร์ด รวบรวมและค้นข่าว ดูประมาณการผลกระทบ นำเข้าเอกสาร และสร้าง Master Prompt ได้ทันที โดยไม่มีหน้าสร้างบัญชี รหัสผ่าน หรือเข้าสู่ระบบ</p></article>
-    <article class="path"><span class="role">ข้อมูลอยู่ในเครื่อง</span><h3>แต่ละเครื่องแยกกัน</h3><p>ข่าว การตรวจทาน การตั้งค่า และไฟล์นำเข้าจะอยู่ใน <code>background\data</code> ของคอมพิวเตอร์ที่ติดตั้ง</p></article>
-  </div>
-  <div class="callout"><strong>เหมาะกับการใช้งานในเครื่อง Windows เครื่องเดียว</strong><p>ผู้ที่เปิดโปรแกรมบนเครื่องนี้สามารถใช้เครื่องมือตรวจทานทั้งหมดได้ จึงควรควบคุมผู้ที่เข้าถึงคอมพิวเตอร์และโฟลเดอร์ข้อมูล</p></div>
 </section>
 
 <section id="install">
@@ -122,31 +113,6 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
     <article class="step"><strong>ปิดแท็บเบราว์เซอร์</strong><p>ปิดแท็บได้หลังเห็นข้อความยืนยัน เมื่อต้องการใช้อีกครั้งให้ดับเบิลคลิก <code>pat-intelligence.exe</code></p></article>
   </div>
   <div class="callout warning"><strong>การปิดแท็บอย่างเดียวไม่หยุดโปรแกรม</strong><p>ต้องกดปุ่ม <b>ปิดโปรแกรม</b> เพื่อหยุดตัวรวบรวมข่าวและฐานข้อมูลอย่างเรียบร้อย โดยเฉพาะก่อนสำรองข้อมูล อัปเดตโปรแกรม หรือปิดเครื่อง</p></div>
-</section>
-
-<section id="problems">
-  <div class="section-head"><span class="number">8</span><h2>เมื่อใช้งานไม่ได้ ให้เริ่มตรงนี้</h2></div>
-  <div class="trouble-grid">
-    <article class="trouble"><h3>ดับเบิลคลิกแล้วไม่เปิด</h3><p>ตรวจว่า Windows Python 3.11+ ใช้งานได้ แล้วเปิด <code>background\data\startup-error.html</code> หรือ <code>background\data\pat-intelligence.log</code> เพื่ออ่านสาเหตุ</p></article>
-    <article class="trouble"><h3>ขึ้นว่าเชื่อมต่อโปรแกรม PAT ไม่ได้</h3><p>ดับเบิลคลิก <code>pat-intelligence.exe</code> อีกครั้ง หากยังไม่ได้ ให้ตรวจไฟล์บันทึกด้านบนและตรวจว่าพอร์ต 8080 ไม่ถูกโปรแกรมอื่นใช้</p></article>
-    <article class="trouble"><h3>ข่าวไม่อัปเดต</h3><p>เปิด <code>background\Check-Collector.bat</code> แล้วดูผลใน <code>background\data\collector-check.json</code> ความล้มเหลวของบางแหล่งไม่ลบข่าวเดิม</p></article>
-    <article class="trouble"><h3>ยังเห็นหน้า Admin หรือเมนู “งานวิเคราะห์” รุ่นเก่า</h3><p>ปิดโปรแกรมเดิม แตก ZIP ล่าสุดทับไฟล์โปรแกรม แล้วเปิด <code>pat-intelligence.exe</code> ใหม่ กด <strong>Ctrl+F5</strong> และตรวจเลขเวอร์ชันที่ท้ายหน้าให้เป็น <code>2026.10.19.1</code></p></article>
-  </div>
-  <h3>คำถามที่พบบ่อย</h3>
-  <details><summary>ต้องเปิด Ubuntu หรือ Docker หรือไม่?</summary><p>ไม่ต้อง แอป Windows ใช้ไฟล์ Go executable และ Windows Python โดยตรง</p></details>
-  <details><summary>ทำไมมือถือหรือคอมพิวเตอร์อีกเครื่องเปิด 127.0.0.1 ไม่ได้?</summary><p><code>127.0.0.1</code> หมายถึงเครื่องที่กำลังเปิดเบราว์เซอร์ แอปรุ่นนี้ตั้งใจให้ใช้บนคอมพิวเตอร์ Windows ที่ติดตั้งไว้</p></details>
-  <details><summary>ติดตั้งหลายเครื่องแล้วข้อมูลเหมือนกันหรือไม่?</summary><p>ตรรกะโปรแกรมเหมือนกัน แต่ข่าว การตรวจทาน การอนุมัติ และไฟล์นำเข้าของแต่ละเครื่องแยกกัน</p></details>
-  <details><summary>ต้องตั้งค่าบริการวิเคราะห์หรือ API key หรือไม่?</summary><p>ไม่ต้อง แอปปัจจุบันรวบรวมข่าว จัดแค็ตตาล็อก แสดงประมาณการเชิงคุณภาพ นำเข้าหลักฐาน และสร้าง Master Prompt ในเครื่อง โดยไม่มีหน้าตั้งค่าบริการภายนอก</p></details>
-</section>
-
-<section id="backup">
-  <div class="section-head"><span class="number">9</span><h2>สำรองและอัปเดตอย่างปลอดภัย</h2></div>
-  <div class="steps">
-    <article class="step"><strong>หยุดโปรแกรม</strong><p>กดปุ่ม <b>ปิดโปรแกรม</b> ในแถบเมนูหลักและรอข้อความยืนยันก่อนคัดลอกข้อมูล</p></article>
-    <article class="step"><strong>สำรองโฟลเดอร์ข้อมูล</strong><p>คัดลอก <code>C:\PAT\background\data</code> ไปยังพื้นที่ที่ควบคุมสิทธิ เพราะมีข่าว ประวัติการตรวจทาน และเอกสารนำเข้า</p></article>
-    <article class="step"><strong>อัปเดตโปรแกรม</strong><p>เปิด <code>background\Update-PAT.bat</code> หรือใช้ตัวติดตั้งจาก Git โดยไม่ลบ <code>background\data</code></p></article>
-    <article class="step"><strong>เปิดและตรวจผล</strong><p>ดับเบิลคลิก <code>pat-intelligence.exe</code> แล้วตรวจข่าว แค็ตตาล็อก ข้อมูลนำเข้า และ Master Prompt ว่าทำงานครบ</p></article>
-  </div>
 </section>
 
 </div>
