@@ -29,7 +29,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
 <aside class="side">
   <div class="brand"><div class="brand-mark">PAT</div><div><strong>INTELLIGENCE</strong><small>คู่มือเริ่มใช้งาน</small></div></div>
   <nav aria-label="สารบัญ">
-    <a href="#daily">1. ใช้งานประจำวัน เริ่มตรงนี้</a><a href="#install">3. ติดตั้งครั้งแรก</a><a href="#dashboard">4. เมนูไหนใช้ทำอะไร</a><a href="#review">5. จากข่าวสู่ประมาณการผลกระทบ</a><a href="#prompt">6. สร้างและใช้ Master Prompt</a><a href="#exit">7. ปิดโปรแกรมอย่างถูกต้อง</a>
+    <a href="#daily">1. ใช้งานประจำวัน เริ่มตรงนี้</a><a href="#install">2. ติดตั้งครั้งแรก</a><a href="#dashboard">3. เมนูไหนใช้ทำอะไร</a><a href="#review">4. จากข่าวสู่ประมาณการผลกระทบ</a><a href="#prompt">5. สร้างและใช้ Master Prompt</a><a href="#exit">6. ปิดโปรแกรมอย่างถูกต้อง</a>
   </nav>
   <p class="side-note">โปรแกรมทำงานในคอมพิวเตอร์ Windows เครื่องนี้ ข้อมูลไม่ถูกส่งไปยังเครื่องอื่นโดยอัตโนมัติ</p>
 </aside>
@@ -60,7 +60,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
 </section>
 
 <section id="install">
-  <div class="section-head"><span class="number">3</span><h2>ติดตั้งครั้งแรก</h2></div>
+  <div class="section-head"><span class="number">2</span><h2>ติดตั้งครั้งแรก</h2></div>
   <div class="steps">
     <article class="step"><strong>เตรียม Windows Python</strong><p>ติดตั้ง Python 3.11 ขึ้นไป และเลือก <b>Add Python to PATH</b> ในหน้าติดตั้ง</p></article>
     <article class="step"><strong>แตก ZIP ไปที่ C:\PAT</strong><p>ใช้ไฟล์ <code>PAT-Intelligence-Windows.zip</code> เพียงไฟล์เดียว และแตกไฟล์ทั้งหมดออกมา</p></article>
@@ -76,7 +76,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
 </section>
 
 <section id="dashboard">
-  <div class="section-head"><span class="number">4</span><h2>เมนูไหนใช้ทำอะไร</h2></div>
+  <div class="section-head"><span class="number">3</span><h2>เมนูไหนใช้ทำอะไร</h2></div>
   <div class="card-grid">
     <article class="card menu-card"><span class="menu-icon">01</span><h3>ภาพรวมผู้บริหาร</h3><p>เริ่มจากรายได้ ต้นทุน ปริมาณสินค้า และชื่อเสียง พร้อมประมาณการเชิงคุณภาพ ทิศทาง ระดับ ระยะเวลา ความมั่นใจ และหลักฐาน</p></article>
     <article class="card menu-card"><span class="menu-icon">02</span><h3>แค็ตตาล็อกข่าว</h3><p>เปิดด้วย “ข่าวทั้งหมดที่ผ่านเกณฑ์” แล้วกรองได้ 5 กลุ่ม: กทท./เดินเรือ/โลจิสติกส์, พลังงาน/ต้นทุน, เศรษฐกิจไทยทุกอุตสาหกรรม, เศรษฐกิจโลกทุกอุตสาหกรรม และประกาศ/นโยบายภาครัฐ หมวดนโยบายอัปเดตหัวข้อจาก sitemap ทางการของเว็บไซต์รัฐบาลไทย ระบบตัดกีฬา เกม และบันเทิงออก</p></article>
@@ -87,14 +87,14 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
 </section>
 
 <section id="review">
-  <div class="section-head"><span class="number">5</span><h2>จากข่าวสู่ประมาณการผลกระทบ</h2></div>
+  <div class="section-head"><span class="number">4</span><h2>จากข่าวสู่ประมาณการผลกระทบ</h2></div>
   <div class="flow" aria-label="กระบวนการประมาณการ"><span>ข่าวและหลักฐาน</span><b>→</b><span>จัดแค็ตตาล็อก</span><b>→</b><span>ประมาณการเชิงคุณภาพ</span><b>→</b><span>ผู้ใช้ตรวจแหล่งอ้างอิง</span></div>
   <div class="callout"><strong>อ่านแรงส่งและแรงกดดันแยกกัน</strong><p>ระบบรวมข่าวที่ใช้คำอธิบายเดียวกันไว้ด้วยกัน และแสดงรายได้ ต้นทุน ปริมาณสินค้า และชื่อเสียงเป็นทิศทาง ระดับ ระยะเวลา และความมั่นใจ โดยไม่หักล้างให้เป็นคะแนนรวม หากต้องการสรุปรายละเอียด ให้ใช้ปุ่ม “สร้าง Master Prompt”</p></div>
   <p>ผลบนแดชบอร์ดเป็นประมาณการเบื้องต้นจากข้อความข่าว ไม่ใช่ผลการดำเนินงานจริง ระบบไม่สร้างยอดเงินบาท TEU หรือค่าตัวเลขเฉพาะเมื่อไม่มีฐานข้อมูลอ้างอิง รายงานประจำปีใช้เป็นบริบทองค์กรเท่านั้น ผู้ใช้ควรเปิดข่าวต้นฉบับและตรวจข้อเท็จจริงก่อนนำไปตัดสินใจ</p>
 </section>
 
 <section id="prompt">
-  <div class="section-head"><span class="number">6</span><h2>สร้างและใช้ Master Prompt</h2></div>
+  <div class="section-head"><span class="number">5</span><h2>สร้างและใช้ Master Prompt</h2></div>
   <div class="steps">
     <article class="step"><strong>เลือกวันที่ ประเภทข่าว และจำนวนข่าว</strong><p>เลือกข่าวที่เกี่ยวข้องกับ กทท. หรือข่าวเศรษฐกิจไทยและโลกทุกอุตสาหกรรม แล้วระบุ 1–50 ข่าว ค่าแนะนำคือ 10 ข่าว หากคลังมีข่าวน้อยกว่า ระบบจะใช้เท่าที่มีจริง</p></article>
     <article class="step"><strong>สร้าง Prompt ในเครื่อง</strong><p>ระบบรวมโครงสร้างบทสรุปผู้บริหาร ข่าวที่คัดเลือก และแหล่งอ้างอิงไว้ในข้อความเดียว โดยสั่งให้รักษาแก่นข่าว ตัวเลข เงื่อนไข ข้อสงวน และความไม่แน่นอนของทุกรายการที่เลือก แสดงตารางภาพรวมก่อนรายละเอียด พร้อมตารางตรวจว่าข่าวทุกหมายเลขถูกนำมาใช้ และจัดทำ HTML ที่มีสารบัญ อ่านง่ายบนมือถือ และพิมพ์เป็น PDF ได้</p></article>
@@ -105,7 +105,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
 </section>
 
 <section id="exit">
-  <div class="section-head"><span class="number">7</span><h2>ปิดโปรแกรมอย่างถูกต้อง</h2></div>
+  <div class="section-head"><span class="number">6</span><h2>ปิดโปรแกรมอย่างถูกต้อง</h2></div>
   <div class="steps">
     <article class="step"><strong>ตรวจว่างานเสร็จแล้ว</strong><p>รอให้การตรวจข่าวหรือนำเข้าข้อมูลสิ้นสุด และบันทึกงานที่กำลังแก้ไขก่อน</p></article>
     <article class="step"><strong>กดปุ่มปิดโปรแกรม</strong><p>กดปุ่ม <b>ปิดโปรแกรม</b> ซึ่งแยกอยู่ด้านขวาของแถบเมนูหลัก บนมือถือปุ่มจะแสดงเต็มแถวใต้เมนูเพิ่มเติม</p></article>
