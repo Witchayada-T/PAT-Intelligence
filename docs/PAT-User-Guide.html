@@ -29,25 +29,38 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
 <aside class="side">
   <div class="brand"><div class="brand-mark">PAT</div><div><strong>INTELLIGENCE</strong><small>คู่มือเริ่มใช้งาน</small></div></div>
   <nav aria-label="สารบัญ">
-    <a href="#roles">โหมดใช้งานในเครื่อง</a><a href="#install">ติดตั้งครั้งแรก</a><a href="#daily">เปิดใช้ทุกวัน</a><a href="#dashboard">อ่านแดชบอร์ด</a><a href="#review">ประมาณการผลกระทบ</a><a href="#prompt">Master Prompt</a><a href="#exit">ปิดโปรแกรม</a><a href="#problems">แก้ปัญหา</a><a href="#backup">สำรองข้อมูล</a>
+    <a href="#daily">ใช้งานประจำวัน</a><a href="#roles">โหมดใช้งานในเครื่อง</a><a href="#install">ติดตั้งครั้งแรก</a><a href="#dashboard">อ่านแดชบอร์ด</a><a href="#review">ประมาณการผลกระทบ</a><a href="#prompt">Master Prompt</a><a href="#exit">ปิดโปรแกรม</a><a href="#problems">แก้ปัญหา</a><a href="#backup">สำรองข้อมูล</a>
   </nav>
   <p class="side-note">โปรแกรมทำงานในคอมพิวเตอร์ Windows เครื่องนี้ ข้อมูลไม่ถูกส่งไปยังเครื่องอื่นโดยอัตโนมัติ</p>
 </aside>
 <main>
 <header class="hero">
   <p class="eyebrow">คู่มือแอปปัจจุบัน · เวอร์ชัน 2026.10.19.1 · 19 ตุลาคม 2569</p>
-  <h1>เริ่มใช้ PAT Intelligence</h1>
-  <p>ตั้งแต่เปิดโปรแกรม ไปจนถึงรวบรวมข่าว อ่านประมาณการเชิงคุณภาพ และสร้าง Master Prompt โดยใช้แอป Windows ในเครื่องเดียว</p>
+  <h1>ใช้งาน PAT Intelligence ในแต่ละวัน</h1>
+  <p>เริ่มจากเปิดโปรแกรม ตรวจข่าว อ่านแค็ตตาล็อก สร้าง Master Prompt และปิดโปรแกรมอย่างถูกต้อง โดยใช้แอป Windows ในเครื่องเดียว</p>
   <div class="actions">
     <a class="button" href="http://127.0.0.1:8080/">เปิด PAT Intelligence</a>
-    <a class="button secondary" href="#daily">ดูวิธีเปิดใช้งาน</a>
+    <a class="button secondary" href="#daily">เริ่มขั้นตอนประจำวัน</a>
     <a class="button secondary" href="/api/user-guide?format=pdf">ดาวน์โหลด PDF</a>
   </div>
 </header>
 <div class="content">
 
+<section id="daily">
+  <div class="section-head"><span class="number">1</span><h2>ใช้งานประจำวัน เริ่มตรงนี้</h2></div>
+  <div class="flow" aria-label="ขั้นตอนใช้งานประจำวัน"><span>1. เปิด<br><b>pat-intelligence.exe</b></span><b>→</b><span>2. ตรวจข่าว<br>และเลือกแค็ตตาล็อก</span><b>→</b><span>3. สร้าง<br>Master Prompt</span><b>→</b><span>4. กด<br><b>ปิดโปรแกรม</b></span></div>
+  <table class="file-table"><thead><tr><th>สิ่งที่ใช้</th><th>ใช้เมื่อใด</th></tr></thead><tbody>
+    <tr><td><code>pat-intelligence.exe</code></td><td>ดับเบิลคลิกเพื่อเปิดแอปและเบราว์เซอร์ การดับเบิลคลิกซ้ำจะเปิดหน้าเว็บของโปรแกรมที่ทำงานอยู่</td></tr>
+    <tr><td>ปุ่ม <b>ตรวจข่าวใหม่ด้วย Python</b></td><td>เลือกการตรวจแบบภาพรวม ปานกลาง หรือละเอียด แล้วกดเมื่อต้องการดึงข่าวใหม่ขณะมีอินเทอร์เน็ต</td></tr>
+    <tr><td>เมนู <b>สรุปข่าวประจำวัน</b></td><td>เลือกวัน ประเภทสรุป และจำนวนข่าว 1–50 ข่าว โดยแนะนำ 10 ข่าว แล้วสร้าง Master Prompt</td></tr>
+    <tr><td>ปุ่ม <b>ปิดโปรแกรม</b></td><td>เป็นปุ่มแยกในแถบเมนูหลัก กดและยืนยันเมื่อเลิกใช้งาน ก่อนสำรองข้อมูลหรือปิดเครื่อง</td></tr>
+  </tbody></table>
+  <p class="lead">Python ตรวจข่าวที่ถึงรอบเมื่อเปิดแอป และตรวจทุก 30 นาทีขณะแอปทำงาน เลือกระดับ ภาพรวม (สูงสุด 20 รายการ/แหล่ง), ปานกลาง (50 รายการ/แหล่ง) หรือละเอียด (200 รายการ/แหล่ง) แล้วกด “ตรวจข่าวใหม่ด้วย Python” ตัวเลขนี้เป็นเพดานการตรวจ ไม่ใช่จำนวนข่าวผลลัพธ์ เพราะแต่ละแหล่งอาจมีรายการน้อยกว่า ข่าวซ้ำและข่าวที่ไม่ผ่านเกณฑ์จะไม่เพิ่มยอด แผงเรือขนส่งจะแสดงจำนวนที่ตรวจ ข่าวใหม่ ข่าวอัปเดต ข่าวซ้ำ และข่าวที่ตัดออก หากอินเทอร์เน็ตกลับมาระหว่างเปิดหน้าเว็บ ระบบจะลองใหม่อัตโนมัติ</p>
+  <div class="callout"><strong>ถ้าเปิดโปรแกรมครั้งแรก</strong><p>ไปที่ <a href="#install">ติดตั้งครั้งแรก</a> แล้วกลับมาเริ่มขั้นตอนประจำวันนี้</p></div>
+</section>
+
 <section id="roles">
-  <div class="section-head"><span class="number">1</span><h2>เปิดใช้ได้ทันทีในเครื่องนี้</h2></div>
+  <div class="section-head"><span class="number">2</span><h2>เปิดใช้ได้ทันทีในเครื่องนี้</h2></div>
   <div class="path-grid">
     <article class="path emphasis"><span class="role">โหมดผู้ตรวจทานในเครื่อง</span><h3>ไม่มีขั้นตอนบัญชีหรือสิทธิ Admin</h3><p>เปิดแดชบอร์ด รวบรวมและค้นข่าว ดูประมาณการผลกระทบ นำเข้าเอกสาร และสร้าง Master Prompt ได้ทันที โดยไม่มีหน้าสร้างบัญชี รหัสผ่าน หรือเข้าสู่ระบบ</p></article>
     <article class="path"><span class="role">ข้อมูลอยู่ในเครื่อง</span><h3>แต่ละเครื่องแยกกัน</h3><p>ข่าว การตรวจทาน การตั้งค่า และไฟล์นำเข้าจะอยู่ใน <code>background\data</code> ของคอมพิวเตอร์ที่ติดตั้ง</p></article>
@@ -56,7 +69,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
 </section>
 
 <section id="install">
-  <div class="section-head"><span class="number">2</span><h2>ติดตั้งครั้งแรก</h2></div>
+  <div class="section-head"><span class="number">3</span><h2>ติดตั้งครั้งแรก</h2></div>
   <div class="steps">
     <article class="step"><strong>เตรียม Windows Python</strong><p>ติดตั้ง Python 3.11 ขึ้นไป และเลือก <b>Add Python to PATH</b> ในหน้าติดตั้ง</p></article>
     <article class="step"><strong>แตก ZIP ไปที่ C:\PAT</strong><p>ใช้ไฟล์ <code>PAT-Intelligence-Windows.zip</code> เพียงไฟล์เดียว และแตกไฟล์ทั้งหมดออกมา</p></article>
@@ -69,18 +82,6 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
 └─ background\            ← ไฟล์ระบบ คู่มือ เครื่องมือ และข้อมูลในเครื่อง</code></pre>
   <div class="callout"><strong>ใช้เพียงไฟล์เดียว</strong><p>สำหรับการใช้งานประจำวัน ให้เปิดเฉพาะ <code>pat-intelligence.exe</code> ไม่ต้องเปิดหรือย้ายไฟล์ภายใน <code>background</code></p></div>
   <div class="callout warning"><strong>เก็บข้อมูลสำคัญไว้ในเครื่อง</strong><p>ห้ามส่งโฟลเดอร์ <code>C:\PAT\background\data</code> ในแชตหรือเก็บใน GitHub เพราะอาจมีเอกสารและประวัติการใช้งาน</p></div>
-</section>
-
-<section id="daily">
-  <div class="section-head"><span class="number">3</span><h2>เปิดใช้ในแต่ละวัน</h2></div>
-  <div class="flow" aria-label="ขั้นตอนใช้งานประจำวัน"><span>1. เปิด<br><b>pat-intelligence.exe</b></span><b>→</b><span>2. ตรวจข่าว<br>และเลือกแค็ตตาล็อก</span><b>→</b><span>3. สร้าง<br>Master Prompt</span></div>
-  <table class="file-table"><thead><tr><th>ไฟล์</th><th>ใช้เมื่อใด</th></tr></thead><tbody>
-    <tr><td><code>pat-intelligence.exe</code></td><td>เปิดแอปและเบราว์เซอร์ การดับเบิลคลิกซ้ำจะเปิดหน้าเว็บของโปรแกรมที่ทำงานอยู่</td></tr>
-    <tr><td>ปุ่ม <b>ปิดโปรแกรม</b></td><td>เป็นปุ่มแยกในแถบเมนูหลัก กดแล้วตอบยืนยันก่อนสำรองข้อมูล ปิดเครื่อง หรือเลิกใช้งาน</td></tr>
-    <tr><td><code>background\Check-Collector.bat</code></td><td>ใช้เฉพาะเมื่อจำเป็นต้องตรวจสอบตัวรวบรวมข่าว</td></tr>
-    <tr><td><code>background\Update-PAT.bat</code></td><td>ใช้เฉพาะเมื่อต้องอัปเดตโปรแกรม หลังปิด PAT Intelligence</td></tr>
-  </tbody></table>
-  <p class="lead">Python ตรวจข่าวที่ถึงรอบเมื่อเปิดแอป และตรวจทุก 30 นาทีขณะแอปทำงาน เลือกระดับ ภาพรวม (สูงสุด 20 รายการ/แหล่ง), ปานกลาง (50 รายการ/แหล่ง) หรือละเอียด (200 รายการ/แหล่ง) แล้วกด “ตรวจข่าวใหม่ด้วย Python” ตัวเลขนี้เป็นเพดานการตรวจ ไม่ใช่จำนวนข่าวผลลัพธ์ เพราะแต่ละแหล่งอาจมีรายการน้อยกว่า ข่าวซ้ำและข่าวที่ไม่ผ่านเกณฑ์จะไม่เพิ่มยอด แผงเรือขนส่งจะแสดงจำนวนที่ตรวจ ข่าวใหม่ ข่าวอัปเดต ข่าวซ้ำ และข่าวที่ตัดออก หากอินเทอร์เน็ตกลับมาระหว่างเปิดหน้าเว็บ ระบบจะลองใหม่อัตโนมัติ</p>
 </section>
 
 <section id="dashboard">
