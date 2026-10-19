@@ -13,9 +13,9 @@ PAT Intelligence is distributed as one Windows application package. It runs the 
 
 ## Everyday use
 
-Double-click `pat-intelligence.exe`. It starts in the background and opens the dashboard. Repeated clicks reopen the running application. When finished, open ปิดโปรแกรม from the website menu and select ปิดโปรแกรม PAT.
+Double-click `pat-intelligence.exe`. It starts in the background and opens the dashboard. Repeated clicks reopen the running application. When finished, press the separate **ปิดโปรแกรม** button in the main navigation, confirm, wait for the closed message, and then close the browser tab. Closing only the tab does not stop the local application.
 
-Collection and scheduled checks run while the application is open. Closing the application or shutting down the computer stops collection until the next launch. Each installation keeps a separate `data` folder containing collected news, reviews, action history and imported evidence.
+Collection and scheduled checks run while the application is open. Closing the application or shutting down the computer stops collection until the next launch. Each installation keeps a separate `background\data` folder containing collected news, reviews, action history and imported evidence.
 
 ## Update without losing data
 
@@ -29,7 +29,7 @@ AI is optional. News collection, stored-news search, manual evidence export, rev
 
 ## Backup and recovery
 
-Stop the application before copying `C:\PAT\data` to protected backup storage. The backup can include imported organizational material, so keep access restricted. Test restoration in a separate folder before replacing a working database.
+Stop the application before copying `C:\PAT\background\data` to protected backup storage. The backup can include imported organizational material, so keep access restricted. Test restoration in a separate folder before replacing a working database.
 
 Startup errors open a local explanation page and are recorded in `C:\PAT\background\data\pat-intelligence.log`.
 

@@ -29,13 +29,13 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
 <aside class="side">
   <div class="brand"><div class="brand-mark">PAT</div><div><strong>INTELLIGENCE</strong><small>คู่มือเริ่มใช้งาน</small></div></div>
   <nav aria-label="สารบัญ">
-    <a href="#roles">โหมดใช้งานในเครื่อง</a><a href="#install">ติดตั้งครั้งแรก</a><a href="#daily">เปิดใช้ทุกวัน</a><a href="#dashboard">อ่านแดชบอร์ด</a><a href="#review">ประมาณการผลกระทบ</a><a href="#prompt">Master Prompt</a><a href="#problems">แก้ปัญหา</a><a href="#backup">สำรองข้อมูล</a>
+    <a href="#roles">โหมดใช้งานในเครื่อง</a><a href="#install">ติดตั้งครั้งแรก</a><a href="#daily">เปิดใช้ทุกวัน</a><a href="#dashboard">อ่านแดชบอร์ด</a><a href="#review">ประมาณการผลกระทบ</a><a href="#prompt">Master Prompt</a><a href="#exit">ปิดโปรแกรม</a><a href="#problems">แก้ปัญหา</a><a href="#backup">สำรองข้อมูล</a>
   </nav>
   <p class="side-note">โปรแกรมทำงานในคอมพิวเตอร์ Windows เครื่องนี้ ข้อมูลไม่ถูกส่งไปยังเครื่องอื่นโดยอัตโนมัติ</p>
 </aside>
 <main>
 <header class="hero">
-  <p class="eyebrow">คู่มือแอปปัจจุบัน · เวอร์ชัน 2026.10.14.13 · 14 ตุลาคม 2569</p>
+  <p class="eyebrow">คู่มือแอปปัจจุบัน · เวอร์ชัน 2026.10.19.1 · 19 ตุลาคม 2569</p>
   <h1>เริ่มใช้ PAT Intelligence</h1>
   <p>ตั้งแต่เปิดโปรแกรม ไปจนถึงรวบรวมข่าว อ่านประมาณการเชิงคุณภาพ และสร้าง Master Prompt โดยใช้แอป Windows ในเครื่องเดียว</p>
   <div class="actions">
@@ -76,7 +76,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
   <div class="flow" aria-label="ขั้นตอนใช้งานประจำวัน"><span>1. เปิด<br><b>pat-intelligence.exe</b></span><b>→</b><span>2. ตรวจข่าว<br>และเลือกแค็ตตาล็อก</span><b>→</b><span>3. สร้าง<br>Master Prompt</span></div>
   <table class="file-table"><thead><tr><th>ไฟล์</th><th>ใช้เมื่อใด</th></tr></thead><tbody>
     <tr><td><code>pat-intelligence.exe</code></td><td>เปิดแอปและเบราว์เซอร์ การดับเบิลคลิกซ้ำจะเปิดหน้าเว็บของโปรแกรมที่ทำงานอยู่</td></tr>
-    <tr><td>ปุ่ม <b>ปิดโปรแกรม PAT</b></td><td>เปิดเมนู <b>ปิดโปรแกรม</b> แล้วใช้ปุ่มนี้ ก่อนสำรองข้อมูลหรือปิดเครื่อง</td></tr>
+    <tr><td>ปุ่ม <b>ปิดโปรแกรม</b></td><td>เป็นปุ่มแยกในแถบเมนูหลัก กดแล้วตอบยืนยันก่อนสำรองข้อมูล ปิดเครื่อง หรือเลิกใช้งาน</td></tr>
     <tr><td><code>background\Check-Collector.bat</code></td><td>ใช้เฉพาะเมื่อจำเป็นต้องตรวจสอบตัวรวบรวมข่าว</td></tr>
     <tr><td><code>background\Update-PAT.bat</code></td><td>ใช้เฉพาะเมื่อต้องอัปเดตโปรแกรม หลังปิด PAT Intelligence</td></tr>
   </tbody></table>
@@ -89,7 +89,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
     <article class="card menu-card"><span class="menu-icon">01</span><h3>ภาพรวมผู้บริหาร</h3><p>เริ่มจากรายได้ ต้นทุน ปริมาณสินค้า และชื่อเสียง พร้อมประมาณการเชิงคุณภาพ ทิศทาง ระดับ ระยะเวลา ความมั่นใจ และหลักฐาน</p></article>
     <article class="card menu-card"><span class="menu-icon">02</span><h3>แค็ตตาล็อกข่าว</h3><p>เปิดด้วย “ข่าวทั้งหมดที่ผ่านเกณฑ์” แล้วกรองได้ 5 กลุ่ม: กทท./เดินเรือ/โลจิสติกส์, พลังงาน/ต้นทุน, เศรษฐกิจไทยทุกอุตสาหกรรม, เศรษฐกิจโลกทุกอุตสาหกรรม และประกาศ/นโยบายภาครัฐ หมวดนโยบายอัปเดตหัวข้อจาก sitemap ทางการของเว็บไซต์รัฐบาลไทย ระบบตัดกีฬา เกม และบันเทิงออก</p></article>
     <article class="card menu-card"><span class="menu-icon">03</span><h3>ตลาดและค่าระวาง</h3><p>แสดงการ์ดเฉพาะค่าตัวเลขที่ระบบดึงได้จริง ส่วน SCFI และแหล่งที่ยังดึงค่าไม่ได้จะไม่สร้างการ์ดเปล่า แต่คงเป็นลิงก์ใต้หัวข้อ “เว็บไซต์ข้อมูลตลาดเพิ่มเติม” ให้เปิดดูต้นทางเอง</p></article>
-    <article class="card menu-card"><span class="menu-icon">04</span><h3>สรุปข่าวประจำวัน</h3><p>เลือกวันและประเภทสรุป “ข่าวที่เกี่ยวข้องกับ กทท.” หรือ “ข่าวเศรษฐกิจไทยและโลก · ทุกอุตสาหกรรม” แล้วกด “1. สร้าง Master Prompt” ระบบสร้างรูปแบบสรุประดับผู้บริหาร Prompt ถูกสร้างในเครื่องจากข่าวที่จัดเก็บ</p></article>
+    <article class="card menu-card"><span class="menu-icon">04</span><h3>สรุปข่าวประจำวัน</h3><p>เลือกวัน ประเภทสรุป และจำนวนข่าว 1–50 ข่าว โดยแนะนำ 10 ข่าวสำหรับรายงานผู้บริหาร แล้วกด “1. สร้าง Master Prompt” ระบบสร้าง Prompt ในเครื่องจากข่าวที่จัดเก็บ</p></article>
     <article class="card menu-card"><span class="menu-icon">05</span><h3>การดำเนินการ</h3><p>มอบหมายเจ้าของ กำหนดวันครบกำหนด บันทึกหลักฐาน และยืนยันงานที่เสร็จ</p></article>
   </div>
 </section>
@@ -104,21 +104,32 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
 <section id="prompt">
   <div class="section-head"><span class="number">6</span><h2>สร้างและใช้ Master Prompt</h2></div>
   <div class="steps">
-    <article class="step"><strong>เลือกวันที่และประเภทข่าว</strong><p>เลือกข่าวที่เกี่ยวข้องกับ กทท. หรือข่าวเศรษฐกิจไทยและโลกทุกอุตสาหกรรม</p></article>
-    <article class="step"><strong>สร้าง Prompt ในเครื่อง</strong><p>ระบบรวมโครงสร้างสรุประดับผู้บริหาร ข่าวที่คัดเลือก และแหล่งอ้างอิงไว้ในข้อความเดียว โดยสั่งให้รักษาแก่นข่าวโดยไม่จำกัดความยาวตายตัว แสดงตารางภาพรวมก่อนรายละเอียด และจัดทำ HTML ที่มีสารบัญ อ่านง่ายบนมือถือ และพิมพ์เป็น PDF ได้</p></article>
+    <article class="step"><strong>เลือกวันที่ ประเภทข่าว และจำนวนข่าว</strong><p>เลือกข่าวที่เกี่ยวข้องกับ กทท. หรือข่าวเศรษฐกิจไทยและโลกทุกอุตสาหกรรม แล้วระบุ 1–50 ข่าว ค่าแนะนำคือ 10 ข่าว หากคลังมีข่าวน้อยกว่า ระบบจะใช้เท่าที่มีจริง</p></article>
+    <article class="step"><strong>สร้าง Prompt ในเครื่อง</strong><p>ระบบรวมโครงสร้างบทสรุปผู้บริหาร ข่าวที่คัดเลือก และแหล่งอ้างอิงไว้ในข้อความเดียว โดยสั่งให้รักษาแก่นข่าว ตัวเลข เงื่อนไข ข้อสงวน และความไม่แน่นอนของทุกรายการที่เลือก แสดงตารางภาพรวมก่อนรายละเอียด พร้อมตารางตรวจว่าข่าวทุกหมายเลขถูกนำมาใช้ และจัดทำ HTML ที่มีสารบัญ อ่านง่ายบนมือถือ และพิมพ์เป็น PDF ได้</p></article>
     <article class="step"><strong>ตรวจข่าวและลิงก์</strong><p>ตรวจหัวข้อ วันที่ สำนักข่าว และลิงก์ต้นทางก่อนคัดลอกหรือดาวน์โหลดไฟล์ข้อความ</p></article>
     <article class="step"><strong>นำไปใช้กับเครื่องมือที่องค์กรอนุมัติ</strong><p>วาง Prompt ด้วยตนเอง และตรวจคำตอบกับหลักฐานอีกครั้งก่อนนำเสนอผู้บริหาร</p></article>
   </div>
   <div class="callout"><strong>แอปปัจจุบันไม่มีหน้าตั้งค่าบริการวิเคราะห์ภายนอก</strong><p>การสร้าง Master Prompt ไม่ส่งข่าวออกจากเครื่องโดยอัตโนมัติ ผู้ใช้เป็นผู้เลือกว่าจะนำข้อความไปใช้ที่ใด</p></div>
 </section>
 
+<section id="exit">
+  <div class="section-head"><span class="number">7</span><h2>ปิดโปรแกรมอย่างถูกต้อง</h2></div>
+  <div class="steps">
+    <article class="step"><strong>ตรวจว่างานเสร็จแล้ว</strong><p>รอให้การตรวจข่าวหรือนำเข้าข้อมูลสิ้นสุด และบันทึกงานที่กำลังแก้ไขก่อน</p></article>
+    <article class="step"><strong>กดปุ่มปิดโปรแกรม</strong><p>กดปุ่ม <b>ปิดโปรแกรม</b> ซึ่งแยกอยู่ด้านขวาของแถบเมนูหลัก บนมือถือปุ่มจะแสดงเต็มแถวใต้เมนูเพิ่มเติม</p></article>
+    <article class="step"><strong>ยืนยันการปิด</strong><p>ตอบยืนยันในหน้าต่างที่แสดง แล้วรอจนเห็นข้อความ “ปิดโปรแกรม PAT แล้ว”</p></article>
+    <article class="step"><strong>ปิดแท็บเบราว์เซอร์</strong><p>ปิดแท็บได้หลังเห็นข้อความยืนยัน เมื่อต้องการใช้อีกครั้งให้ดับเบิลคลิก <code>pat-intelligence.exe</code></p></article>
+  </div>
+  <div class="callout warning"><strong>การปิดแท็บอย่างเดียวไม่หยุดโปรแกรม</strong><p>ต้องกดปุ่ม <b>ปิดโปรแกรม</b> เพื่อหยุดตัวรวบรวมข่าวและฐานข้อมูลอย่างเรียบร้อย โดยเฉพาะก่อนสำรองข้อมูล อัปเดตโปรแกรม หรือปิดเครื่อง</p></div>
+</section>
+
 <section id="problems">
-  <div class="section-head"><span class="number">7</span><h2>เมื่อใช้งานไม่ได้ ให้เริ่มตรงนี้</h2></div>
+  <div class="section-head"><span class="number">8</span><h2>เมื่อใช้งานไม่ได้ ให้เริ่มตรงนี้</h2></div>
   <div class="trouble-grid">
     <article class="trouble"><h3>ดับเบิลคลิกแล้วไม่เปิด</h3><p>ตรวจว่า Windows Python 3.11+ ใช้งานได้ แล้วเปิด <code>background\data\startup-error.html</code> หรือ <code>background\data\pat-intelligence.log</code> เพื่ออ่านสาเหตุ</p></article>
     <article class="trouble"><h3>ขึ้นว่าเชื่อมต่อโปรแกรม PAT ไม่ได้</h3><p>ดับเบิลคลิก <code>pat-intelligence.exe</code> อีกครั้ง หากยังไม่ได้ ให้ตรวจไฟล์บันทึกด้านบนและตรวจว่าพอร์ต 8080 ไม่ถูกโปรแกรมอื่นใช้</p></article>
     <article class="trouble"><h3>ข่าวไม่อัปเดต</h3><p>เปิด <code>background\Check-Collector.bat</code> แล้วดูผลใน <code>background\data\collector-check.json</code> ความล้มเหลวของบางแหล่งไม่ลบข่าวเดิม</p></article>
-    <article class="trouble"><h3>ยังเห็นหน้า Admin หรือเมนู “งานวิเคราะห์” รุ่นเก่า</h3><p>ปิดโปรแกรมเดิม แตก ZIP ล่าสุดทับไฟล์โปรแกรม แล้วเปิด <code>pat-intelligence.exe</code> ใหม่ กด <strong>Ctrl+F5</strong> และตรวจเลขเวอร์ชันที่ท้ายหน้าให้เป็น <code>2026.10.14.13</code></p></article>
+    <article class="trouble"><h3>ยังเห็นหน้า Admin หรือเมนู “งานวิเคราะห์” รุ่นเก่า</h3><p>ปิดโปรแกรมเดิม แตก ZIP ล่าสุดทับไฟล์โปรแกรม แล้วเปิด <code>pat-intelligence.exe</code> ใหม่ กด <strong>Ctrl+F5</strong> และตรวจเลขเวอร์ชันที่ท้ายหน้าให้เป็น <code>2026.10.19.1</code></p></article>
   </div>
   <h3>คำถามที่พบบ่อย</h3>
   <details><summary>ต้องเปิด Ubuntu หรือ Docker หรือไม่?</summary><p>ไม่ต้อง แอป Windows ใช้ไฟล์ Go executable และ Windows Python โดยตรง</p></details>
@@ -128,9 +139,9 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
 </section>
 
 <section id="backup">
-  <div class="section-head"><span class="number">8</span><h2>สำรองและอัปเดตอย่างปลอดภัย</h2></div>
+  <div class="section-head"><span class="number">9</span><h2>สำรองและอัปเดตอย่างปลอดภัย</h2></div>
   <div class="steps">
-    <article class="step"><strong>หยุดโปรแกรม</strong><p>เปิดเมนู <b>ปิดโปรแกรม</b> แล้วกด <b>ปิดโปรแกรม PAT</b> ก่อนคัดลอกข้อมูล</p></article>
+    <article class="step"><strong>หยุดโปรแกรม</strong><p>กดปุ่ม <b>ปิดโปรแกรม</b> ในแถบเมนูหลักและรอข้อความยืนยันก่อนคัดลอกข้อมูล</p></article>
     <article class="step"><strong>สำรองโฟลเดอร์ข้อมูล</strong><p>คัดลอก <code>C:\PAT\background\data</code> ไปยังพื้นที่ที่ควบคุมสิทธิ เพราะมีข่าว ประวัติการตรวจทาน และเอกสารนำเข้า</p></article>
     <article class="step"><strong>อัปเดตโปรแกรม</strong><p>เปิด <code>background\Update-PAT.bat</code> หรือใช้ตัวติดตั้งจาก Git โดยไม่ลบ <code>background\data</code></p></article>
     <article class="step"><strong>เปิดและตรวจผล</strong><p>ดับเบิลคลิก <code>pat-intelligence.exe</code> แล้วตรวจข่าว แค็ตตาล็อก ข้อมูลนำเข้า และ Master Prompt ว่าทำงานครบ</p></article>
