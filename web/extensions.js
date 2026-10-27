@@ -8,10 +8,10 @@ function filters(parent,withQuestion=false){const f=node('form');const values={}
 function bangkokDay(offset=0){const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(Date.now()+offset*86400000)).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));return parts.year+'-'+parts.month+'-'+parts.day}
 function setupDailyPrompt(){
  const card=node('article',undefined,'story');
- card.append(node('h3','สร้าง Master Prompt สรุปข่าวตามช่วงวันที่'),node('p','เริ่มด้วยแก่นข่าวรายรายการก่อนรวมประเด็นและวิเคราะห์ · เลือกข่าวเกี่ยวกับ กทท. หรือข่าวเศรษฐกิจไทยและโลกทุกอุตสาหกรรม · ขั้นตอนนี้สร้างในเครื่อง','meta'));
+ card.append(node('h3','สร้าง Master Prompt สรุปข่าวตามช่วงวันที่'),node('p','เริ่มด้วยพาดหัวและแก่นข่าวรายรายการก่อนรวมประเด็น · สำหรับชุดข่าว กทท. จะสรุปเฉพาะข่าวที่อาจเกี่ยวข้องโดยไม่ประเมินผลกระทบ · ขั้นตอนนี้สร้างในเครื่อง','meta'));
  const from=field(card,'วันที่เริ่มต้น (เวลาไทย)',bangkokDay(-6),false);from.type='date';from.max=bangkokDay();
  const to=field(card,'วันที่สิ้นสุด (เวลาไทย)',bangkokDay(),false);to.type='date';to.max=bangkokDay();
- const scope=choice(card,'ประเภทสรุป','pat',{pat:'ข่าวที่เกี่ยวข้องกับ กทท.',economy:'ข่าวเศรษฐกิจไทยและโลก · ทุกอุตสาหกรรม'});
+ const scope=choice(card,'ประเภทสรุป','pat',{pat:'ข่าวที่อาจเกี่ยวข้องกับ กทท. · ไม่วิเคราะห์ผลกระทบ',economy:'ข่าวเศรษฐกิจไทยและโลก · ทุกอุตสาหกรรม'});
  const limit=field(card,'จำนวนข่าวสูงสุดที่ต้องการสรุป','10',false);limit.type='number';limit.min='1';limit.max='50';limit.step='1';limit.inputMode='numeric';
  card.append(node('p','ช่วงวันที่แนะนำคือ 7 วันล่าสุด · แนะนำ 10 ข่าวสำหรับรายงานผู้บริหาร · เลือกได้ 1–50 ข่าว','meta'));
  const status=node('p');status.setAttribute('role','status');
