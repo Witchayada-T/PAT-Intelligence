@@ -11,7 +11,7 @@ Use only **[downloads/PAT-Intelligence-Windows.zip](downloads/PAT-Intelligence-W
 3. Double-click `pat-intelligence.exe`.
 4. The dashboard opens automatically. No terminal, Docker, Ubuntu, account, password, or admin setup is required.
 
-The main folder contains only `pat-intelligence.exe` and `background`. Open only the executable; supporting files and local data stay under `C:\PAT\background`. The app runs only while the executable is open. To stop it, press the separate **ปิดโปรแกรม** button in the main navigation and confirm. Version: `2026.10.19.1`.
+The main folder contains only `pat-intelligence.exe` and `background`. Open only the executable; supporting files and local data stay under `C:\PAT\background`. The app runs only while the executable is open. To stop it, press the separate **ปิดโปรแกรม** button in the main navigation and confirm. Version: `2026.10.27.1`.
 
 For Excel/PDF import, run `background\Install-Import-Tools.bat` once. If news collection has a problem, run `background\Check-Collector.bat`; its result is saved to `background\data\collector-check.json`.
 
@@ -21,7 +21,7 @@ For Excel/PDF import, run `background\Install-Import-Tools.bat` once. If news co
 2. The Python collector checks due sources at startup and every 30 minutes while the app is open. Choose **ภาพรวม**, **ปานกลาง**, or **ละเอียด**, then press **ตรวจข่าวใหม่ด้วย Python**. The levels inspect up to 20, 50, or 200 feed items per source. This is a ceiling, not a guaranteed result count: a feed may expose fewer items, and duplicate or excluded items do not increase the catalog total. The progress panel reports inspected, new, updated, duplicate, and excluded counts.
 3. Open **แค็ตตาล็อกข่าว**. It starts with **ข่าวทั้งหมดที่ผ่านเกณฑ์**, followed by filters for PAT/maritime/logistics, energy/operating costs, the Thai economy across all industries, the global economy across all industries, and Thai/global government policy.
 4. Sports, games, and entertainment are excluded before storage and from existing catalog results.
-5. Open **สรุปข่าวประจำวัน**, choose the date, summary type and number of news items, then press **1. สร้าง Master Prompt**. The suggested value is 10 and the allowed range is 1–50. The prompt creates an executive brief while preserving every selected story's core idea, numbers, conditions and uncertainty. It also requires an evidence coverage table, issue-by-issue details, and navigable Thai HTML that works on mobile and prints to PDF. Prompt generation uses no AI or tokens.
+5. Open **สรุปข่าวตามช่วงวันที่**, choose the start date, end date, summary type and number of news items, then press **1. สร้าง Master Prompt**. The suggested period is the latest seven days, the suggested item count is 10, and the allowed item range is 1–50. The prompt searches only the selected period and creates an executive brief while preserving every selected story's core idea, numbers, conditions and uncertainty. It also requires an evidence coverage table, issue-by-issue details, and navigable Thai HTML that works on mobile and prints to PDF. Prompt generation uses no AI or tokens.
 6. Review the cited headlines and links, then copy or download the Master Prompt for use with a text-analysis tool approved by the organization. The app does not send it automatically.
 7. When finished, press the separate **ปิดโปรแกรม** button, confirm, wait for the closed message, and then close the browser tab. Closing only the tab does not stop the local application.
 

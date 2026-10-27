@@ -130,6 +130,27 @@ class LocalModulesTests(unittest.TestCase):
   pat=assistant.daily_prompt(self.c,dict(day=self.today,scope='pat'))
   self.assertIn(company['title'],economic['prompt']);self.assertNotIn(company['title'],pat['prompt'])
   self.assertIn('ระดับผู้บริหาร',economic['master_prompt']);self.assertIn('ทุกอุตสาหกรรม',economic['master_prompt'])
+ def test_pat_prompt_searches_selected_date_range(self):
+  previous=(dt.date.fromisoformat(self.today)-dt.timedelta(days=1)).isoformat()
+  self.c.execute('UPDATE articles SET published_at=? WHERE url=?',(previous+'T00:00:00Z',self.news['url']));self.c.commit()
+  result=assistant.daily_prompt(self.c,dict(scope='pat',**{'from':previous,'to':self.today}))
+  self.assertEqual(result['from'],previous);self.assertEqual(result['to'],self.today);self.assertEqual(result['news_count'],1)
+  self.assertIn('ช่วงวันที่ข่าวตามเวลา Asia/Bangkok: '+previous+' ถึง '+self.today,result['prompt'])
+ def test_daily_prompt_rejects_reverse_date_range(self):
+  previous=(dt.date.fromisoformat(self.today)-dt.timedelta(days=1)).isoformat()
+  with self.assertRaises(ValueError):assistant.daily_prompt(self.c,dict(scope='pat',**{'from':self.today,'to':previous}))
+ def test_pat_prompt_accepts_legacy_general_catalog(self):
+  article=self.c.execute('SELECT id FROM articles WHERE url=?',(self.news['url'],)).fetchone()[0]
+  self.c.execute("UPDATE articles SET screening='industry_candidate' WHERE id=?",(article,));self.c.execute("UPDATE article_catalog SET catalog='general' WHERE article_id=?",(article,));self.c.commit()
+  result=assistant.daily_prompt(self.c,dict(day=self.today,scope='pat'))
+  self.assertEqual(result['news_count'],1);self.assertEqual(result['sources'][0]['catalog_label'],'ข่าวเกี่ยวข้องกับ กทท. จากการคัดกรอง')
+  self.assertIn(self.news['title'],result['prompt'])
+ def test_pat_prompt_is_created_when_no_pat_news_exists(self):
+  article=self.c.execute('SELECT id FROM articles WHERE url=?',(self.news['url'],)).fetchone()[0]
+  self.c.execute("UPDATE articles SET screening='general' WHERE id=?",(article,));self.c.execute("UPDATE article_catalog SET catalog='general' WHERE article_id=?",(article,));self.c.commit()
+  result=assistant.daily_prompt(self.c,dict(day=self.today,scope='pat'))
+  self.assertEqual(result['news_count'],0);self.assertGreater(len(result['prompt']),1000)
+  self.assertIn('(ไม่มีข่าวที่ตรงเกณฑ์ในข้อมูลที่จัดเก็บ)',result['prompt'])
  def test_catalogs_are_reused_by_news_and_prompt(self):
   article=self.c.execute('SELECT id FROM articles WHERE url=?',(self.news['url'],)).fetchone()[0]
   self.assertEqual(economy.catalog(self.c,article),'energy_costs')
