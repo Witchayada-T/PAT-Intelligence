@@ -30,7 +30,7 @@ type app struct {
 	shutdown     chan struct{}
 }
 
-const appVersion = "2026.10.27.1"
+const appVersion = "2026.10.27.2"
 
 func (a *app) command(args ...string) ([]byte, error) {
 	if a.runner != nil {
