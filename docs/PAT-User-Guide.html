@@ -37,7 +37,7 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
 <header class="hero">
   <p class="eyebrow">คู่มือแอปปัจจุบัน · เวอร์ชัน 2026.10.27.3 · 27 ตุลาคม 2569</p>
   <h1>ใช้งาน PAT Intelligence ในแต่ละวัน</h1>
-  <p>เริ่มจากเปิดโปรแกรม ตรวจข่าว อ่านแค็ตตาล็อก สร้าง Master Prompt และปิดโปรแกรมอย่างถูกต้อง โดยใช้แอป Windows ในเครื่องเดียว</p>
+  <p>คู่มือภาษาไทยตั้งแต่ดาวน์โหลดไฟล์ แตก ZIP ไปยังโฟลเดอร์ที่ถูกต้อง ติดตั้ง Python ที่ให้มาในชุด เปิดโปรแกรม ตรวจข่าว สร้าง Master Prompt และปิดโปรแกรมอย่างถูกต้อง</p>
   <div class="actions">
     <a class="button" href="http://127.0.0.1:8080/">เปิด PAT Intelligence</a>
     <a class="button secondary" href="#daily">เริ่มขั้นตอนประจำวัน</a>
@@ -62,16 +62,20 @@ details{border:1px solid var(--line);border-radius:12px;padding:13px 16px;backgr
 <section id="install">
   <div class="section-head"><span class="number">2</span><h2>ติดตั้งครั้งแรก</h2></div>
   <div class="steps">
-    <article class="step"><strong>เตรียม Windows Python</strong><p>ติดตั้ง Python 3.11 ขึ้นไป และเลือก <b>Add Python to PATH</b> ในหน้าติดตั้ง</p></article>
-    <article class="step"><strong>แตก ZIP ไปที่ C:\PAT</strong><p>ใช้ไฟล์ <code>PAT-Intelligence-Windows.zip</code> เพียงไฟล์เดียว และแตกไฟล์ทั้งหมดออกมา</p></article>
-    <article class="step"><strong>เปิด pat-intelligence.exe</strong><p>ดับเบิลคลิกไฟล์เดียวนี้ โปรแกรมจะเปิดเบราว์เซอร์ที่ <code>http://127.0.0.1:8080</code> อัตโนมัติ ไม่ต้องเปิด Terminal</p></article>
+    <article class="step"><strong>ดาวน์โหลด ZIP ไว้ใน Downloads</strong><p>ดาวน์โหลดไฟล์ <code>PAT-Intelligence-Windows.zip</code> เพียงไฟล์เดียวจาก GitHub ไฟล์ที่ดาวน์โหลดมาปกติจะอยู่ใน <code>C:\Users\ชื่อผู้ใช้\Downloads</code> ยังไม่ต้องเปิดไฟล์ <code>pat-intelligence.exe</code> จากใน ZIP</p></article>
+    <article class="step"><strong>สร้างโฟลเดอร์ C:\PAT</strong><p>เปิด File Explorer เลือกไดรฟ์ <code>C:</code> สร้างโฟลเดอร์ใหม่ชื่อ <code>PAT</code> โฟลเดอร์นี้เป็นที่เก็บโปรแกรมและข้อมูลในเครื่อง</p></article>
+    <article class="step"><strong>แตก ZIP ไปที่ C:\PAT</strong><p>คลิกขวา <code>PAT-Intelligence-Windows.zip</code> เลือก <b>Extract All…</b> กำหนดปลายทางเป็น <code>C:\PAT</code> แล้วกด <b>Extract</b> เมื่อเสร็จต้องเห็นโปรแกรม <code>pat-intelligence</code> ตัวติดตั้ง <code>python-3.15.2-amd64</code> และโฟลเดอร์ <code>background</code> อยู่ในโฟลเดอร์เดียวกัน</p></article>
+    <article class="step"><strong>ติดตั้ง Python จากไฟล์ที่ให้มา</strong><p>ขั้นตอนนี้ทำครั้งแรกเพียงครั้งเดียว หากเครื่องยังไม่มี Python ให้ดับเบิลคลิก <code>C:\PAT\python-3.15.2-amd64.exe</code> เลือกช่อง <b>Add Python to PATH</b> แล้วกด <b>Install Now</b> เมื่อติดตั้งเสร็จให้ปิดหน้าต่างติดตั้ง</p></article>
+    <article class="step"><strong>เปิด pat-intelligence.exe</strong><p>ดับเบิลคลิก <code>C:\PAT\pat-intelligence.exe</code> โปรแกรมจะเปิดเบราว์เซอร์ที่ <code>http://127.0.0.1:8080</code> อัตโนมัติ ไม่ต้องเปิด Terminal, Git Bash, Docker หรือ Ubuntu</p></article>
     <article class="step"><strong>เริ่มใช้แดชบอร์ด</strong><p>หน้าเว็บเปิดโดยตรงในโหมดผู้ตรวจทาน ไม่ต้องสร้างบัญชี รหัสผ่าน หรือเข้าสู่ระบบ</p></article>
     <article class="step"><strong>เพิ่มเครื่องมือนำเข้า เมื่อจำเป็น</strong><p>เปิด <code>background\Install-Import-Tools.bat</code> หนึ่งครั้ง หากต้องใช้ Excel หรือ PDF</p></article>
   </div>
   <pre><code>C:\PAT\
-├─ pat-intelligence.exe   ← ดับเบิลคลิกไฟล์นี้เพื่อใช้งาน
-└─ background\            ← ไฟล์ระบบ คู่มือ เครื่องมือ และข้อมูลในเครื่อง</code></pre>
-  <div class="callout"><strong>ใช้เพียงไฟล์เดียว</strong><p>สำหรับการใช้งานประจำวัน ให้เปิดเฉพาะ <code>pat-intelligence.exe</code> ไม่ต้องเปิดหรือย้ายไฟล์ภายใน <code>background</code></p></div>
+├─ pat-intelligence.exe    ← ดับเบิลคลิกไฟล์นี้เพื่อใช้งาน
+├─ python-3.15.2-amd64.exe ← ตัวติดตั้ง Python ใช้ครั้งแรกเมื่อเครื่องยังไม่มี Python
+└─ background\             ← ไฟล์ระบบ คู่มือ เครื่องมือ และข้อมูลในเครื่อง</code></pre>
+  <div class="callout"><strong>ไฟล์ควรเก็บไว้ที่ใด</strong><p>เก็บ <code>pat-intelligence.exe</code> และโฟลเดอร์ <code>background</code> ไว้ด้วยกันที่ <code>C:\PAT</code> ตลอดการใช้งาน สำหรับการใช้งานประจำวันให้เปิดเฉพาะ <code>C:\PAT\pat-intelligence.exe</code> ส่วนตัวติดตั้ง Python ใช้เพียงครั้งแรกและเก็บไว้ใน <code>C:\PAT</code> ได้ หลังแตกไฟล์สำเร็จสามารถลบ ZIP ใน Downloads เพื่อคืนพื้นที่ได้</p></div>
+  <div class="callout warning"><strong>อย่าเปิดโปรแกรมจากใน ZIP หรือย้ายเฉพาะไฟล์ EXE</strong><p><code>pat-intelligence.exe</code> ต้องอยู่ข้างโฟลเดอร์ <code>background</code> หากย้ายเฉพาะ EXE โปรแกรมจะหาเว็บ ตัวรวบรวมข่าว และการตั้งค่าไม่พบ</p></div>
   <div class="callout warning"><strong>เก็บข้อมูลสำคัญไว้ในเครื่อง</strong><p>ห้ามส่งโฟลเดอร์ <code>C:\PAT\background\data</code> ในแชตหรือเก็บใน GitHub เพราะอาจมีเอกสารและประวัติการใช้งาน</p></div>
 </section>
 
