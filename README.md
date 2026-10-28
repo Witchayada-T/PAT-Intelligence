@@ -1,8 +1,8 @@
 # PAT Intelligence
 
-PAT Intelligence is a local Windows application for collecting public news, organizing it for port-industry review, and preparing evidence for PAT performance analysis. The interface is Thai-first. The Go executable opens the website; Python collects the news.
+PAT Intelligence is a local Windows and macOS application for collecting public news, organizing it for port-industry review, and preparing evidence for PAT performance analysis. The interface is Thai-first. The Go executable opens the website; Python collects the news.
 
-## Download and start
+## Windows download and start
 
 Use only **[downloads/PAT-Intelligence-Windows.zip](downloads/PAT-Intelligence-Windows.zip)**.
 
@@ -37,6 +37,18 @@ Close the app before running `background\Update-PAT.bat`. The updater verifies t
 
 The current guides are [HTML](docs/PAT-User-Guide.html) and [PDF](docs/PAT-User-Guide.pdf).
 
+## Mac download and start
+
+Use **[downloads/Mac/PAT-Intelligence-Mac.zip](downloads/Mac/PAT-Intelligence-Mac.zip)**. This is a separate package; the Windows ZIP remains unchanged.
+
+1. Double-click the ZIP and drag `PAT Intelligence.app` into Applications.
+2. Open `PAT Intelligence.app`. It selects Apple Silicon or Intel automatically.
+3. On the first launch, the app uses an existing Python 3.11+ installation or downloads a user-local Python 3.12 automatically. No Terminal command or administrator account is required. Internet access is required for this first-time setup and for news collection.
+4. If macOS Gatekeeper blocks the unsigned pilot app, Control-click the app, choose **Open**, then choose **Open** once. Later launches use a normal double-click.
+5. Use the **ปิดโปรแกรม** button before closing the browser tab.
+
+The Mac app keeps its database and managed Python under `~/Library/Application Support/PAT Intelligence`, outside the `.app` bundle. Replacing the app therefore does not replace local data. The Mac guides are [HTML](docs/PAT-User-Guide-Mac.html) and [PDF](docs/PAT-User-Guide-Mac.pdf).
+
 ## Project folders
 
 - `cmd/pat/` — Go desktop/local web server
@@ -46,7 +58,7 @@ The current guides are [HTML](docs/PAT-User-Guide.html) and [PDF](docs/PAT-User-
 - `seed/` — public news metadata for first start
 - `docs/` — current user and technical guides
 - `tests/` — automated tests
-- `downloads/` — the single supported Windows package
+- `downloads/` — separate supported Windows and Mac packages
 
 ## Developer checks
 
@@ -61,4 +73,13 @@ Build the Windows GUI and package:
 ```text
 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H=windowsgui" -o dist/pat-intelligence.exe ./cmd/pat
 python scripts/package.py
+```
+
+Build the dual-architecture Mac app and its separate package:
+
+```text
+PAT_GUIDE_BROWSER=/path/to/chromium python scripts/create_macos_user_guide_pdf.py
+GOOS=darwin GOARCH=arm64 CGO_ENABLED=0 go build -buildvcs=false -trimpath -o dist/macos/pat-intelligence-arm64 ./cmd/pat
+GOOS=darwin GOARCH=amd64 CGO_ENABLED=0 go build -buildvcs=false -trimpath -o dist/macos/pat-intelligence-amd64 ./cmd/pat
+python scripts/package_macos.py
 ```

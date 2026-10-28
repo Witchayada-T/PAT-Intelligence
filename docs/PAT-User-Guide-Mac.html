@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>คู่มือ PAT Intelligence สำหรับ Mac</title>
+<style>
+:root{--navy:#12364f;--teal:#087c78;--ink:#17364c;--muted:#587083;--line:#cfdee5;--soft:#f1f7f8;--warn:#fff4df}
+*{box-sizing:border-box}body{margin:0;background:#edf3f5;color:var(--ink);font:17px/1.65 -apple-system,BlinkMacSystemFont,"Noto Sans Thai","Thonburi",sans-serif}
+main{max-width:960px;margin:0 auto;background:white;min-height:100vh;padding:48px 56px}h1{font-size:38px;line-height:1.2;margin:6px 0 12px}h2{font-size:27px;margin:0}h3{margin:0 0 4px}.eyebrow{color:var(--teal);font-weight:700;letter-spacing:.04em}.lead{font-size:20px;color:var(--muted)}section{padding:30px 0;border-top:1px solid var(--line)}.section-head{display:flex;align-items:center;gap:14px;margin-bottom:20px}.number{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;background:var(--teal);color:white;font-size:22px;font-weight:800}.steps{display:grid;gap:14px}.step{border:1px solid var(--line);border-radius:14px;padding:17px 20px;background:#fff}.step strong{font-size:19px}.step p{margin:5px 0 0}.callout{margin:18px 0;padding:17px 20px;background:var(--soft);border-left:5px solid var(--teal);border-radius:10px}.warning{background:var(--warn);border-color:#bd7300}code{background:#edf2f4;border:1px solid #d9e3e7;border-radius:6px;padding:2px 6px}table{width:100%;border-collapse:collapse}th,td{padding:12px;text-align:left;border-bottom:1px solid var(--line)}th{background:var(--soft)}.flow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.flow span{padding:12px 15px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}
+@media(max-width:680px){main{padding:28px 20px}h1{font-size:30px}table{font-size:15px}}
+@media print{body{background:white}main{max-width:none;padding:0 5mm}section{break-inside:auto}.step,.callout,table{break-inside:avoid}}
+</style>
+</head>
+<body><main>
+<p class="eyebrow">PAT INTELLIGENCE · คู่มือสำหรับ macOS</p>
+<h1>เปิดแอปครั้งเดียว แล้วเริ่มตรวจข่าวได้เลย</h1>
+<p class="lead">แพ็กเกจ Mac แยกจาก Windows โดยสิ้นเชิง รองรับทั้ง Apple Silicon และ Intel แอปเลือกไฟล์ที่เหมาะกับเครื่องและเตรียม Python ให้อัตโนมัติ</p>
+
+<section>
+  <div class="section-head"><span class="number">1</span><h2>ใช้งานประจำวัน</h2></div>
+  <div class="flow"><span>ดับเบิลคลิก<br><b>PAT Intelligence.app</b></span><b>→</b><span>ตรวจข่าวใหม่</span><b>→</b><span>อ่านแค็ตตาล็อก</span><b>→</b><span>สร้าง Master Prompt</span><b>→</b><span>กดปิดโปรแกรม</span></div>
+  <div class="callout"><strong>เปิดเพียงไฟล์เดียว</strong><br>หลังตั้งค่าครั้งแรก ให้ดับเบิลคลิก <code>PAT Intelligence.app</code> ทุกครั้ง ไม่ต้องเปิด Terminal และไม่ต้องเปิดไฟล์ภายในแอป</div>
+</section>
+
+<section>
+  <div class="section-head"><span class="number">2</span><h2>ติดตั้งครั้งแรก</h2></div>
+  <div class="steps">
+    <article class="step"><strong>1. ดาวน์โหลด ZIP สำหรับ Mac</strong><p>ใช้ไฟล์ <code>PAT-Intelligence-Mac.zip</code> เท่านั้น ไฟล์ Windows ใช้กับ Mac ไม่ได้</p></article>
+    <article class="step"><strong>2. แตก ZIP</strong><p>ดับเบิลคลิก ZIP แล้วเปิดโฟลเดอร์ <code>PAT-Intelligence-Mac</code></p></article>
+    <article class="step"><strong>3. ย้ายแอปไป Applications</strong><p>ลาก <code>PAT Intelligence.app</code> ไปไว้ในโฟลเดอร์ Applications เพื่อให้หาได้ง่าย</p></article>
+    <article class="step"><strong>4. เปิดแอป</strong><p>ดับเบิลคลิก <code>PAT Intelligence.app</code> แอปตรวจชนิดชิปและเปิดแดชบอร์ดในเบราว์เซอร์อัตโนมัติ</p></article>
+    <article class="step"><strong>5. รอการเตรียม Python ครั้งแรก</strong><p>หากเครื่องยังไม่มี Python 3.11 ขึ้นไป แอปจะดาวน์โหลด Python 3.12 ไว้เฉพาะผู้ใช้โดยอัตโนมัติ ต้องเชื่อมต่ออินเทอร์เน็ตและอาจใช้เวลาหลายนาที ขั้นตอนนี้ทำครั้งเดียว</p></article>
+  </div>
+  <div class="callout warning"><strong>หาก Mac แจ้งว่าไม่สามารถตรวจสอบผู้พัฒนา</strong><br>เนื่องจากรุ่นนำร่องยังไม่ได้ลงนามด้วย Apple Developer ให้ Control-click ที่ <code>PAT Intelligence.app</code> เลือก <b>Open</b> แล้วเลือก <b>Open</b> อีกครั้ง ทำเพียงครั้งแรก หลังจากนั้นดับเบิลคลิกได้ตามปกติ</div>
+  <div class="callout"><strong>ไม่ต้องติดตั้ง Python เอง</strong><br>ไม่ต้องเปิด Terminal ไม่ต้องพิมพ์คำสั่ง และไม่ต้องใช้สิทธิ์ผู้ดูแลระบบ Python ที่แอปจัดการจะอยู่ใน <code>~/Library/Application Support/PAT Intelligence</code></div>
+</section>
+
+<section>
+  <div class="section-head"><span class="number">3</span><h2>เมนูหลัก</h2></div>
+  <table><thead><tr><th>เมนู</th><th>ใช้ทำอะไร</th></tr></thead><tbody>
+    <tr><td>ภาพรวม</td><td>ดูประเด็นด้านรายได้ ต้นทุน ปริมาณสินค้า และชื่อเสียง</td></tr>
+    <tr><td>แค็ตตาล็อกข่าว</td><td>อ่านและกรองข่าวที่ผ่านเกณฑ์</td></tr>
+    <tr><td>ข้อมูลตลาด</td><td>ดูข้อมูลพลังงาน ค่าระวาง และลิงก์แหล่งข้อมูล</td></tr>
+    <tr><td>สรุปตามช่วงวันที่</td><td>เลือกวันที่ จำนวนข่าว และสร้าง Master Prompt</td></tr>
+    <tr><td>เพิ่มเติม</td><td>นำเข้าข้อมูล ดูแหล่งข่าว สถานะการรวบรวม คู่มือ และเครื่องมืออื่น</td></tr>
+  </tbody></table>
+</section>
+
+<section>
+  <div class="section-head"><span class="number">4</span><h2>ตรวจข่าวและสร้าง Master Prompt</h2></div>
+  <div class="steps">
+    <article class="step"><strong>ตรวจข่าว</strong><p>เลือกภาพรวม ปานกลาง หรือละเอียด แล้วกด <b>ตรวจข่าวใหม่ด้วย Python</b> การค้นหาเว็บไม่ใช้ AI หรือ Token แต่ต้องมีอินเทอร์เน็ต</p></article>
+    <article class="step"><strong>สร้าง Master Prompt</strong><p>เลือกช่วงวันที่ ประเภทสรุป และจำนวนข่าว 1–50 ข่าว ค่าแนะนำคือ 7 วันล่าสุดและ 10 ข่าว จากนั้นตรวจพาดหัว วันที่ และลิงก์ก่อนนำ Prompt ไปใช้</p></article>
+  </div>
+</section>
+
+<section>
+  <div class="section-head"><span class="number">5</span><h2>ข้อมูลเก็บไว้ที่ใด</h2></div>
+  <p>ฐานข่าว ประวัติ และ Python ที่แอปจัดการอยู่ใน:</p>
+  <p><code>~/Library/Application Support/PAT Intelligence</code></p>
+  <p>การเปลี่ยนไฟล์ <code>PAT Intelligence.app</code> เป็นรุ่นใหม่จึงไม่ลบฐานข้อมูลเดิม อย่าส่งโฟลเดอร์ข้อมูลนี้ทางแชตหรือเก็บใน GitHub</p>
+</section>
+
+<section>
+  <div class="section-head"><span class="number">6</span><h2>ปิดโปรแกรมอย่างถูกต้อง</h2></div>
+  <ol>
+    <li>รอให้การตรวจข่าวหรือนำเข้าข้อมูลเสร็จ</li>
+    <li>กด <b>ปิดโปรแกรม</b> ในแถบเมนูของ PAT Intelligence</li>
+    <li>ยืนยันและรอข้อความว่าโปรแกรมปิดแล้ว</li>
+    <li>จึงปิดแท็บเบราว์เซอร์</li>
+  </ol>
+  <div class="callout warning">การปิดแท็บอย่างเดียวไม่หยุดแอป ต้องกด <b>ปิดโปรแกรม</b> ทุกครั้ง</div>
+</section>
+</main></body></html>

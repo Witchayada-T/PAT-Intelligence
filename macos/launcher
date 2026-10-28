@@ -1,0 +1,105 @@
+#!/bin/bash
+
+# Finder starts this file when PAT Intelligence.app is opened. It keeps all
+# writable data and the managed Python runtime outside the application bundle,
+# so replacing the app does not replace the user's news database.
+set -u
+
+APP_NAME="PAT Intelligence"
+CONTENTS_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+RESOURCES_DIR="$CONTENTS_DIR/Resources"
+SUPPORT_DIR="$HOME/Library/Application Support/$APP_NAME"
+APP_ROOT="$SUPPORT_DIR/app"
+TOOLS_DIR="$SUPPORT_DIR/tools"
+LOG_DIR="$HOME/Library/Logs"
+LOG_FILE="$LOG_DIR/PAT-Intelligence.log"
+
+mkdir -p "$APP_ROOT" "$TOOLS_DIR" "$LOG_DIR"
+exec >>"$LOG_FILE" 2>&1
+
+show_error() {
+  /usr/bin/osascript -e 'display dialog "ไม่สามารถเปิด PAT Intelligence ได้ กรุณาตรวจการเชื่อมต่ออินเทอร์เน็ต แล้วเปิดแอปอีกครั้ง รายละเอียดอยู่ที่ Library/Logs/PAT-Intelligence.log" with title "PAT Intelligence" buttons {"ตกลง"} default button "ตกลง" with icon stop' >/dev/null 2>&1 || true
+  exit 1
+}
+
+notify_setup() {
+  /usr/bin/osascript -e 'display notification "กำลังเตรียม Python อัตโนมัติ การเปิดครั้งแรกอาจใช้เวลาสักครู่" with title "PAT Intelligence"' >/dev/null 2>&1 || true
+}
+
+sync_application_files() {
+  for name in collector web seed docs; do
+    if [ -d "$RESOURCES_DIR/background/$name" ]; then
+      rm -rf "$APP_ROOT/$name"
+      /usr/bin/ditto "$RESOURCES_DIR/background/$name" "$APP_ROOT/$name" || return 1
+    fi
+  done
+  if [ ! -d "$APP_ROOT/config" ]; then
+    /usr/bin/ditto "$RESOURCES_DIR/background/config" "$APP_ROOT/config" || return 1
+  fi
+  mkdir -p "$APP_ROOT/data"
+  return 0
+}
+
+python_is_supported() {
+  "$1" -c 'import sys; raise SystemExit(0 if sys.version_info >= (3, 11) else 1)' >/dev/null 2>&1
+}
+
+find_python() {
+  if command -v python3 >/dev/null 2>&1 && python_is_supported "$(command -v python3)"; then
+    command -v python3
+    return 0
+  fi
+  if [ -x "$TOOLS_DIR/uv" ]; then
+    candidate="$(UV_PYTHON_INSTALL_DIR="$TOOLS_DIR/python" "$TOOLS_DIR/uv" python find 3.12 2>/dev/null || true)"
+    if [ -n "$candidate" ] && python_is_supported "$candidate"; then
+      printf '%s\n' "$candidate"
+      return 0
+    fi
+  fi
+  return 1
+}
+
+install_managed_python() {
+  notify_setup
+  architecture="$(/usr/bin/uname -m)"
+  case "$architecture" in
+    arm64) uv_target="aarch64-apple-darwin" ;;
+    x86_64) uv_target="x86_64-apple-darwin" ;;
+    *) return 1 ;;
+  esac
+
+  archive="$TOOLS_DIR/uv.tar.gz"
+  temporary="$TOOLS_DIR/uv-download"
+  rm -rf "$temporary"
+  mkdir -p "$temporary"
+  /usr/bin/curl --fail --location --retry 3 --connect-timeout 20 --proto '=https' --tlsv1.2 \
+    --output "$archive" \
+    "https://github.com/astral-sh/uv/releases/latest/download/uv-${uv_target}.tar.gz" || return 1
+  /usr/bin/tar -xzf "$archive" -C "$temporary" || return 1
+  uv_binary="$(/usr/bin/find "$temporary" -type f -name uv -perm +111 -print -quit)"
+  [ -n "$uv_binary" ] || return 1
+  /bin/cp "$uv_binary" "$TOOLS_DIR/uv" || return 1
+  /bin/chmod 700 "$TOOLS_DIR/uv" || return 1
+  rm -rf "$temporary" "$archive"
+
+  UV_PYTHON_INSTALL_DIR="$TOOLS_DIR/python" "$TOOLS_DIR/uv" python install 3.12 || return 1
+  python_path="$(UV_PYTHON_INSTALL_DIR="$TOOLS_DIR/python" "$TOOLS_DIR/uv" python find 3.12 2>/dev/null || true)"
+  [ -n "$python_path" ] && python_is_supported "$python_path" || return 1
+  printf '%s\n' "$python_path"
+}
+
+sync_application_files || show_error
+PYTHON_PATH="$(find_python || install_managed_python)" || show_error
+
+architecture="$(/usr/bin/uname -m)"
+case "$architecture" in
+  arm64) APP_BINARY="$RESOURCES_DIR/bin/pat-intelligence-arm64" ;;
+  x86_64) APP_BINARY="$RESOURCES_DIR/bin/pat-intelligence-amd64" ;;
+  *) show_error ;;
+esac
+
+[ -x "$APP_BINARY" ] || show_error
+"$APP_BINARY" \
+  -root "$APP_ROOT" \
+  -python "$PYTHON_PATH" \
+  -collect-interval 5m || show_error
