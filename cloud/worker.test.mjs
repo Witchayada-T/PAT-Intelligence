@@ -9,6 +9,7 @@ export function database(){
   const conn=new DatabaseSync(':memory:');
   conn.exec(readFileSync(new URL('./drizzle/0000_news.sql',import.meta.url),'utf8'));
   conn.exec(readFileSync(new URL('./drizzle/0001_depth.sql',import.meta.url),'utf8'));
+  conn.exec(readFileSync(new URL('./drizzle/0002_revisions.sql',import.meta.url),'utf8'));
   return {
     prepare(sql){
       const stmt=conn.prepare(sql);
@@ -95,4 +96,40 @@ test('newest dated story wins even when the feed is oldest first',()=>{
   const fresh=item('Today port opens');
   const result=parse(feeds[2],'<rss><channel>'+first+fresh+'</channel></rss>',now,1);
   assert.equal(result.rows[0].title,'Today port opens');
+});
+
+test('a publisher revision moves the same link forward, once, without a stale rollback',async()=>{
+  const db=database();
+  const old=new Date(now-5*3600000).toUTCString(), current=new Date(now-60000).toUTCString();
+  const entry=(title,stamp)=>item(title).replace(new Date(now).toUTCString(),stamp);
+  let body=entry('Port rules published',old);
+  const mock=async url=>new Response(url.endsWith('robots.txt')?'User-agent: *\nAllow: /':'<rss><channel>'+body+'</channel></rss>');
+  await refresh(db,true,mock,now);
+  const before=await readNews(db);
+  assert.equal(before.added,1);
+  body=entry('Port rules revised',current)+entry('Port rules published',old);
+  await refresh(db,true,mock,now+1);
+  const changed=await readNews(db);
+  assert.equal(changed.added,0);
+  assert.equal(changed.revised,1);
+  assert.equal(changed.news.length,1);
+  assert.equal(changed.news[0].initial_date,before.news[0].date);
+  assert.equal(Date.parse(changed.news[0].date),Date.parse(current));
+  body=entry('Port rules corrected',current);
+  await refresh(db,true,mock,now+2);
+  assert.equal((await readNews(db)).revised,1);
+  await refresh(db,true,mock,now+3);
+  assert.equal((await readNews(db)).revised,0);
+  body=entry('Port rules published',old);
+  await refresh(db,true,mock,now+4);
+  const final=await readNews(db);
+  assert.equal(final.news[0].title,'Port rules corrected');
+  assert.equal(final.news[0].initial_date,before.news[0].date);
+  assert.equal(final.revised,0);
+});
+
+test('Thai policy and solar stories can enter the catalog',()=>{
+  const fixture=title=>'<urlset><url><loc>https://www.thaipbs.or.th/news/content/1</loc><news:news><news:title>'+title+'</news:title><news:publication_date>'+new Date(now).toISOString()+'</news:publication_date></news:news></url></urlset>';
+  assert.equal(parse(feeds[0],fixture('ครม. เห็นชอบงบประมาณ'),now).rows[0].topic,'policy_announcements');
+  assert.equal(parse(feeds[0],fixture('ลงทะเบียนโซลาร์ภาคประชาชน'),now).rows[0].topic,'energy_costs');
 });

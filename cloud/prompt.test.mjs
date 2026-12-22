@@ -124,3 +124,32 @@ test('a keyword search refreshes public feeds and filters by the rolling publica
   assert.equal(el('stories').children.length,2);
   assert.match(el('stories').firstChild.textContent,/port today/);
 });
+
+test('each page load collects immediately and shows a revised link in recent search',async t=>{
+  const calls=[];
+  const original=new Date(Date.now()-6*3600000).toISOString(), revision=new Date(Date.now()-60000).toISOString();
+  for(const file of ['index.html','index.html','master-prompt.html']){
+    const dom=new JSDOM(page(file),{url:'https://example.org/'+file+'?q=chip+export&hours=1',runScripts:'outside-only'});
+    const w=dom.window;
+    t.after(()=>w.close());
+    const el=id=>w.document.getElementById(id);
+    const initial={...story(1),title:'Chip rules',date:original};
+    w.archive={service:'',news:[initial],defaultLimit:10,maxLimit:50,prompts:{}};
+    w.sessionStorage.setItem('pat.depth','200');
+    w.fetch=async(url,options)=>{
+      calls.push([url,options.method]);
+      return {ok:true,json:async()=>({news:[{...initial,title:'New chip rules for export',date:revision,initial_date:original}],checkedAt:Date.now(),sources:[{ok:true,checked:1}],revised:1,added:0})};
+    };
+    w.eval(readFileSync(new URL('../web/highlights.js',import.meta.url),'utf8'));
+    w.eval(page('site.js'));
+    await new Promise(r=>setImmediate(r));
+    assert.deepEqual(calls.at(-1),['/api/collect?limit=200','POST']);
+    assert.match(el('sync-status').textContent,/อัปเดต 1/);
+    if (file==='index.html'){
+      assert.equal(el('stories').children.length,1);
+      assert.match(el('stories').textContent,/New chip rules for export/);
+      assert.match(el('latest-match').textContent,/อัปเดต/);
+    }
+  }
+  assert.equal(calls.length,3);
+});

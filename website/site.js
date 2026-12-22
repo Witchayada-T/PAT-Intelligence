@@ -34,6 +34,9 @@ let first = news.at(-1)?.date.slice(0,10);
 let last = news[0]?.date.slice(0,10);
 const format = new Intl.DateTimeFormat('th-TH',{dateStyle:'medium',timeZone:'Asia/Bangkok'});
 const dateText = day => format.format(new Date(day));
+const timeText = stamp => new Intl.DateTimeFormat('th-TH',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Bangkok'}).format(stamp);
+const stampText = item => (item.initial_date ? 'อัปเดต ' : '')+dateText(item.date)+' · '+item.date.slice(11,16)+' น.';
+const searchable = value => value.normalize('NFC').toLowerCase().replace(/[\u200b-\u200d\ufeff]/g,'');
 let sources = [...new Set(news.map(n => n.source))].sort();
 let saved;
 try { saved = new Set(JSON.parse(localStorage.getItem('pat.saved') || '[]')); }
@@ -102,7 +105,17 @@ function setupCatalog() {
       <h3></h3><div class="line"><span class="tag ${item.topic}">${topics[item.topic][0]}</span>
       <a class="read" target="_blank" rel="noopener noreferrer">อ่านต้นฉบับ</a></div>`;
     card.querySelector('strong').textContent = item.source;
-    card.querySelector('time').textContent = dateText(item.date) + ' · ' + item.date.slice(11,16) + ' น.';
+    const time=card.querySelector('time');
+    time.dateTime=item.date;
+    time.textContent=stampText(item);
+    if(item.initial_date){
+      time.className='revised';
+      if(item.initial_date!==item.date){
+        const previous=document.createElement('span');
+        previous.textContent='เวลาเดิมในฟีด '+timeText(Date.parse(item.initial_date))+' น.';
+        time.after(previous);
+      }
+    }
     card.querySelector('h3').append(sourceLink(item));
     card.querySelector('.read').href = item.url;
     const button = card.querySelector('button');
@@ -128,7 +141,8 @@ function setupCatalog() {
     $('bookmarks').classList.toggle('active',onlySaved);
     for (const b of document.querySelectorAll('[data-topic]')) b.setAttribute('aria-pressed',b.dataset.topic===topic);
     const selected = [...filters.querySelectorAll(':checked')].map(el=>el.value);
-    const query = $('q').value.trim().toLowerCase();
+    const query = $('q').value.trim();
+    const words=searchable(query).split(/\s+/).filter(Boolean);
     const start = $('from').value, end = $('to').value;
     const hours=Number($('recent').value);
     const since=Date.now()-hours*3600000;
@@ -138,7 +152,11 @@ function setupCatalog() {
       (topic==='all' || item.topic===topic) &&
       (!selected.length || selected.includes(item.source)) &&
       (!start || item.date.slice(0,10)>=start) && (!end || item.date.slice(0,10)<=end) &&
-      (item.title+' '+item.source).toLowerCase().includes(query));
+      words.every(word=>searchable(item.title+' '+item.source).includes(word)));
+    const filtered=!!(query || hours || selected.length || topic!=='all' || start || end || onlySaved);
+    const latest=$('latest-match');
+    latest.hidden=!filtered || !matches.length;
+    latest.textContent=latest.hidden?'':'ล่าสุดที่ตรงกับตัวกรอง · '+stampText(matches[0])+' (เวลาไทย)';
     if ($('order').value==='old') matches.reverse();
     const total=matches.length;
     const maximum=Number($('result-count').value);
@@ -170,12 +188,17 @@ function setupCatalog() {
   }
   function refresh() { page=1; render(); }
   filters.onsubmit = e => {e.preventDefault();synchronize(true)};
+  // Filter on each keystroke. Check the publishers once the visitor finishes typing.
+  $('q').addEventListener('input', e=>{
+    clearTimeout(searchTimer);
+    if(!e.isComposing && $('q').value.trim()) searchTimer=setTimeout(()=>synchronize(true),900);
+  });
   $('q').onkeydown = e => {
     if (e.key==='Enter' && !e.isComposing) {e.preventDefault();synchronize(true)}
   };
   $('recent').onchange = refresh;
   $('q').oninput = filters.oninput = $('result-count').onchange = $('order').onchange = window.onhashchange = refresh;
-  filters.onreset = () => { $('result-count').value='0';topic='all'; setTimeout(refresh); };
+  filters.onreset = () => { clearTimeout(searchTimer); $('result-count').value='0';topic='all'; setTimeout(refresh); };
   $('toggle').onclick = () => $('toggle').setAttribute('aria-expanded',filters.classList.toggle('open'));
   render();
   return manual => {
@@ -213,7 +236,7 @@ function setupPrompt() {
     $('selection').querySelector('summary').textContent=`ตรวจสอบข่าวที่เลือก (${items.length})`;
     $('selection').querySelector('ol').replaceChildren(...items.map(n=>{
       const li=document.createElement('li');
-      li.append(sourceLink(n),' · '+n.source+' · '+dateText(n.date));
+      li.append(sourceLink(n),' · '+n.source+' · '+stampText(n));
       return li;
     }));
     $('generate').disabled=!items.length;
@@ -226,7 +249,7 @@ function setupPrompt() {
     const from=picks?dates[0]:$('from').value,to=picks?dates.at(-1):$('to').value;
     generatedDates=from+'-'+to;
     const evidence=items.map((n,i)=>[
-      `[${i+1}] Publisher: ${n.source}`, 'Published: '+n.date, 'Catalog: '+topics[n.topic][0],
+      `[${i+1}] Publisher: ${n.source}`, 'Published: '+(n.initial_date||n.date), ...(n.initial_date?['Feed update: '+n.date]:[]), 'Catalog: '+topics[n.topic][0],
       'คำอธิบายลิงก์: '+n.title, 'URL: '+n.url
     ].join('\n')).join('\n\n');
     const key=$('scope').value+'-'+$('mode').value+($('impact').checked?'-impact':'');
@@ -299,19 +322,23 @@ function setupPrompt() {
 }
 const service = archive.service ?? 'https://pat-intelligence.basicscarf512.chatgpt.site';
 const syncStatus = $('sync-status');
-const timeText = stamp => new Intl.DateTimeFormat('th-TH',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Bangkok'}).format(stamp);
+let searchTimer, pendingSearch=false;
 const changed = isPrompt ? setupPrompt() : setupCatalog();
 const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms));
 let checking = false;
 
 async function synchronize(manual=false,scheduled=false) {
-  if(checking) return;
+  if(manual) clearTimeout(searchTimer);
+  if(checking){
+    if(manual)pendingSearch=true;
+    return;
+  }
   checking=true;
   $('collect').disabled=$('depth').disabled=true;
   $('collect').setAttribute('aria-busy','true');
-  syncStatus.textContent = 'กำลังตรวจข่าวใหม่…';
+  syncStatus.textContent = manual?'กำลังตรวจข่าวจาก 8 แหล่ง · สูงสุด '+$('depth').value+' ข่าวต่อแหล่ง…':'กำลังตรวจข่าวใหม่…';
   try {
-    let result, joined=false, retried=false;
+    let result, joined=false, retried=false, failed=false;
     for(let attempt=0;attempt<12;attempt++){
       const upgrade=manual && joined && !retried && !result?.running && result?.limit<Number($('depth').value);
       if(upgrade)retried=true;
@@ -324,7 +351,11 @@ async function synchronize(manual=false,scheduled=false) {
         response=await fetch(service+'/api/'+action+query,options);
         if(!response.ok) throw Error('Offline');
       } catch (error) {
-        if (action==='check') continue; // The last usable news may still be available.
+        if (action!=='news') {
+          failed=true;
+          retried=true;
+          continue; // Get the last good snapshot, explicitly marked as stale.
+        }
         throw error;
       }
       if(action==='check') continue;
@@ -341,9 +372,10 @@ async function synchronize(manual=false,scheduled=false) {
     for(const row of result.news){
       if(!row || !Object.hasOwn(topics,row.topic) || row.topic==='all' || !/^https:\/\//.test(row.url)
         || typeof row.title!=='string' || typeof row.source!=='string' || !Number.isFinite(Date.parse(row.date))) continue;
-      if(!merged.has(row.url))merged.set(row.url,row);
+      const previous=merged.get(row.url);
+      if(!previous || Date.parse(row.date)>=Date.parse(previous.date)) merged.set(row.url,row);
     }
-    news=[...merged.values()].sort((a,b)=>b.date.localeCompare(a.date));
+    news=[...merged.values()].sort((a,b)=>Date.parse(b.date)-Date.parse(a.date));
     sources=[...new Set(news.map(n=>n.source))].sort();
     first=news.at(-1)?.date.slice(0,10);
     last=news[0]?.date.slice(0,10);
@@ -351,11 +383,12 @@ async function synchronize(manual=false,scheduled=false) {
     changed(manual);
     const ok=result.sources.filter(s=>s.ok).length;
     const inspected=result.sources.reduce((n,s)=>n+(s.checked||0),0);
-    const prefix=manual ? (joined?'ใช้ผลตรวจร่วมกัน · ':'')+'ตรวจ '+inspected+' รายการ · '+(result.added?'เพิ่ม '+result.added+' ข่าว':'ไม่พบข่าวใหม่ที่ตรงเกณฑ์')+' · ':'';
-    syncStatus.textContent=result.running?'กำลังรวบรวมข่าว โปรดตรวจอีกครั้งในอีกสักครู่':
+    const prefix=manual ? (joined?'ใช้ผลตรวจร่วมกัน · ':'')+'ตรวจ '+inspected+' รายการ · '+(result.added||result.revised?'ข่าวใหม่ '+(result.added||0)+' · อัปเดต '+(result.revised||0):'ไม่มีข่าวใหม่หรือการแก้ไขในฟีดที่ตรวจได้')+' · ':'';
+    syncStatus.textContent=failed?'ตรวจข่าวครั้งนี้ไม่สำเร็จ · แสดงข้อมูลเดิม'+(result.lastSuccess?' ณ '+timeText(result.lastSuccess)+' น.':''):
+      result.running?'กำลังรวบรวมข่าว โปรดตรวจอีกครั้งในอีกสักครู่':
       !ok?'ตรวจข่าวไม่สำเร็จ · แสดงข่าวที่เก็บไว้'+(result.lastSuccess?' ณ '+timeText(result.lastSuccess):''):
       prefix+'ตรวจเมื่อ '+timeText(result.checkedAt)+' น. · สำเร็จ '+ok+'/'+result.sources.length+' แหล่ง';
-    if(news.length)syncStatus.textContent+=' · ข่าวล่าสุดเผยแพร่ '+timeText(Date.parse(news[0].date))+' น. (เวลาไทย)';
+    if(news.length)syncStatus.textContent+=' · '+(news[0].initial_date?'ข่าวล่าสุดอัปเดต ':'ข่าวล่าสุดเผยแพร่ ')+timeText(Date.parse(news[0].date))+' น. (เวลาไทย)';
     if(result.appSync) syncStatus.textContent+=' · ซิงก์จากแอป '+timeText(result.appSync)+' น.';
     if(!isPrompt) {
       const report=$('feed-report');
@@ -372,10 +405,20 @@ async function synchronize(manual=false,scheduled=false) {
     checking=false;
     $('collect').disabled=$('depth').disabled=false;
     $('collect').removeAttribute('aria-busy');
+    if(pendingSearch){pendingSearch=false;synchronize(true)}
   }
 }
+// A reload is a fresh check, regardless of the periodic timer. Never persist a search term here.
+try {
+  const savedDepth=sessionStorage.getItem('pat.depth');
+  if(['20','50','200'].includes(savedDepth)) $('depth').value=savedDepth;
+} catch {}
+$('depth').addEventListener('change',()=>{
+  try {sessionStorage.setItem('pat.depth',$('depth').value)} catch {}
+});
 $('collect').onclick=()=>synchronize(true);
 if(isPrompt) changed(false);
-synchronize(false,true);
+synchronize(true);
+window.addEventListener('pageshow',event=>{if(event.persisted)synchronize(true)});
 setInterval(()=>{if(!document.hidden)synchronize(false,true)},5*60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)synchronize(false,true)});

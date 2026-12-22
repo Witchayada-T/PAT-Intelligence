@@ -6,14 +6,14 @@ const xml = new XMLParser({parseTagValue:false,processEntities:false,ignoreAttri
 const list = v => v == null ? [] : Array.isArray(v) ? v : [v];
 const excluded = /กีฬา|ฟุตบอล|บันเทิง|ดารา|โอลิมปิก|เกม|ภาพยนตร์|นักแสดง|คอนเสิร์ต|เทนนิส|\b(?:sports?|football|soccer|basketball|celebrit(?:y|ies)|films?|movies?|tennis|olympics|gaming|esports|games?|music|premier league)\b/i;
 const port = /ท่าเรือ|แหลมฉบัง|กทท\.|เดินเรือ|ขนส่ง|ตู้สินค้า|โลจิสติกส์|ค่าระวาง|เรือขน|ทะเลแดง|ฮอร์มุซ|\b(?:ports?|shipp?ing|ships?|maritime|terminal[s]?|vessels?|tankers?|containers?|logistics|freight|cargo|hormuz|suez|seafarers?|red sea|supply chains?)\b/i;
-const energy = /น้ำมัน|ก๊าซ|เชื้อเพลิง|พลังงาน|ค่าไฟ|\b(?:oil|crude|gas|diesel|fuel|energy|petrol|electricity|bunker|lng|brent)\b/i;
-const economy = /เศรษฐกิจ|ส่งออก|นำเข้า|การค้า|ลงทุน|สินค้า|ภาษี|อุตสาหกรรม|เงินเฟ้อ|ธนาคาร|ดอกเบี้ย|เงินบาท|หุ้น|ธุรกิจ|ค่าแรง|จีดีพี|\b(?:econom\w*|exports?|imports?|trade|tariffs?|gdp|inflation|markets?|manufactur\w*|banks?|rates?|investment|industry|tax|baht|business)\b/i;
-const policy = /ครม\.|มาตรการ|กรมศุลกากร|นโยบาย|ประกาศรัฐบาล|\b(?:tariffs?|sanctions?|regulations?|customs|cabinet|policy|legislation)\b/i;
+const energy = /น้ำมัน|ก๊าซ|เชื้อเพลิง|พลังงาน|ค่าไฟ|โซลาร์|ไฟฟ้าแสงอาทิตย์|พลังงานแสงอาทิตย์|\b(?:oil|crude|gas|diesel|fuel|energy|petrol|electricity|bunker|lng|brent)\b/i;
+const economy = /เศรษฐกิจ|ส่งออก|นำเข้า|การค้า|ลงทุน|สินค้า|ภาษี|อุตสาหกรรม|เงินเฟ้อ|ธนาคาร|ดอกเบี้ย|เงินบาท|หุ้น|ธุรกิจ|ค่าแรง|จีดีพี|งบประมาณ|หนี้สาธารณะ|งบกลาง|กระทรวงการคลัง|อัตราแลกเปลี่ยน|พันธบัตร|ตลาดทุน|รถไฟฟ้า|โครงสร้างพื้นฐาน|\b(?:econom\w*|exports?|imports?|trade|tariffs?|gdp|inflation|markets?|manufactur\w*|banks?|rates?|investment|industry|tax|baht|business)\b/i;
+const policy = /ครม\.|มาตรการ|งบประมาณ|กรมศุลกากร|นโยบาย|ประกาศรัฐบาล|\b(?:tariffs?|sanctions?|regulations?|customs|cabinet|policy|legislation)\b/i;
 function categorize(title,feed) {
   if (excluded.test(title)) return null;
   const maritime = port.test(title) || feed.maritime;
   const costs = energy.test(title);
-  if (!maritime && !costs && !economy.test(title) && !feed.business) return null;
+  if (!maritime && !costs && !economy.test(title) && !feed.business && !policy.test(title)) return null;
   if (policy.test(title)) return 'policy_announcements';
   if (maritime) return 'pat_maritime_logistics';
   if (costs) return 'energy_costs';
@@ -110,7 +110,12 @@ export async function collect(fetcher,now,limit=50) {
           const text=await robots.get(rules);
           if(/<html/i.test(text) || robotsParser(rules,text).isAllowed(feed.url,agent)===false) throw Error('robots');
           const result=parse(feed,await download(feed.url,fetcher,controller.signal),now,limit);
-          for(const row of result.rows) rows.set(row.url,row);
+          for(const row of result.rows) {
+            // One URL can appear in several feeds and in several revisions of one feed.
+            const existing=rows.get(row.url);
+            if (!existing || row.date>existing.date ||
+                (row.date===existing.date && row.source<existing.source)) rows.set(row.url,row);
+          }
           sources.push({name:feed.name,ok:true,checked:result.checked,matched:result.rows.length,published:result.published,latest:result.rows.map(r=>r.date).sort().at(-1)||null});
         } catch (err) {
           console.warn('Feed unavailable',feed.name,err.message.slice(0,65));

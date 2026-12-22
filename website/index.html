@@ -22,7 +22,7 @@
   <nav id="topics" aria-label="หมวดข่าว"><div class="wrap"></div></nav>
   <section class="wrap update-bar" aria-label="ค้นหาและตรวจข่าวใหม่">
     <label class="search"><b>ค้นหาข่าวล่าสุด</b><span data-icon="search"></span><input type="search" id="q" form="filters" aria-label="ค้นหาข่าว" placeholder="ค้นหาข่าวหรือแหล่งข่าว"></label>
-    <label class="freshness"><span>ช่วงเวลาที่เผยแพร่</span>
+    <label class="freshness"><span>เผยแพร่หรืออัปเดต</span>
       <select id="recent" form="filters">
         <option value="0">ทุกช่วงเวลา</option>
         <option value="1">1 ชั่วโมงล่าสุด</option>
@@ -39,7 +39,7 @@
       </select>
     </label>
     <button class="primary" id="collect" type="button"><span data-icon="refresh"></span>ตรวจข่าวใหม่</button>
-    <div class="sync-info"><small>กด Enter หรือ “ตรวจข่าวใหม่” เพื่อดึงข่าวจาก 8 แหล่ง แล้วกรองตามคำค้นและช่วงเวลา</small><span id="sync-status" role="status">กำลังตรวจสอบคลังข่าว</span>
+    <div class="sync-info"><small>ตรวจ 8 แหล่งอัตโนมัติทุกครั้งที่เปิดหรือรีเฟรชหน้า และเมื่อพิมพ์คำค้นเสร็จ</small><span id="sync-status" role="status">กำลังตรวจสอบคลังข่าว</span>
       <details id="feed-report" hidden><summary>สถานะแหล่งข่าว</summary><ul></ul></details>
     </div>
   </section>
@@ -50,7 +50,7 @@
         <button type="reset" class="text">ล้างทั้งหมด</button>
       </div>
       <fieldset>
-        <legend>วันที่เผยแพร่ <small>(เวลาไทย)</small></legend>
+        <legend>วันที่เผยแพร่หรืออัปเดต <small>(เวลาไทย)</small></legend>
         <label class="date">จาก<input type="date" id="from"></label>
         <label class="date">ถึง<input type="date" id="to"></label>
       </fieldset>
@@ -70,6 +70,7 @@
           <label class="sort"><span data-icon="sort"></span><select id="order" aria-label="เรียงข่าว"><option value="new">ใหม่สุดก่อน</option><option value="old">เก่าสุดก่อน</option></select></label>
         </div>
       </div>
+      <p id="latest-match" hidden></p>
       <div id="stories"></div>
       <nav id="pages" aria-label="หน้าข่าว"></nav>
     </section>

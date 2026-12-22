@@ -170,3 +170,6 @@ select{appearance:none;padding-right:32px;background-image:url("data:image/svg+x
 #feed-report ul{max-height:52vh;overflow:auto;width:min(410px,86vw);font-size:14px}
 @media(max-width:990px){.update-bar{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.update-bar .search{grid-column:auto}.update-bar select{width:100%}}
 @media(max-width:600px){.update-bar{grid-template-columns:minmax(0,1fr) auto}.update-bar .search,.update-bar .depth{grid-column:1/-1}.update-bar .depth{grid-row:2}.update-bar .freshness{grid-row:3}.update-bar #collect{grid-row:3;grid-column:2}}
+
+.meta time.revised{font-weight:600;color:var(--accent)}
+#latest-match{font-size:14px;color:var(--accent);margin:0 0 12px}

@@ -1,12 +1,12 @@
-import {receive,batches} from './sync.mjs';
+import {receive,batches,counts} from './sync.mjs';
 import { collect } from './feeds.mjs';
 
 const minute=60000;
-const snapshot='SELECT started,finished,success,details,depth,added,app_sync FROM collection WHERE id=1';
-const newest='SELECT url,source,title,date,topic,pat FROM news_links ORDER BY date DESC,url LIMIT 1500';
+const snapshot='SELECT started,finished,success,details,depth,added,revised,app_sync FROM collection WHERE id=1';
+const newest='SELECT url,source,title,date,initial_date,topic,pat FROM news_links ORDER BY date DESC,url LIMIT 1500';
 export async function refresh(db,manual,fetcher=fetch,now=Date.now(),depth=50) {
   // A single conditional SQLite write elects one collector across all visitors.
-  // Only automatic checks have a five-minute cooldown. A stalled collector expires after one minute.
+  // Only periodic checks have a cooldown. Reloads and explicit searches join active work or run now.
   const lock=await db.prepare(`INSERT INTO collection(id,started,depth) VALUES (1,?,?)
     ON CONFLICT(id) DO UPDATE SET started=excluded.started, finished=NULL, depth=excluded.depth WHERE
     (finished IS NOT NULL AND (?=1 OR started<=?)) OR
@@ -14,13 +14,13 @@ export async function refresh(db,manual,fetcher=fetch,now=Date.now(),depth=50) {
     RETURNING started`).bind(now,depth,manual?1:0,now-5*minute,now-minute).first();
   if(!lock) return false;
   const {rows,sources}=await collect(fetcher,now,depth);
-  const writes=batches(db,rows);
+  const writes=batches(db,rows,true);
   const result=await db.batch(writes);
-  const added=result.slice(0,-1).reduce((sum,x)=>sum+(x.meta?.changes||0),0);
+  const {added,revised}=counts(result.slice(0,-1));
   const ok=sources.some(s=>s.ok);
   const finished=Math.max(now,Date.now());
-  await db.prepare(`UPDATE collection SET finished=?,success=COALESCE(?,success),details=?,added=? WHERE id=1 AND started=?`)
-    .bind(finished,ok?finished:null,JSON.stringify(sources),added,now).run();
+  await db.prepare(`UPDATE collection SET finished=?,success=COALESCE(?,success),details=?,added=?,revised=? WHERE id=1 AND started=?`)
+    .bind(finished,ok?finished:null,JSON.stringify(sources),added,revised,now).run();
   return true;
 }
 
@@ -28,7 +28,7 @@ export async function readNews(db) {
   const [status,items]=await db.batch([db.prepare(snapshot),db.prepare(newest)]);
   const state=status.results[0]||{};
   return {
-    limit:state.depth, added:state.added||0, appSync:state.app_sync||null, checkedAt:state.finished || null, lastSuccess:state.success || null,
+    limit:state.depth, added:state.added||0, revised:state.revised||0, appSync:state.app_sync||null, checkedAt:state.finished || null, lastSuccess:state.success || null,
     running:!!state.started && (!state.finished || state.finished<state.started) && Date.now()-state.started<60000,
     sources:JSON.parse(state.details||'[]'),
     news:items.results.map(item=>({...item,pat:Boolean(item.pat)}))
@@ -69,9 +69,7 @@ export function makeWorker(files) {
     }
     const file=files[path==='/'?'/index.html':path];
     if(!file || !Object.hasOwn(files,path==='/'?'/index.html':path)) return new Response('Not found',{status:404});
-    if(path==='/' || path.endsWith('.html')) {
-      ctx.waitUntil(refresh(env.DB,false).catch(e=>console.error('Scheduled check',e.message)));
-    }
+    // The page starts one explicit collection at its selected depth on every load.
     return new Response(request.method==='HEAD'?null:file.text,{headers:{...headers,'Content-Type':file.type+'; charset=utf-8'}});
   }};
 }
