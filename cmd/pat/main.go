@@ -20,6 +20,8 @@ import (
 )
 
 type app struct {
+	site         *website
+	syncMu       sync.Mutex
 	root, python string
 	runner       func(...string) ([]byte, error)
 	mu           sync.Mutex
@@ -30,7 +32,7 @@ type app struct {
 	shutdown     chan struct{}
 }
 
-const appVersion = "2026.10.27.3"
+const appVersion = "2026.12.22.3"
 
 func (a *app) command(args ...string) ([]byte, error) {
 	if a.runner != nil {
@@ -101,14 +103,32 @@ func (a *app) jsonCommand(command string, request any) ([]byte, error) {
 	return a.command(command, "--input", f.Name())
 }
 func (a *app) handler() http.Handler {
+	if a.site != nil {
+		return withHeaders(a.site.handler(a.root))
+	}
+	return a.localHandler()
+}
+
+// Optional website publishing controls use the same machine-only boundary as desktop.
+func (a *app) localHandler() http.Handler {
 	mux := http.NewServeMux()
 	a.authRoutes(mux)
+	if a.site == nil {
+		mux.HandleFunc("/api/site-sync", a.siteSync)
+	}
+	if a.site != nil {
+		mux.HandleFunc("/api/public-links", a.publicLinks)
+	}
 	mux.HandleFunc("/api/app-info", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
 			respond(w, http.StatusMethodNotAllowed, map[string]string{"error": "Method not allowed"})
 			return
 		}
-		respond(w, http.StatusOK, map[string]any{"name": "PAT Intelligence", "version": appVersion, "mode": "local-reviewer"})
+		mode := "local-reviewer"
+		if a.site != nil {
+			mode = "website-reviewer"
+		}
+		respond(w, http.StatusOK, map[string]any{"name": "PAT Intelligence", "version": appVersion, "mode": mode})
 	})
 	mux.HandleFunc("/api/state", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != "GET" {
@@ -309,6 +329,10 @@ func (a *app) handler() http.Handler {
 				respond(w, 400, map[string]string{"error": "Invalid request"})
 				return
 			}
+			if command == "assistant" && req["action"] == "annual_prompt" && (a.site != nil || !localRequest(r)) {
+				http.NotFound(w, r)
+				return
+			}
 			u := userOf(r)
 			req["_user_id"] = u.ID
 			req["_reviewer"] = u.Username
@@ -499,6 +523,9 @@ func (a *app) handler() http.Handler {
 				defer os.Remove(temp)
 			}
 			out, err := a.command(args...)
+			if a.site == nil && args[0] == "collect" {
+				a.syncAfterCollection()
+			}
 			a.mu.Lock()
 			defer a.mu.Unlock()
 			a.busy = false
@@ -528,7 +555,7 @@ func (a *app) handler() http.Handler {
 		http.ServeFile(w, r, filepath.Join(a.root, "docs", name))
 	})
 	mux.HandleFunc("/api/shutdown", func(w http.ResponseWriter, r *http.Request) {
-		if r.Method != "POST" || r.Header.Get("X-PAT-Request") != "local" || !localRequest(r) {
+		if a.site != nil || r.Method != "POST" || r.Header.Get("X-PAT-Request") != "local" || !localRequest(r) {
 			respond(w, 403, map[string]string{"error": "Invalid local shutdown request"})
 			return
 		}
@@ -544,14 +571,21 @@ func (a *app) handler() http.Handler {
 		}
 	})
 	mux.Handle("/", http.FileServer(http.Dir(filepath.Join(a.root, "web"))))
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if !a.allowedHost(r.Host) {
+	handler := a.protected(mux)
+	return withHeaders(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if !a.allowedHost(r.Host) || (a.site != nil && !localRequest(r)) {
 			http.Error(w, "Host not allowed", 403)
 			return
 		}
+		handler.ServeHTTP(w, r)
+	}))
+}
+
+func withHeaders(handler http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Content-Type-Options", "nosniff")
-		w.Header().Set("Content-Security-Policy", "default-src 'self'; style-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'")
-		a.protected(mux).ServeHTTP(w, r)
+		w.Header().Set("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self' https://pat-intelligence.basicscarf512.chatgpt.site; frame-ancestors 'none'; base-uri 'self'; form-action 'self'")
+		handler.ServeHTTP(w, r)
 	})
 }
 func (a *app) allowedHost(host string) bool {
@@ -586,6 +620,9 @@ func (a *app) scheduledCollection() {
 	}
 	out, err := a.command("collect", "--modules", strings.Join(due.Modules, ","))
 	collectionOutput := append([]byte(nil), out...)
+	if a.site == nil {
+		a.syncAfterCollection()
+	}
 	indicators, indicatorError := a.command("refresh-indicators")
 	if indicatorError != nil {
 		out = append(out, []byte(" Indicators: failed; see market panel.")...)
@@ -895,8 +932,24 @@ func main() {
 	python := flag.String("python", defaultPython, "Python executable")
 	listen := flag.String("listen", "127.0.0.1:8080", "Listen address; external binding requires protected reverse proxy")
 	interval := flag.Duration("collect-interval", defaultInterval, "Scheduled collection interval; 0 disables")
+	hosted := flag.Bool("website", false, "Serve the public read-only news and Master Prompt website")
+	localTools := flag.String("review-listen", "", "Optional loopback-only dashboard address for website management")
 	flag.Parse()
-	if !localListenAddress(*listen) {
+	var site *website
+	if *localTools != "" && (!*hosted || !localListenAddress(*localTools)) {
+		log.Fatal("-review-listen requires -website and a loopback address")
+	}
+	if *hosted {
+		origin := os.Getenv("PAT_PUBLIC_URL")
+		if origin == "" {
+			origin = os.Getenv("RENDER_EXTERNAL_URL")
+		}
+		var err error
+		site, err = newWebsite(origin)
+		if err != nil {
+			log.Fatal(err)
+		}
+	} else if !localListenAddress(*listen) {
 		log.Fatal("local Windows edition only accepts a loopback listen address")
 	}
 	selectedRoot := *root
@@ -919,24 +972,26 @@ func main() {
 	listenAddress := *listen
 	url := browserURL(listenAddress)
 	oldInstance := false
-	if version, active := runningVersion(url); active {
-		if version == appVersion {
-			openBrowser(url + "/?version=" + appVersion)
-			return
-		}
-		if !stopRunning(url) {
-			if installRoot != "" && selectedRoot != installRoot {
-				startupFailure(absolute, fmt.Errorf("an older PAT Intelligence process is still running; close it before the folder upgrade"))
+	if site == nil {
+		if version, active := runningVersion(url); active {
+			if version == appVersion {
+				openBrowser(url + "/?version=" + appVersion)
 				return
 			}
-			// A pre-versioned copy may still be running. Use a free local port so
-			// this executable opens the current interface immediately.
-			if runtime.GOOS == "windows" && listenAddress == "127.0.0.1:8080" {
-				listenAddress = "127.0.0.1:0"
-				oldInstance = true
-			} else {
-				startupFailure(absolute, fmt.Errorf("an older PAT Intelligence process is still running; close it and open this version again"))
-				return
+			if !stopRunning(url) {
+				if installRoot != "" && selectedRoot != installRoot {
+					startupFailure(absolute, fmt.Errorf("an older PAT Intelligence process is still running; close it before the folder upgrade"))
+					return
+				}
+				// A pre-versioned copy may still be running. Use a free local port so
+				// this executable opens the current interface immediately.
+				if runtime.GOOS == "windows" && listenAddress == "127.0.0.1:8080" {
+					listenAddress = "127.0.0.1:0"
+					oldInstance = true
+				} else {
+					startupFailure(absolute, fmt.Errorf("an older PAT Intelligence process is still running; close it and open this version again"))
+					return
+				}
 			}
 		}
 	}
@@ -963,14 +1018,27 @@ func main() {
 		archiveLegacyLaunchers(absolute)
 	}
 	if _, err := exec.LookPath(*python); err != nil {
+		if site != nil {
+			log.Fatal(err)
+		}
 		startupFailure(absolute, fmt.Errorf("Windows Python 3.11+ was not found in PATH"))
 		return
 	}
-	a := &app{root: absolute, python: *python, last: "No collection job started", shutdown: make(chan struct{}, 1)}
+	if site != nil {
+		for _, name := range []string{"index.html", "archive.js", "news.json"} {
+			if _, err := os.Stat(filepath.Join(absolute, "dist", "website", name)); err != nil {
+				log.Fatal("run python -m scripts.build_website --hosted first: ", err)
+			}
+		}
+	}
+	a := &app{site: site, root: absolute, python: *python, last: "No collection job started", shutdown: make(chan struct{}, 1)}
 	if _, err := os.Stat(filepath.Join(absolute, "data", "news.sqlite3")); os.IsNotExist(err) {
 		seed := filepath.Join(absolute, "seed", "collected-news.jsonl")
 		if _, err := os.Stat(seed); err == nil {
 			if _, err := a.command("import", seed); err != nil {
+				if site != nil {
+					log.Fatal(err)
+				}
 				startupFailure(absolute, fmt.Errorf("initial data import failed: %w", err))
 				return
 			}
@@ -992,15 +1060,33 @@ func main() {
 	}
 	listener, err := net.Listen("tcp", listenAddress)
 	if err != nil {
+		if site != nil {
+			log.Fatal(err)
+		}
 		startupFailure(absolute, fmt.Errorf("cannot start local application: %w", err))
 		return
 	}
 	server := &http.Server{Handler: a.handler(), ReadHeaderTimeout: 5 * time.Second}
-	errors := make(chan error, 1)
+	errors := make(chan error, 2)
+	if *localTools != "" {
+		local, err := net.Listen("tcp", *localTools)
+		if err != nil {
+			log.Fatal(err)
+		}
+		if !localListenAddress(local.Addr().String()) {
+			log.Fatal("dashboard must use loopback")
+		}
+		tools := &http.Server{Handler: a.localHandler(), ReadHeaderTimeout: 5 * time.Second}
+		defer tools.Close()
+		log.Printf("Local dashboard listening on %s", local.Addr())
+		go func() { errors <- tools.Serve(local) }()
+	}
 	go func() { errors <- server.Serve(listener) }()
 	url = browserURL(listener.Addr().String())
 	log.Printf("PAT Intelligence %s listening on %s", appVersion, listener.Addr().String())
-	openBrowser(url + "/?version=" + appVersion)
+	if site == nil {
+		openBrowser(url + "/?version=" + appVersion)
+	}
 	select {
 	case <-a.shutdown:
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)

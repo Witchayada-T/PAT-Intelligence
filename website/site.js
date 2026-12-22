@@ -1,0 +1,381 @@
+'use strict';
+const $ = id => document.getElementById(id);
+const topics = {
+  all: ['ทั้งหมด', 'grid'],
+  pat_maritime_logistics: ['ท่าเรือและโลจิสติกส์', 'ship'],
+  energy_costs: ['พลังงานและต้นทุน', 'bolt'],
+  thai_economy: ['เศรษฐกิจไทย', 'chart'],
+  global_economy: ['เศรษฐกิจโลก', 'globe'],
+  policy_announcements: ['นโยบายภาครัฐ', 'policy']
+};
+const paths = {
+  refresh:'M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5',
+  grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+  ship: 'M3 17l-1-5 10-4 10 4-2 5M6 10V5h12v5M12 5V2m0 7v7M2 20q2 2 5 0t5 0 5 0 5 0',
+  bolt: 'M14 2L4 14h7l-1 8 10-13h-7z',
+  chart: 'M3 3v18h18M7 16v-4m5 4V6m5 10V9',
+  globe: 'M22 12a10 10 0 1 0-20 0 10 10 0 1 0 20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20',
+  policy: 'M2 9l10-6 10 6H2zm3 3v6m5-6v6m4-6v6m5-6v6M2 21h20',
+  file: 'M13 2H5v20h14V8zM13 2v6h6M9 13h6m-6 4h5',
+  search: 'M18 10a8 8 0 1 0-16 0 8 8 0 1 0 16 0m-2 6 6 6',
+  filter: 'M3 7h5m5 0h8M3 17h9m5 0h4M8 4h5v6H8zm4 10h5v6h-5z',
+  copy: 'M9 9h12v12H9zM5 15H3V3h12v2',
+  download: 'M12 2v13m-5-5 5 5 5-5M3 16v5h18v-5',
+  save: 'M6 3h12v18l-6-4-6 4z',
+  sort: 'M4 6h11M4 11h8M4 16h5M18 5v15l-3-3m3 3 3-3',
+  calendar: 'M3 5h18v16H3zm5-3v6m8-6v6M3 11h18',
+  news: 'M3 4h15v15a2 2 0 0 0 4 0V8m-2 13H5q-2 0-2-2zM7 9h7m-7 4h7m-7 4h4'
+};
+function icon(key) {
+  return `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[key]}"/></svg>`;
+}
+let news = archive.news;
+let first = news.at(-1)?.date.slice(0,10);
+let last = news[0]?.date.slice(0,10);
+const format = new Intl.DateTimeFormat('th-TH',{dateStyle:'medium',timeZone:'Asia/Bangkok'});
+const dateText = day => format.format(new Date(day));
+let sources = [...new Set(news.map(n => n.source))].sort();
+let saved;
+try { saved = new Set(JSON.parse(localStorage.getItem('pat.saved') || '[]')); }
+catch { saved = new Set(); }
+const isPrompt = !!$('settings');
+document.querySelector('header').innerHTML = `<div class="wrap line">
+  <a class="brand" href="index.html"><img src="mark.svg" width="40" height="40" alt="">PAT Intelligence</a>
+  <nav aria-label="เมนูหลัก">
+    <a id="home" href="index.html">${icon('news')}คลังข่าว</a>
+    <a id="bookmarks" href="index.html#saved">${icon('save')}บันทึกไว้</a>
+    <a class="primary" href="master-prompt.html">${icon('file')}Master Prompt</a>
+  </nav></div>`;
+document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = icon(el.dataset.icon));
+function coverage(){
+  document.querySelector('.coverage').innerHTML = !news.length ? 'ยังไม่มีข่าวเผยแพร่' : icon('calendar') +
+  `ข่าวในคลัง ${dateText(first)} – ${dateText(last)} <i></i> ${sources.length} แหล่งข่าว`;
+}
+coverage();
+document.querySelector('footer').innerHTML = `<div class="wrap line">
+  <span>PAT Intelligence · ข่าวจากฟีดสาธารณะและลิงก์ในคลัง โปรดตรวจสอบข้อมูลจากต้นฉบับ</span>
+</div>`;
+function sourceLink(item) {
+  const link = document.createElement('a');
+  link.href = item.url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.textContent = item.title;
+  return link;
+}
+function setupCatalog() {
+  const params = new URLSearchParams(location.search);
+  let topic = Object.hasOwn(topics, params.get('catalog')) ? params.get('catalog') : 'all';
+  let page = Math.max(1,parseInt(params.get('page'),10)||1);
+  const filters = $('filters');
+  $('q').value = params.get('q') || '';
+  if(['1','6','24','168'].includes(params.get('hours'))) $('recent').value=params.get('hours');
+  for (const [key, [name, symbol]] of Object.entries(topics)) {
+    const button = document.createElement('button');
+    button.innerHTML = icon(symbol) + name;
+    button.dataset.topic = key;
+    button.onclick = () => { topic = key; refresh(); };
+    document.querySelector('#topics .wrap').append(button);
+  }
+  function renderPublishers(){
+  const active=new Set([...filters.querySelectorAll(':checked')].map(el=>el.value));
+  $('publishers').querySelectorAll('label').forEach(el=>el.remove());
+  for (const source of sources) {
+    const label = document.createElement('label');
+    label.className = 'check';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.value = source;
+    input.checked = active.has(source);
+    const count = document.createElement('small');
+    count.textContent = news.filter(item=>item.source===source).length;
+    label.append(input,source,count);
+    $('publishers').append(label);
+  }
+  }
+  renderPublishers();
+  function story(item) {
+    const card = document.createElement('article');
+    card.className = 'panel';
+    card.innerHTML = `<div class="line"><div class="meta"><strong></strong><i></i><time></time></div>
+      <button class="bookmark" type="button">${icon('save')}</button></div>
+      <h3></h3><div class="line"><span class="tag ${item.topic}">${topics[item.topic][0]}</span>
+      <a class="read" target="_blank" rel="noopener noreferrer">อ่านต้นฉบับ</a></div>`;
+    card.querySelector('strong').textContent = item.source;
+    card.querySelector('time').textContent = dateText(item.date) + ' · ' + item.date.slice(11,16) + ' น.';
+    card.querySelector('h3').append(sourceLink(item));
+    card.querySelector('.read').href = item.url;
+    const button = card.querySelector('button');
+    function mark() {
+      button.setAttribute('aria-pressed',saved.has(item.url));
+      button.title = saved.has(item.url) ? 'นำออกจากรายการบันทึก' : 'บันทึกไว้ในเบราว์เซอร์';
+      button.setAttribute('aria-label',button.title+' '+item.title);
+    }
+    mark();
+    button.onclick = () => {
+      if (saved.has(item.url)) saved.delete(item.url);
+      else saved.add(item.url);
+      try { localStorage.setItem('pat.saved',JSON.stringify([...saved])); }
+      catch { button.after('บันทึกได้เฉพาะหน้านี้'); }
+      if (location.hash==='#saved') render();
+      else mark();
+    };
+    return card;
+  }
+  function render() {
+    const onlySaved = location.hash==='#saved';
+    $('home').classList.toggle('active',!onlySaved);
+    $('bookmarks').classList.toggle('active',onlySaved);
+    for (const b of document.querySelectorAll('[data-topic]')) b.setAttribute('aria-pressed',b.dataset.topic===topic);
+    const selected = [...filters.querySelectorAll(':checked')].map(el=>el.value);
+    const query = $('q').value.trim().toLowerCase();
+    const start = $('from').value, end = $('to').value;
+    const hours=Number($('recent').value);
+    const since=Date.now()-hours*3600000;
+    const matches = news.filter(item =>
+      (!hours || Date.parse(item.date)>=since) &&
+      (!onlySaved || saved.has(item.url)) &&
+      (topic==='all' || item.topic===topic) &&
+      (!selected.length || selected.includes(item.source)) &&
+      (!start || item.date.slice(0,10)>=start) && (!end || item.date.slice(0,10)<=end) &&
+      (item.title+' '+item.source).toLowerCase().includes(query));
+    if ($('order').value==='old') matches.reverse();
+    const total=matches.length;
+    const maximum=Number($('result-count').value);
+    if(maximum && matches.length>maximum) matches.length=maximum;
+    const pages = Math.ceil(matches.length/20);
+    page = Math.min(page,pages||1);
+    const state = new URLSearchParams({catalog:topic,page});
+    if (query) state.set('q',query);
+    if (hours) state.set('hours',hours);
+    if (location.protocol!=='file:') history.replaceState(null,'','?'+state+location.hash);
+    $('heading').innerHTML = (onlySaved?'บันทึกไว้':'รายการข่าว')+` <small>${matches.length<total?matches.length+" จาก "+total:total} รายการ</small>`;
+    $('stories').replaceChildren(...matches.slice((page-1)*20,page*20).map(story));
+    if (!matches.length) {
+      $('stories').textContent = start && end && start>end ? 'วันที่เริ่มต้นต้องไม่เกินวันที่สิ้นสุด' :
+        onlySaved && !saved.size ? 'กดรูปที่คั่นข่าวเพื่อบันทึกข่าวในเบราว์เซอร์นี้' : 'ไม่พบข่าว ลองเปลี่ยนคำค้นหาหรือล้างตัวกรอง';
+    }
+    $('pages').replaceChildren();
+    for (let i=1; i<=pages && pages>1; i++) {
+      if(i!==1 && i!==pages && Math.abs(page-i)>1){
+        if(i===2 || i===pages-1) $('pages').append('…');
+        continue;
+      }
+      const b = document.createElement('button');
+      b.className = page===i?'primary':'outline';
+      b.textContent = i;
+      b.onclick = () => { page=i; render(); $('results').scrollIntoView(); };
+      $('pages').append(b);
+    }
+  }
+  function refresh() { page=1; render(); }
+  filters.onsubmit = e => {e.preventDefault();synchronize(true)};
+  $('q').onkeydown = e => {
+    if (e.key==='Enter' && !e.isComposing) {e.preventDefault();synchronize(true)}
+  };
+  $('recent').onchange = refresh;
+  $('q').oninput = filters.oninput = $('result-count').onchange = $('order').onchange = window.onhashchange = refresh;
+  filters.onreset = () => { $('result-count').value='0';topic='all'; setTimeout(refresh); };
+  $('toggle').onclick = () => $('toggle').setAttribute('aria-expanded',filters.classList.toggle('open'));
+  render();
+  return manual => {
+    renderPublishers();
+    if(manual){page=1;$('order').value='new'}
+    render();
+  };
+}
+function setupPrompt() {
+  const form=$('settings'), output=$('output');
+  let customDates=false, selectedFlags=null, generatedDates='';
+  const inScope=n=>$('scope').value==='pat' ? n.pat : n.topic!=='pat_maritime_logistics';
+  $('limit').value=archive.defaultLimit;
+  $('limit').max=archive.maxLimit;
+  function clearOutput(){
+    output.value=$('message').textContent='';
+    $('download').disabled=$('copy').disabled=true;
+    $('preview-body').hidden=$('custom-range').hidden;
+  }
+  function updateDates(){
+    if (!last || customDates) return;
+    $('to').value=last;
+    $('from').value=new Date(Date.parse(last)-6*86400000).toISOString().slice(0,10);
+  }
+  function select(picks=null){
+    clearOutput();
+    const start=$('from').value,end=$('to').value;
+    const valid=!!picks || (form.checkValidity() && start<=end);
+    const matches=picks || (valid ? news.filter(n=>n.date.slice(0,10)>=start && n.date.slice(0,10)<=end &&
+      inScope(n) && (!$('saved').checked || saved.has(n.url))) : []);
+    const items=picks || matches.slice(0,Number($('limit').value));
+    $('count').textContent=!valid ? 'ตรวจสอบช่วงวันที่และจำนวนข่าว 1–50 รายการ' :
+      items.length ? `เลือก ${items.length} จาก ${matches.length} รายการ เรียงจากใหม่ไปเก่า` : 'ไม่พบข่าว ลองเปลี่ยนช่วงวันที่หรือประเภทสรุป';
+    $('selection').hidden=!items.length;
+    $('selection').querySelector('summary').textContent=`ตรวจสอบข่าวที่เลือก (${items.length})`;
+    $('selection').querySelector('ol').replaceChildren(...items.map(n=>{
+      const li=document.createElement('li');
+      li.append(sourceLink(n),' · '+n.source+' · '+dateText(n.date));
+      return li;
+    }));
+    $('generate').disabled=!items.length;
+    return {items,matching:matches.length};
+  }
+  function generate(picks=null,focus=true){
+    const {items,matching}=select(picks);
+    if(!items.length)return;
+    const dates=items.map(n=>n.date.slice(0,10)).sort();
+    const from=picks?dates[0]:$('from').value,to=picks?dates.at(-1):$('to').value;
+    generatedDates=from+'-'+to;
+    const evidence=items.map((n,i)=>[
+      `[${i+1}] Publisher: ${n.source}`, 'Published: '+n.date, 'Catalog: '+topics[n.topic][0],
+      'คำอธิบายลิงก์: '+n.title, 'URL: '+n.url
+    ].join('\n')).join('\n\n');
+    const key=$('scope').value+'-'+$('mode').value+($('impact').checked?'-impact':'');
+    output.value=[archive.prompts[key],'',
+      'หลักฐานในคลังเป็นพาดหัวหรือคำอธิบายลิงก์ หากตรวจต้นฉบับไม่ได้ให้ระบุข้อจำกัด ห้ามแต่งพาดหัวหรือรายละเอียด',
+      `ช่วงวันที่ข่าวตามเวลา Asia/Bangkok: ${from} ถึง ${to}`,
+      'แค็ตตาล็อก: '+$('scope').selectedOptions[0].textContent,
+      picks ? `ผู้ใช้เลือกข่าวเด่น ${items.length} ข่าว` : `ผู้ใช้กำหนดจำนวนสูงสุด: ${$('limit').value} ข่าว เลือกหลักฐานจริง ${items.length} จาก ${matching} ข่าวที่ตรงเกณฑ์`,
+      '', '<DAILY_NEWS_EVIDENCE>',evidence,'</DAILY_NEWS_EVIDENCE>'].join('\n');
+    $('preview-body').hidden=false;
+    $('download').disabled=$('copy').disabled=false;
+    $('message').textContent='สร้าง Master Prompt แล้ว กรุณาตรวจสอบก่อนนำไปใช้';
+    if(focus)output.focus();
+  }
+  function chooseRange(){
+    selectedFlags=null;
+    $('custom-range').hidden=false;
+    select();
+    $('from').focus();
+  }
+  const flags=PATBrief.picker($('flagged'),picks=>{
+    selectedFlags=picks;
+    $('custom-range').hidden=true;
+    generate(picks);
+  },chooseRange,()=>{if(selectedFlags){selectedFlags=null;clearOutput()}});
+  form.oninput=e=>{
+    if(e.target.id==='depth')return;
+    if(['from','to'].includes(e.target.id))customDates=true;
+    if(e.target.id==='scope'){
+      flags(news.filter(inScope));
+      selectedFlags=null;
+    }
+    if(selectedFlags){selectedFlags=null;clearOutput()}
+    else if(!$('custom-range').hidden) select();
+    else clearOutput();
+  };
+  form.onsubmit=e=>{e.preventDefault();if(!$('custom-range').hidden) generate()};
+  $('copy').onclick=async()=>{
+    try{
+      await navigator.clipboard.writeText(output.value);
+      $('message').textContent='คัดลอก Master Prompt แล้ว';
+    }catch{
+      output.select();
+      $('message').textContent='เลือกข้อความแล้ว กด Ctrl+C หรือ ⌘C เพื่อคัดลอก';
+    }
+  };
+  $('download').onclick=()=>{
+    const link=document.createElement('a');
+    link.href=URL.createObjectURL(new Blob([output.value],{type:'text/plain;charset=utf-8'}));
+    link.download='PAT-master-prompt-'+generatedDates+'.txt';
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
+  return ()=>{
+    updateDates();
+    const changed=flags(news.filter(inScope));
+    if(selectedFlags){
+      if(changed){
+        $('message').textContent='มีข่าวเด่นชุดใหม่ · Prompt นี้ยังใช้ชุดเดิม กดสร้างจากข่าวเด่นอีกครั้งเพื่อเปลี่ยนชุด';
+      }
+      return;
+    }
+    if(output.value){
+      const previous=output.value;
+      generate(null,false);
+      if(output.value && output.value!==previous)
+        $('message').textContent='อัปเดต Master Prompt ด้วยข่าวล่าสุดแล้ว กรุณาตรวจสอบอีกครั้งก่อนคัดลอก';
+    }else select();
+  };
+}
+const service = archive.service ?? 'https://pat-intelligence.basicscarf512.chatgpt.site';
+const syncStatus = $('sync-status');
+const timeText = stamp => new Intl.DateTimeFormat('th-TH',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Bangkok'}).format(stamp);
+const changed = isPrompt ? setupPrompt() : setupCatalog();
+const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms));
+let checking = false;
+
+async function synchronize(manual=false,scheduled=false) {
+  if(checking) return;
+  checking=true;
+  $('collect').disabled=$('depth').disabled=true;
+  $('collect').setAttribute('aria-busy','true');
+  syncStatus.textContent = 'กำลังตรวจข่าวใหม่…';
+  try {
+    let result, joined=false, retried=false;
+    for(let attempt=0;attempt<12;attempt++){
+      const upgrade=manual && joined && !retried && !result?.running && result?.limit<Number($('depth').value);
+      if(upgrade)retried=true;
+      const action = upgrade ? 'collect' : attempt ? 'news' : manual ? 'collect' : scheduled ? 'check' : 'news';
+      const options = {cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(26000)};
+      if(action==='collect') Object.assign(options,{method:'POST',headers:{'X-PAT-Request':'collect'}});
+      const query=action==='collect'?'?limit='+$('depth').value:'';
+      let response;
+      try {
+        response=await fetch(service+'/api/'+action+query,options);
+        if(!response.ok) throw Error('Offline');
+      } catch (error) {
+        if (action==='check') continue; // The last usable news may still be available.
+        throw error;
+      }
+      if(action==='check') continue;
+      result=await response.json();
+      if(result.running){
+        joined=true;
+        syncStatus.textContent='กำลังดึงข่าวจากแหล่งข่าวร่วมกับผู้ใช้อื่น…';
+      }else if(manual && joined && !retried && result.limit<Number($('depth').value))continue;
+      else if(result.checkedAt || attempt>0) break;
+      await sleep(1800);
+    }
+    if(!Array.isArray(result.news)) throw Error('No snapshot');
+    const merged=new Map(archive.news.map(row=>[row.url,row]));
+    for(const row of result.news){
+      if(!row || !Object.hasOwn(topics,row.topic) || row.topic==='all' || !/^https:\/\//.test(row.url)
+        || typeof row.title!=='string' || typeof row.source!=='string' || !Number.isFinite(Date.parse(row.date))) continue;
+      if(!merged.has(row.url))merged.set(row.url,row);
+    }
+    news=[...merged.values()].sort((a,b)=>b.date.localeCompare(a.date));
+    sources=[...new Set(news.map(n=>n.source))].sort();
+    first=news.at(-1)?.date.slice(0,10);
+    last=news[0]?.date.slice(0,10);
+    coverage();
+    changed(manual);
+    const ok=result.sources.filter(s=>s.ok).length;
+    const inspected=result.sources.reduce((n,s)=>n+(s.checked||0),0);
+    const prefix=manual ? (joined?'ใช้ผลตรวจร่วมกัน · ':'')+'ตรวจ '+inspected+' รายการ · '+(result.added?'เพิ่ม '+result.added+' ข่าว':'ไม่พบข่าวใหม่ที่ตรงเกณฑ์')+' · ':'';
+    syncStatus.textContent=result.running?'กำลังรวบรวมข่าว โปรดตรวจอีกครั้งในอีกสักครู่':
+      !ok?'ตรวจข่าวไม่สำเร็จ · แสดงข่าวที่เก็บไว้'+(result.lastSuccess?' ณ '+timeText(result.lastSuccess):''):
+      prefix+'ตรวจเมื่อ '+timeText(result.checkedAt)+' น. · สำเร็จ '+ok+'/'+result.sources.length+' แหล่ง';
+    if(news.length)syncStatus.textContent+=' · ข่าวล่าสุดเผยแพร่ '+timeText(Date.parse(news[0].date))+' น. (เวลาไทย)';
+    if(result.appSync) syncStatus.textContent+=' · ซิงก์จากแอป '+timeText(result.appSync)+' น.';
+    if(!isPrompt) {
+      const report=$('feed-report');
+      report.hidden=!result.sources.length;
+      report.querySelector('ul').replaceChildren(...result.sources.map(s=>{
+        const li=document.createElement('li');
+        li.textContent=s.name+' · '+(s.ok?'ผ่านเกณฑ์ '+s.matched+' จาก '+s.checked+' ข่าว'+(s.published?' · ข่าวล่าสุดในฟีด '+timeText(Date.parse(s.published))+' น.':'')+(s.latest?' · ล่าสุดที่ผ่านเกณฑ์ '+timeText(Date.parse(s.latest))+' น.':''):'ไม่พร้อมใช้งาน');
+        return li;
+      }));
+    }
+  } catch {
+    syncStatus.textContent='เชื่อมต่อคลังออนไลน์ไม่ได้ · แสดงข่าวที่เก็บไว้';
+  } finally {
+    checking=false;
+    $('collect').disabled=$('depth').disabled=false;
+    $('collect').removeAttribute('aria-busy');
+  }
+}
+$('collect').onclick=()=>synchronize(true);
+if(isPrompt) changed(false);
+synchronize(false,true);
+setInterval(()=>{if(!document.hidden)synchronize(false,true)},5*60*1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)synchronize(false,true)});

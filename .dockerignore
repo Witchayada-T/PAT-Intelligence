@@ -1,0 +1,14 @@
+**
+!go.mod
+!cmd/
+!collector/
+!config/
+!web/
+!website/
+!seed/
+!docs/PAT-User-Guide.html
+!docs/PAT-User-Guide.pdf
+!scripts/build_website.py
+!requirements-import.txt
+**/__pycache__/
+**/*.pyc

@@ -1,4 +1,8 @@
-# Local Windows application
+# Deployment
+
+Use the [website guide](WEBSITE.md) to host the full app or publish the read-only GitHub Pages edition. The instructions below apply to the Windows download.
+
+## Local Windows application
 
 PAT Intelligence is distributed as one Windows application package. It runs the Go backend, Python news collector, SQLite evidence store and responsive dashboard on the same computer. No Docker, Ubuntu, VPS, domain or public server is required.
 
@@ -32,7 +36,3 @@ AI is optional. News collection, stored-news search, manual evidence export, rev
 Stop the application before copying `C:\PAT\background\data` to protected backup storage. The backup can include imported organizational material, so keep access restricted. Test restoration in a separate folder before replacing a working database.
 
 Startup errors open a local explanation page and are recorded in `C:\PAT\background\data\pat-intelligence.log`.
-
-## Scope
-
-The active release is local Windows only. The interface remains responsive for the computer's browser, but other devices do not receive a shared public URL. Superseded VPS, Docker, Render, Cloudflare Tunnel and Linux launcher files have been removed from the current release.

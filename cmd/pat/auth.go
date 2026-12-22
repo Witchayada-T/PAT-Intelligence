@@ -41,10 +41,15 @@ func (a *app) authRoutes(mux *http.ServeMux) {
 			respond(w, http.StatusMethodNotAllowed, map[string]string{"error": "Method not allowed"})
 			return
 		}
+		publicURL := ""
+		if a.site != nil {
+			publicURL = a.site.origin
+		}
 		respond(w, http.StatusOK, map[string]any{
+			"public_url":      publicURL,
 			"authenticated":   true,
-			"user":            localReviewer,
-			"local_mode":      true,
+			"user":            userOf(r),
+			"local_mode":      a.site == nil,
 			"setup_needed":    false,
 			"setup_available": false,
 		})
@@ -58,6 +63,10 @@ func (a *app) authRoutes(mux *http.ServeMux) {
 func (a *app) protected(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Cache-Control", "no-store, max-age=0")
-		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), identityKey{}, localReviewer)))
+		user := localReviewer
+		if a.site != nil {
+			user.Username = "ผู้ตรวจทานเว็บไซต์"
+		}
+		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), identityKey{}, user)))
 	})
 }

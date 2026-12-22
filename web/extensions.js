@@ -8,24 +8,61 @@ function filters(parent,withQuestion=false){const f=node('form');const values={}
 function bangkokDay(offset=0){const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(Date.now()+offset*86400000)).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));return parts.year+'-'+parts.month+'-'+parts.day}
 function setupDailyPrompt(){
  const card=node('article',undefined,'story');
- card.append(node('h3','สร้าง Master Prompt สรุปข่าวตามช่วงวันที่'),node('p','เริ่มด้วยพาดหัวและแก่นข่าวรายรายการก่อนรวมประเด็น · สำหรับชุดข่าว กทท. จะสรุปเฉพาะข่าวที่อาจเกี่ยวข้องโดยไม่ประเมินผลกระทบ · ขั้นตอนนี้สร้างในเครื่อง','meta'));
- const from=field(card,'วันที่เริ่มต้น (เวลาไทย)',bangkokDay(-6),false);from.type='date';from.max=bangkokDay();
- const to=field(card,'วันที่สิ้นสุด (เวลาไทย)',bangkokDay(),false);to.type='date';to.max=bangkokDay();
- const scope=choice(card,'ประเภทสรุป','pat',{pat:'ข่าวที่อาจเกี่ยวข้องกับ กทท. · ไม่วิเคราะห์ผลกระทบ',economy:'ข่าวเศรษฐกิจไทยและโลก · ทุกอุตสาหกรรม'});
- const limit=field(card,'จำนวนข่าวสูงสุดที่ต้องการสรุป','10',false);limit.type='number';limit.min='1';limit.max='50';limit.step='1';limit.inputMode='numeric';
- card.append(node('p','ช่วงวันที่แนะนำคือ 7 วันล่าสุด · แนะนำ 10 ข่าวสำหรับรายงานผู้บริหาร · เลือกได้ 1–50 ข่าว','meta'));
+ const scope=choice(card,'ประเภทข่าว','pat',{pat:'ข่าวที่อาจเกี่ยวข้องกับ กทท.',economy:'เศรษฐกิจไทยและโลก · ทุกอุตสาหกรรม'});
+ const mode=choice(card,'รูปแบบรายงาน','important',{important:'ข่าวสำคัญเท่านั้น',all:'สรุปครบทุกข่าวที่เลือก'});
+ const impact=node('input');impact.type='checkbox';impact.id='daily-impact';
+ const option=node('label');option.append(impact,' วิเคราะห์ผลกระทบต่อ กทท.');
+ const flags=node('div'), range=node('div'), preview=node('div');
+ flags.id='daily-flags';range.id='daily-range';
+ preview.hidden=range.hidden=true;
+ card.append(option,node('p','สรุปประมาณ 4–6 ประโยคต่อเรื่องเมื่อมีข้อมูลเพียงพอ · ตรวจสอบข้อความก่อนนำไปใช้กับ AI','meta'),flags,range,preview);
+ const from=field(range,'วันที่เริ่มต้น (เวลาไทย)',bangkokDay(-6),false);from.type='date';from.max=bangkokDay();
+ const to=field(range,'วันที่สิ้นสุด (เวลาไทย)',bangkokDay(),false);to.type='date';to.max=bangkokDay();
+ const limit=field(range,'จำนวนข่าวสูงสุดที่ต้องการสรุป (1–50)','10',false);limit.type='number';limit.min='1';limit.max='50';limit.step='1';limit.inputMode='numeric';
  const status=node('p');status.setAttribute('role','status');
- const output=field(card,'Master Prompt พร้อมหลักฐาน','');output.readOnly=true;output.rows=18;
- const create=addButton(card,'1. สร้าง Master Prompt',async()=>{
-  const count=Number(limit.value);if(!from.value||!to.value||from.value>to.value)throw Error('กรุณาระบุช่วงวันที่เริ่มต้นถึงวันที่สิ้นสุดให้ถูกต้อง');if(!Number.isInteger(count)||count<1||count>50)throw Error('กรุณาระบุจำนวนข่าวตั้งแต่ 1 ถึง 50');
-  const result=await post('assistant',{action:'daily_prompt',from:from.value,to:to.value,scope:scope.value,limit:count});output.value=result.prompt;
-  status.textContent=result.catalog_label+' · ช่วง '+result.from+' ถึง '+result.to+' · เลือกข่าว '+result.news_count+' จาก '+result.matching_news+' รายการ · กำหนดสูงสุด '+result.limit+' ข่าว';
-  copy.disabled=false;download.disabled=false;output.scrollIntoView({behavior:'smooth',block:'center'});
-  feedback(result.news_count?'สร้าง Master Prompt ระดับผู้บริหารแล้ว โปรดตรวจวันที่และหลักฐานก่อนนำไปใช้งาน':'สร้าง Master Prompt แล้ว แต่ยังไม่มีข่าวที่ตรงเกณฑ์ในคลังสำหรับขอบเขตนี้');
- });
- const copy=addButton(card,'2. คัดลอก Prompt',async()=>{if(!output.value)throw Error('กรุณาสร้าง Prompt ก่อน');try{await navigator.clipboard.writeText(output.value)}catch{output.select();document.execCommand('copy')}feedback('คัดลอก Master Prompt แล้ว')});
- const download=addButton(card,'ดาวน์โหลด .txt',()=>{if(!output.value)throw Error('กรุณาสร้าง Prompt ก่อน');downloadData('PAT-master-prompt-'+from.value+'-'+to.value+'.txt',output.value,'text/plain;charset=utf-8')});
- copy.disabled=true;download.disabled=true;card.append(status);$('assistant-form').append(card)
+ const output=field(preview,'Master Prompt พร้อมหลักฐาน','');output.readOnly=true;output.rows=18;
+ let generation=0, refresh=0, filename='';
+ function clear(){
+  generation++;preview.hidden=true;output.value='';
+ }
+ async function generate(picks){
+  clear();
+  const task=generation;
+  const dates=picks?.map(row=>row.date.slice(0,10)).sort();
+  const start=picks?dates[0]:from.value,end=picks?dates.at(-1):to.value;
+  const count=picks?picks.length:Number(limit.value);
+  if(!start||!end||start>end)throw Error('กรุณาตรวจสอบช่วงวันที่');
+  if(!Number.isInteger(count)||count<1||count>50)throw Error('กรุณาระบุจำนวนข่าวตั้งแต่ 1 ถึง 50');
+  const result=await post('assistant',{action:'daily_prompt',from:start,to:end,scope:scope.value,mode:mode.value,
+    impact:impact.checked,limit:count,article_ids:picks?.map(row=>row.id)});
+  if(task!==generation)return;
+  if(!result.news_count){feedback('ไม่พบข่าวที่ตรงเกณฑ์ ลองเปลี่ยนช่วงวันที่หรือประเภทข่าว');return}
+  filename='PAT-master-prompt-'+start+'-'+end+'.txt';
+  output.value=result.prompt;preview.hidden=false;
+  status.textContent=result.catalog_label+' · '+start+' ถึง '+end+' · เลือกข่าว '+result.news_count+' จาก '+result.matching_news+' รายการ';
+  output.scrollIntoView({behavior:'smooth',block:'center'});
+  feedback('สร้าง Master Prompt แล้ว โปรดตรวจสอบหลักฐานก่อนนำไปใช้');
+ }
+ const showFlags=PATBrief.picker(flags,picks=>{
+   range.hidden=true;generate(picks).catch(e=>feedback(e.message));
+ },()=>{clear();range.hidden=false;from.focus()},clear);
+ async function refreshFlags(){
+  const ticket=++refresh;
+  try{
+   const result=await post('assistant',{action:'highlight_candidates',scope:scope.value});
+   if(ticket===refresh)showFlags(result.news);
+  }catch{
+   if(ticket===refresh)showFlags([],'โหลดข่าวเด่นไม่ได้ กรุณาเลือกช่วงวันที่เอง');
+  }
+ }
+ showFlags([],'กำลังตรวจข่าวเด่นในเครื่อง…');
+ document.querySelector('[data-view="assistant"]').addEventListener('click',refreshFlags);
+ scope.onchange=()=>{clear();showFlags([],'กำลังตรวจข่าวเด่นในเครื่อง…');refreshFlags()};
+ for(const control of [mode,impact,from,to,limit])control.oninput=clear;
+ addButton(range,'1. สร้าง Master Prompt',()=>generate());
+ addButton(preview,'2. คัดลอก Prompt',async()=>{try{await navigator.clipboard.writeText(output.value)}catch{output.select();document.execCommand('copy')}feedback('คัดลอก Master Prompt แล้ว')});
+ addButton(preview,'ดาวน์โหลด .txt',()=>downloadData(filename,output.value,'text/plain;charset=utf-8'));
+ preview.append(status);$('assistant-form').append(card);
 }
 function setupAssistant(){setupDailyPrompt()}
 let economyPage=1,economyFilter;
@@ -39,4 +76,34 @@ const loadedExtensions=new Set();const loaders={economy:setupEconomy,support:sup
 for(const [name,load] of Object.entries(loaders))document.querySelector('[data-view="'+name+'"]').addEventListener('click',async()=>{try{if(name==='economy'&&loadedExtensions.has(name)){await economyNews();return}await load();loadedExtensions.add(name)}catch(e){feedback(e.message)}});
 
 function setupShutdown(){$('shutdown').onclick=async()=>{if(!confirm('ปิดโปรแกรม PAT บนเครื่องนี้หรือไม่?'))return;await post('shutdown',{});document.body.innerHTML='<main class=login-panel><h1>ปิดโปรแกรม PAT แล้ว</h1><p>ปิดแท็บนี้ได้ เมื่อต้องการใช้อีกครั้งให้ดับเบิลคลิก pat-intelligence.exe</p></main>'}}
-setupShutdown();
+window.PATReady.then(()=>{if(!window.PATWebsite)setupShutdown()});
+
+// Only the local website dashboard receives the publication controls.
+function publicationEditor(card,item,links){
+  const url=item.url.split(/[?#]/)[0];
+  const current=links.find(link=>link.url===url);
+  const details=node('details');
+  details.append(node('summary',current?'เผยแพร่แล้ว · แก้ไขหรือถอนลิงก์':'เผยแพร่ลิงก์สู่คลังข่าวสาธารณะ'));
+  details.append(node('p','ตรวจสอบสิทธิและลิงก์ก่อนเผยแพร่ ทุกคนจะเห็นวันที่ หมวด แหล่งข่าว ลิงก์ และคำอธิบายที่คุณเขียน ห้ามใส่ข้อมูลภายใน','meta'));
+  reference(details,url,url);
+  const description=field(details,'คำอธิบายลิงก์ภาษาไทย (ไม่เกิน 240 ตัวอักษร)',current?.title||'');
+  description.maxLength=240;
+  const status=node('p');
+  status.setAttribute('role','status');
+  async function change(request,question){
+    if(!confirm(question))return;
+    try {
+      await post('public-links',request);
+      feedback('อัปเดตคลังข่าวสาธารณะแล้ว');
+      await articles();
+    }catch(error){ status.textContent=error.message; }
+  }
+  addButton(details,current?'บันทึกคำอธิบายสาธารณะ':'เผยแพร่ลิงก์',()=>{
+    const text=description.value.trim();
+    if(!text){status.textContent='กรุณาเขียนคำอธิบายก่อนเผยแพร่';return}
+    return change({action:'publish',id:item.id,description:text},'ยืนยันเผยแพร่คำอธิบายและลิงก์นี้ต่อสาธารณะ?');
+  });
+  if(current)addButton(details,'ถอนลิงก์จากคลังสาธารณะ',()=>change({action:'remove',url},'ถอนลิงก์นี้จากคลังสาธารณะและ Master Prompt สาธารณะ?'));
+  details.append(status);
+  card.append(details);
+}

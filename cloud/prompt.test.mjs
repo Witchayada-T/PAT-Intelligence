@@ -1,0 +1,126 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {JSDOM} from 'jsdom';
+
+const page = file => readFileSync(new URL('../website/'+file,import.meta.url),'utf8');
+const story = (id,pat=true) => ({
+  date:'2026-12-'+id+'T10:00:00+07:00',url:'https://container-news.com/'+id,
+  source:'Container News',title:'Story '+id,topic:pat?'pat_maritime_logistics':'global_economy',pat
+});
+test('Master Prompt uses current results, preserves selected dates, and refreshes generated evidence', async t=>{
+  const dom=new JSDOM(page('master-prompt.html'),{url:'https://example.org/master-prompt.html',runScripts:'outside-only'});
+  const win=dom.window;
+  t.after(()=>win.close());
+  const el=id=>win.document.getElementById(id);
+  const errors=[];
+  win.addEventListener('error',event=>errors.push(event.error));
+  const news=[story(21),story(20),story(19,false)];
+  const calls=[];
+  win.fetch=async (url,opts)=>{
+    calls.push([url,opts.method]);
+    return {ok:true,json:async()=>({news,checkedAt:Date.now(),sources:[{ok:true,checked:3}],ran:true,added:1})};
+  };
+  const wait=async()=>{
+    for(let i=0;i<12&&el('collect').disabled;i++) await new Promise(r=>setImmediate(r));
+    assert.equal(el('collect').disabled,false);
+    assert.deepEqual(errors,[]);
+    assert.match(el('sync-status').textContent,/1\/1/);
+  };
+  win.archive={service:'',news:[story(10)],prompts:{'pat-important':'PAT:','economy-important':'ECON:'},defaultLimit:10,maxLimit:50};
+  win.eval(readFileSync(new URL('../web/highlights.js',import.meta.url),'utf8'));
+  win.eval(page('site.js'));
+  await wait();
+  assert.equal(el('custom-range').hidden,true);
+  el('use-range').click();
+  assert.equal(el('to').value,'2026-12-21');
+  assert.match(el('count').textContent,/เลือก 2 จาก 2/);
+  el('limit').value=1;
+  el('generate').click();
+  assert.match(el('output').value,/^PAT:/);
+  assert.match(el('output').value,/Story 21/);
+  assert.doesNotMatch(el('output').value,/Story 20/);
+  assert.equal(el('copy').disabled,false);
+  news.push(story(22));
+  el('depth').value='200';
+  el('collect').click();
+  await wait();
+  assert.deepEqual(calls.at(-1),['/api/collect?limit=200','POST']);
+  assert.match(el('output').value,/Story 22/);
+  el('to').value='2026-12-20';
+  el('to').dispatchEvent(new win.Event('input',{bubbles:true}));
+  assert.equal(el('output').value,'');
+  el('scope').value='economy';
+  el('generate').click();
+  assert.match(el('output').value,/^ECON:/);
+  assert.match(el('output').value,/Story 19/);
+  el('collect').click();
+  await wait();
+  assert.equal(el('to').value,'2026-12-20');
+  el('saved').click();
+  assert.equal(el('generate').disabled,true);
+  assert.equal(el('download').disabled,true);
+});
+
+test('flag before prompting, include only checked links and require explicit impact opt-in',async t=>{
+  const dom=new JSDOM(page('master-prompt.html'),{url:'https://example.org/master-prompt.html',runScripts:'outside-only'});
+  const w=dom.window;
+  t.after(()=>w.close());
+  const el=id=>w.document.getElementById(id);
+  const news=['Port closure announced','Tariffs on container traffic','Terminal opens','Terminal opens','Holiday greeting','Old strike'].map((title,i)=>({
+    ...story(i+1),title,date:new Date(Date.now()-(i===5?12:i)*86400000).toISOString()
+  }));
+  w.fetch=async()=>({ok:true,json:async()=>({news,checkedAt:Date.now(),sources:[{ok:true}]})});
+  w.archive={news:[],service:'',defaultLimit:10,maxLimit:50,prompts:{
+    'pat-important':'NEWS ONLY','pat-all-impact':'ALL WITH ANALYSIS'
+  }};
+  w.eval(readFileSync(new URL('../web/highlights.js',import.meta.url),'utf8'));
+  w.eval(page('site.js'));
+  await new Promise(r=>setImmediate(r));
+  assert.equal(el('output').value,'');
+  assert.equal(el('impact').checked,false);
+  const flags=w.document.querySelectorAll('#flagged input');
+  assert.equal(flags.length,3);
+  flags[1].click();
+  el('use-flags').click();
+  assert.match(el('output').value,/^NEWS ONLY/);
+  assert.match(el('output').value,/Port closure/);
+  assert.doesNotMatch(el('output').value,/Tariffs|Holiday greeting|Old strike/);
+  assert.equal(el('output').value.match(/^URL: /gm).length,2);
+  el('mode').value='all';el('impact').click();
+  assert.equal(el('output').value,'');
+  el('use-flags').click();
+  assert.match(el('output').value,/^ALL WITH ANALYSIS/);
+  el('use-range').click();
+  assert.equal(el('output').value,'');
+  assert.equal(el('custom-range').hidden,false);
+});
+
+test('a keyword search refreshes public feeds and filters by the rolling publication time',async t=>{
+  const dom=new JSDOM(page('index.html'),{url:'https://example.org/',runScripts:'outside-only'});
+  const w=dom.window;
+  t.after(()=>w.close());
+  const el=id=>w.document.getElementById(id);
+  const recent=(id,hours,title)=>({...story(id),title,date:new Date(Date.now()-hours*3600000).toISOString()});
+  const news=[recent(1,2,'port older'),recent(2,0.5,'steel terminal')];
+  const calls=[];
+  w.fetch=async(url,options)=>{
+    calls.push([url,options.method]);
+    if (url.startsWith('/api/collect'))news.push(recent(3,0.1,'port today'));
+    return {ok:true,json:async()=>({news,checkedAt:Date.now(),sources:[{ok:true,checked:3}],ran:true,added:1})};
+  };
+  w.archive={news:[],service:''};w.eval(page('site.js'));
+  await new Promise(r=>setImmediate(r));
+  el('recent').value='1';el('recent').dispatchEvent(new w.Event('change'));
+  el('q').value='port';el('q').dispatchEvent(new w.Event('input'));
+  el('q').dispatchEvent(new w.KeyboardEvent('keydown',{key:'Enter',cancelable:true}));
+  await new Promise(r=>setImmediate(r));
+  assert.deepEqual(calls.at(-1),['/api/collect?limit=50','POST']);
+  assert.equal(el('stories').children.length,1);
+  assert.match(el('stories').textContent,/port today/);
+  assert.match(el('sync-status').textContent,/ข่าวล่าสุดเผยแพร่/);
+  assert.equal(el('q').value,'port');
+  el('recent').value='6';el('recent').dispatchEvent(new w.Event('change'));
+  assert.equal(el('stories').children.length,2);
+  assert.match(el('stories').firstChild.textContent,/port today/);
+});

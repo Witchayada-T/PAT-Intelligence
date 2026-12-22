@@ -1,0 +1,77 @@
+import {receive,batches} from './sync.mjs';
+import { collect } from './feeds.mjs';
+
+const minute=60000;
+const snapshot='SELECT started,finished,success,details,depth,added,app_sync FROM collection WHERE id=1';
+const newest='SELECT url,source,title,date,topic,pat FROM news_links ORDER BY date DESC,url LIMIT 1500';
+export async function refresh(db,manual,fetcher=fetch,now=Date.now(),depth=50) {
+  // A single conditional SQLite write elects one collector across all visitors.
+  // Only automatic checks have a five-minute cooldown. A stalled collector expires after one minute.
+  const lock=await db.prepare(`INSERT INTO collection(id,started,depth) VALUES (1,?,?)
+    ON CONFLICT(id) DO UPDATE SET started=excluded.started, finished=NULL, depth=excluded.depth WHERE
+    (finished IS NOT NULL AND (?=1 OR started<=?)) OR
+    (finished IS NULL AND (started=0 OR started<=?))
+    RETURNING started`).bind(now,depth,manual?1:0,now-5*minute,now-minute).first();
+  if(!lock) return false;
+  const {rows,sources}=await collect(fetcher,now,depth);
+  const writes=batches(db,rows);
+  const result=await db.batch(writes);
+  const added=result.slice(0,-1).reduce((sum,x)=>sum+(x.meta?.changes||0),0);
+  const ok=sources.some(s=>s.ok);
+  const finished=Math.max(now,Date.now());
+  await db.prepare(`UPDATE collection SET finished=?,success=COALESCE(?,success),details=?,added=? WHERE id=1 AND started=?`)
+    .bind(finished,ok?finished:null,JSON.stringify(sources),added,now).run();
+  return true;
+}
+
+export async function readNews(db) {
+  const [status,items]=await db.batch([db.prepare(snapshot),db.prepare(newest)]);
+  const state=status.results[0]||{};
+  return {
+    limit:state.depth, added:state.added||0, appSync:state.app_sync||null, checkedAt:state.finished || null, lastSuccess:state.success || null,
+    running:!!state.started && (!state.finished || state.finished<state.started) && Date.now()-state.started<60000,
+    sources:JSON.parse(state.details||'[]'),
+    news:items.results.map(item=>({...item,pat:Boolean(item.pat)}))
+  };
+}
+
+export function makeWorker(files) {
+  return { async fetch(request,env,ctx) {
+    const path=new URL(request.url).pathname;
+    const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
+    if(path==='/api/app-sync' && request.method==='POST') return receive(request,env);
+    const manual=path==='/api/collect';
+    if (path.startsWith('/api/')) {
+      headers['Access-Control-Allow-Origin']='*';
+      headers['Access-Control-Allow-Headers']='X-PAT-Request';
+      headers['Access-Control-Allow-Methods']='GET,POST,OPTIONS';
+      if(request.method==='OPTIONS') return new Response(null,{status:204,headers});
+    }
+    if (!['GET','HEAD'].includes(request.method) && !(manual && request.method==='POST')) return new Response('Read only',{status:405});
+    if (manual || path==='/api/news' || path==='/api/check') {
+      if(manual && (request.method!=='POST'||request.headers.get('X-PAT-Request')!=='collect'))
+        return new Response('Invalid request',{status:405});
+      try {
+        let changed=false;
+        const depth=manual?Number(new URL(request.url).searchParams.get('limit')||50):50;
+        if(![20,50,200].includes(depth)) return Response.json({error:'depth'},{status:400,headers});
+        if(manual || path==='/api/check') changed=await refresh(env.DB,manual,fetch,Date.now(),depth);
+        const result=await readNews(env.DB);
+        if(path==='/api/check') {
+          result.total=result.news.length;
+          delete result.news;
+        }
+        return Response.json({...result,ran:changed},{headers});
+      }catch(err){
+        console.error('Collection service',err.message.slice(0,150));
+        return Response.json({error:'unavailable'},{status:503,headers});
+      }
+    }
+    const file=files[path==='/'?'/index.html':path];
+    if(!file || !Object.hasOwn(files,path==='/'?'/index.html':path)) return new Response('Not found',{status:404});
+    if(path==='/' || path.endsWith('.html')) {
+      ctx.waitUntil(refresh(env.DB,false).catch(e=>console.error('Scheduled check',e.message)));
+    }
+    return new Response(request.method==='HEAD'?null:file.text,{headers:{...headers,'Content-Type':file.type+'; charset=utf-8'}});
+  }};
+}

@@ -48,6 +48,8 @@ def db(path):
  CREATE TABLE IF NOT EXISTS articles(id INTEGER PRIMARY KEY, url TEXT UNIQUE, publisher TEXT, title TEXT, excerpt TEXT, published_at TEXT, retrieved_at TEXT, language TEXT, rights_basis TEXT, provenance TEXT, screening TEXT, reasons TEXT, content_hash TEXT);
  CREATE TABLE IF NOT EXISTS revisions(article_id INTEGER, content_hash TEXT, recorded_at TEXT, title TEXT, excerpt TEXT, UNIQUE(article_id,content_hash));
  CREATE TABLE IF NOT EXISTS runs(id INTEGER PRIMARY KEY, source TEXT, started_at TEXT, finished_at TEXT, status TEXT, detail TEXT);
+ CREATE TABLE IF NOT EXISTS site_queue(url TEXT PRIMARY KEY,source TEXT,title TEXT,date TEXT,sent INTEGER DEFAULT 0);
+ CREATE TABLE IF NOT EXISTS site_status(id INTEGER PRIMARY KEY,detail TEXT);
  CREATE TABLE IF NOT EXISTS checkpoints(job TEXT PRIMARY KEY, position INTEGER);
  ''')
  c.execute('CREATE TABLE IF NOT EXISTS screening_version(version TEXT)')
@@ -186,7 +188,11 @@ def collect(c, sources, depth='standard'):
       if position>=item_limit:break
       counts['checked']+=1;summary['checked']+=1
       if source.get('metadata_only'):item['excerpt']=''
-      result=store(c,item);counts[result]=counts.get(result,0)+1
+      result=store(c,item)
+      if result in ('inserted','updated','duplicate'):
+       from .site_sync import queue_feed
+       queue_feed(c,item)
+      counts[result]=counts.get(result,0)+1
       c.commit()
     status,detail='success',json.dumps(counts)
     for key,value in counts.items():
@@ -224,6 +230,8 @@ def main():
  sub=commands.add_parser('list');sub.add_argument('--query',default='');sub.add_argument('--page',type=int,default=1);sub.add_argument('--catalog',choices=['pat_maritime_logistics','energy_costs','thai_economy','global_economy','policy_announcements','all'],default='pat_maritime_logistics')
  sub=commands.add_parser('brief');sub.add_argument('--day');sub.add_argument('--period',choices=['active','24h','7d','30d','year'],default='active');sub.add_argument('--port',choices=['all','laem_chabang','bangkok','regional'],default='all')
  sub=commands.add_parser('auth');sub.add_argument('--input',required=True)
+ sub=commands.add_parser('site-sync');sub.add_argument('--input',required=True)
+ sub=commands.add_parser('publication');sub.add_argument('--input',required=True)
  sub=commands.add_parser('assistant');sub.add_argument('--input',required=True)
  sub=commands.add_parser('economy');sub.add_argument('--input',required=True)
  sub=commands.add_parser('support');sub.add_argument('--input',required=True)
@@ -286,6 +294,18 @@ def main():
    result=listing(c) if request.get('action')=='list' else dict(id=mutate(c,request))
    print(json.dumps(result,ensure_ascii=False))
   except (ValueError,KeyError,TypeError) as e:print(str(e),file=__import__('sys').stderr);raise SystemExit(1)
+ elif args.command=='site-sync':
+  from .site_sync import sync
+  request=json.loads(Path(args.input).read_text(encoding='utf-8'))
+  try:print(json.dumps(sync(c,Path(args.db).parent,request)))
+  except (ValueError,OSError,TypeError,AttributeError):raise SystemExit('Site connection failed')
+ elif args.command=='publication':
+  from .publication import update
+  request=json.loads(Path(args.input).read_text(encoding='utf-8'))
+  try:
+   print(json.dumps(update(c,request,Path(args.db).parent/'public-links.json',Path('dist/website/news.json')),ensure_ascii=False))
+  except (KeyError,ValueError,TypeError,AttributeError) as e:
+   print(str(e),file=__import__('sys').stderr);raise SystemExit(1)
  elif args.command=='assistant':
   from .assistant import prepare,ask,save,history,settings,configure,review,approved,daily_prompt
   request=json.loads(Path(args.input).read_text(encoding='utf-8'))
@@ -293,6 +313,12 @@ def main():
    action=request.get('action','history')
    if action=='prepare':result=prepare(c,request)
    elif action=='daily_prompt':result=daily_prompt(c,request)
+   elif action=='highlight_candidates':
+    from .assistant import highlight_candidates
+    result=highlight_candidates(c,request)
+   elif action=='annual_prompt':
+    from .annual import annual_prompt
+    result=annual_prompt(c,request)
    elif action=='ask':result=dict(id=ask(c,request))
    elif action=='import':result=dict(id=save(c,request['packet_id'],request['payload'],'Manual ChatGPT / user supplied',request.get('_user_id',0)))
    elif action=='approved':result=dict(items=approved(c))

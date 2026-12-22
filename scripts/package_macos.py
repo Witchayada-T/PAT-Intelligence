@@ -21,6 +21,7 @@ def add_file(archive: ZipFile, source: Path, target: Path) -> None:
 
 DOWNLOAD.parent.mkdir(parents=True, exist_ok=True)
 with ZipFile(DOWNLOAD, "w", ZIP_DEFLATED) as package:
+    add_file(package, Path("docs/WEBSITE.md"), PACKAGE_ROOT / "WEBSITE.md")
     add_file(package, Path("macos/launcher"), CONTENTS / "MacOS/launcher")
     add_file(package, Path("macos/Info.plist"), CONTENTS / "Info.plist")
     add_file(package, Path("dist/macos/pat-intelligence-arm64"), RESOURCES / "bin/pat-intelligence-arm64")

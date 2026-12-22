@@ -1,0 +1,98 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DatabaseSync} from 'node:sqlite';
+import {readFileSync} from 'node:fs';
+import {parse,feeds} from './feeds.mjs';
+import {refresh,readNews,makeWorker} from './worker.mjs';
+
+export function database(){
+  const conn=new DatabaseSync(':memory:');
+  conn.exec(readFileSync(new URL('./drizzle/0000_news.sql',import.meta.url),'utf8'));
+  conn.exec(readFileSync(new URL('./drizzle/0001_depth.sql',import.meta.url),'utf8'));
+  return {
+    prepare(sql){
+      const stmt=conn.prepare(sql);
+      let args=[];
+      return {bind(...values){args=values;return this},first(){return stmt.get(...args)},run(){return stmt.run(...args)},all(){const results=stmt.all(...args);return {results,meta:{changes:conn.prepare("SELECT changes() n").get().n}}}};
+    },
+    batch(queries){return queries.map(q=>q.all())}
+  };
+}
+const now=Date.now();
+const item=(title,host='www.bbc.com')=>'<item><title>'+title+'</title><pubDate>'+new Date(now).toUTCString()+'</pubDate><link>https://'+host+'/news/1?track=rss</link></item>';
+const sample='<rss><channel>'+item('New port opens')+item('Football games')+item('New port opens','other.example')+'</channel></rss>';
+test('link, category, unsafe XML and host filtering',()=>{
+  const result=parse(feeds[2],sample,now);
+  assert.equal(result.rows.length,1);
+  assert.equal(result.rows[0].url,'https://www.bbc.com/news/1');
+  assert.equal(result.rows[0].topic,'pat_maritime_logistics');
+  assert.equal(result.rows[0].pat,true);
+  assert.throws(()=>parse(feeds[2],'<!DOCTYPE bad>'+sample,now));
+});
+test('manual and scheduled runs share a lease, keep old results and deduplicate',async()=>{
+  const db=database();
+  const mock=async url=>new Response(url.endsWith('robots.txt')?'User-agent: *\nAllow: /':sample);
+  const runs=await Promise.all([refresh(db,true,mock,now),refresh(db,true,mock,now)]);
+  assert.deepEqual(runs,[true,false]);
+  assert.equal(await refresh(db,false,mock,now+299999),false);
+  assert.equal(await refresh(db,false,mock,now+300000),true);
+  assert.equal((await readNews(db)).news.length,1);
+  const deny=async url=>new Response('User-agent: *\nDisallow: /');
+  await refresh(db,true,deny,now+3600000);
+  const status=await readNews(db);
+  assert.equal(status.sources.filter(s=>s.ok).length,0);
+  assert.equal(status.news.length,1);
+});
+test('public reads never require login and collection does not accept custom URLs',async()=>{
+  const env={DB:database()};
+  const site=makeWorker({});
+  const call=path=>site.fetch(new Request('https://site.example'+path),env,{});
+  assert.equal((await call('/api/support')).status,404);
+  assert.equal((await call('/review')).status,404);
+  assert.equal((await call('/api/collect?url=example')).status,405);
+  assert.equal((await call('/api/news')).status,200);
+});
+test('the three desktop depths apply before filtering',()=>{
+  const body='<rss><channel>'+item('Port opens').repeat(205)+'</channel></rss>';
+  for(const n of [20,50,200]) assert.equal(parse(feeds[2],body,now,n).checked,n);
+});
+test('only a paired app can publish selected public fields',async()=>{
+  const key='d'.repeat(64);
+  const env={DB:database(),PAT_OWNER_DIGEST:Buffer.from(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key))).toString('hex')};
+  const site=makeWorker({});
+  const rows=[{url:'https://container-news.com/update/?token=private',source:'Container News',date:new Date().toISOString(),title:'New port opens',excerpt:'private'}];
+  const call=k=>site.fetch(new Request('https://site.example/api/app-sync',{method:'POST',headers:{'X-PAT-Sync':k},body:JSON.stringify({items:rows})}),env,{});
+  assert.equal((await call('')).status,403);
+  assert.equal((await call('a'.repeat(64))).status,403);
+  assert.equal((await (await call(key)).json()).added,1);
+  assert.equal((await (await call(key)).json()).added,0);
+  const result=await readNews(env.DB);
+  assert.equal(result.news.length,1);
+  assert.ok(!JSON.stringify(result).includes('private'));
+});
+
+test('a visitor can trigger another live fetch immediately and other readers see its results',async()=>{
+  const db=database();
+  let next='First', reads=0;
+  const mock=async (url,options)=>{
+    if (url.endsWith('robots.txt'))return new Response('User-agent: *\nAllow: /');
+    assert.equal(options.cache,'no-store');
+    reads++;
+    return new Response('<rss><channel>'+item(next+' port opens').replace('/news/1','/news/'+next)+'</channel></rss>');
+  };
+  assert.equal(await refresh(db,false,mock,now),true);
+  const before=reads;
+  next='Next';
+  assert.equal(await refresh(db,true,mock,now+1000),true);
+  assert.ok(reads>before);
+  assert.equal((await readNews(db)).news.length,2);
+  assert.equal((await readNews(db)).added,1);
+  assert.equal(await refresh(db,true,mock,now+2000),true);
+  assert.equal((await readNews(db)).added,0);
+});
+test('newest dated story wins even when the feed is oldest first',()=>{
+  const first=item('Yesterday port opens').replace(new Date(now).toUTCString(),new Date(now-86400000).toUTCString());
+  const fresh=item('Today port opens');
+  const result=parse(feeds[2],'<rss><channel>'+first+fresh+'</channel></rss>',now,1);
+  assert.equal(result.rows[0].title,'Today port opens');
+});

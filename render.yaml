@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: pat-intelligence
+    runtime: docker
+    plan: starter
+    region: singapore
+    healthCheckPath: /healthz
+    disk:
+      name: pat-data
+      mountPath: /app/data
+      sizeGB: 1

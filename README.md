@@ -1,6 +1,10 @@
 # PAT Intelligence
 
-PAT Intelligence is a local Windows and macOS application for collecting public news, organizing it for port-industry review, and preparing evidence for PAT performance analysis. The interface is Thai-first. The Go executable opens the website; Python collects the news.
+PAT Intelligence is a Thai-first website and Windows and macOS application for collecting public news, organizing it for port-industry review, and preparing evidence for PAT performance analysis. Go serves the dashboard and Python collects the news.
+
+## Website
+
+[Open the public news catalog](https://pat-intelligence.basicscarf512.chatgpt.site) or [create a Master Prompt](https://pat-intelligence.basicscarf512.chatgpt.site/master-prompt.html) without signing in. The public site collects news independently of your PC. On the updated desktop, open **เชื่อมต่อเว็บไซต์** and choose your private PAT-Owner.patlink file once to share eligible public feed headlines and links after collection. Keep the pairing file private. Imports, notes and reviews stay on your computer. See the [website guide](docs/WEBSITE.md) for GitHub Pages and self-hosting.
 
 ## Windows download and start
 
@@ -11,9 +15,16 @@ Use only **[downloads/PAT-Intelligence-Windows.zip](downloads/PAT-Intelligence-W
 3. Double-click `pat-intelligence.exe`.
 4. The dashboard opens automatically. No terminal, Docker, Ubuntu, account, password, or admin setup is required.
 
-The main folder contains only `pat-intelligence.exe` and `background`. Open only the executable; supporting files and local data stay under `C:\PAT\background`. The app runs only while the executable is open. To stop it, press the separate **ปิดโปรแกรม** button in the main navigation and confirm. Version: `2026.10.27.3`.
+The main folder contains only `pat-intelligence.exe` and `background`. Open only the executable; supporting files and local data stay under `C:\PAT\background`. The app runs only while the executable is open. To stop it, press the separate **ปิดโปรแกรม** button in the main navigation and confirm. Version: `2026.12.22.3`.
 
 For Excel/PDF import, run `background\Install-Import-Tools.bat` once. If news collection has a problem, run `background\Check-Collector.bat`; its result is saved to `background\data\collector-check.json`.
+
+## Annual Master Prompt on Windows
+
+1. Open **สรุปตามช่วงวันที่ → สรุปข่าวรายปี**. Choose the calendar year, PAT or economy, and the maximum stories per prompt (1–50). Press **สร้าง Master Prompt รายปี**.
+2. Check the month counts. The report covers publication dates in Bangkok time through today for the current year. A blank month means the local archive has no matching evidence. This feature does not fetch missing historical news.
+3. If the results fit in one prompt, review and copy it to an approved analysis tool. Otherwise use each numbered prompt in sequence. Paste each response into its matching box and select **ถัดไป**. The last prompt combines all pasted summaries and flags missing batches.
+4. Save your work with **ดาวน์โหลดทุกชุด .txt** before closing or refreshing. Responses are kept in this tab only. Review headlines, excerpts and links before sharing with an external tool. The app sends no annual report or pasted response to the public site. The [standalone Thai template](docs/PAT-Annual-Master-Prompt-TH.txt) also works with existing summaries.
 
 ## Simple daily workflow
 
@@ -21,7 +32,7 @@ For Excel/PDF import, run `background\Install-Import-Tools.bat` once. If news co
 2. The Python collector checks due sources at startup and every 30 minutes while the app is open. Choose **ภาพรวม**, **ปานกลาง**, or **ละเอียด**, then press **ตรวจข่าวใหม่ด้วย Python**. The levels inspect up to 20, 50, or 200 feed items per source. This is a ceiling, not a guaranteed result count: a feed may expose fewer items, and duplicate or excluded items do not increase the catalog total. The progress panel reports inspected, new, updated, duplicate, and excluded counts.
 3. Open **แค็ตตาล็อกข่าว**. It starts with **ข่าวทั้งหมดที่ผ่านเกณฑ์**, followed by filters for PAT/maritime/logistics, energy/operating costs, the Thai economy across all industries, the global economy across all industries, and Thai/global government policy.
 4. Sports, games, and entertainment are excluded before storage and from existing catalog results.
-5. Open **สรุปข่าวตามช่วงวันที่**, choose the start date, end date, summary type and number of news items, then press **1. สร้าง Master Prompt**. The suggested period is the latest seven days, the suggested item count is 10, and the allowed item range is 1–50. For the PAT scope, the prompt summarizes potentially relevant news without deciding whether it affects PAT performance. It begins with the original headline and a separate 2–4 sentence core idea for every story, then groups related coverage. It preserves reported numbers, conditions and uncertainty, translates foreign-language evidence into faithful Thai, and tells a browsing-capable analysis tool to verify each core idea only through the supplied public source URLs. Prompt generation uses no AI or tokens inside the PAT app.
+5. Open **สรุปตามช่วงวันที่**. Review up to three recent flags based on headline keywords and publication date. Tick the stories you want and press **สร้าง Master Prompt จากข่าวเด่น**, or choose **เลือกช่วงวันที่เอง** to specify dates and 1–50 stories. The default report covers important news only. Use **สรุปครบทุกข่าวที่เลือก** for a full report. Both modes request 4–6 sentences per story where the evidence permits. Enable **วิเคราะห์ผลกระทบต่อ กทท.** for a separate assessment of documented and possible effects. These choices also apply to the annual report. No prompt is sent automatically.
 6. Review the cited headlines and links, then copy or download the Master Prompt for use with a text-analysis tool approved by the organization. The app does not send it automatically.
 7. When finished, press the separate **ปิดโปรแกรม** button, confirm, wait for the closed message, and then close the browser tab. Closing only the tab does not stop the local application.
 

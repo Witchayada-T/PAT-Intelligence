@@ -10,3 +10,44 @@ textarea,select{font:inherit;color:var(--navy);background:var(--surface);border:
 .collection-progress[hidden]{display:none}
 .collection-progress progress{-webkit-appearance:none;appearance:none;border:0;border-radius:999px;overflow:hidden;background:#fff}.collection-progress progress::-webkit-progress-bar{background:#fff;border-radius:999px}.collection-progress progress::-webkit-progress-value{background:linear-gradient(90deg,#0794d2,#08aaa5);border-radius:999px}.collection-progress progress::-moz-progress-bar{background:linear-gradient(90deg,#0794d2,#08aaa5);border-radius:999px}
 .collection-actions{min-width:min(390px,100%)}.collection-actions small{display:block;max-width:390px;color:var(--muted);line-height:1.45;margin:-2px 0 8px}.collection-actions #collection-result{max-width:390px;margin:8px 0 0}.prompt-direction{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 14px;margin:0 0 16px;background:var(--surface);border:1px solid var(--line);border-radius:8px}.prompt-direction span{color:var(--muted)}.prompt-direction button{flex:0 0 auto}@media(max-width:650px){.prompt-direction{align-items:stretch;flex-direction:column}.prompt-direction button{width:100%}}
+.site-connect{padding:12px 16px;border:1px solid var(--line);border-radius:8px;background:#fff;margin:12px 0}
+.site-connect summary{color:var(--teal);cursor:pointer;font-weight:600}
+.site-connect button,.site-connect a{margin:6px 10px 6px 0}
+.site-connect input{max-width:100%}
+.site-connect [hidden]{display:none!important}
+
+/* Desktop Master Prompt periods and yearly coverage */
+#period-switch,.annual-actions,#annual-navigation{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#period-switch{margin:0 0 18px}
+#period-switch button[aria-pressed=false],#annual-report .secondary{background:white;color:var(--teal)}
+#annual-report :is(button,input,select,textarea){margin:0;min-width:0;font:inherit}
+#annual-report button{white-space:normal}
+#annual-report label{display:grid;gap:5px;min-width:0;font-weight:bold}
+#annual-report label :is(input,select){font-weight:400}
+#annual-form{display:grid;grid-template-columns:1fr 1.6fr 1fr auto;gap:14px;align-items:end;margin-block:18px}
+#annual-form :is(input,select,button){height:50px}
+#annual-status,#annual-progress{color:var(--navy);font-weight:bold}
+#annual-months{display:grid;gap:6px;grid-template-columns:repeat(12,minmax(0,1fr))}
+#annual-months div{display:grid;text-align:center;padding:9px 2px;border-radius:6px;background:var(--background);color:var(--muted);font-size:14px}
+#annual-months .available{color:#075f59;background:#e4f4ef}
+#annual-months .missing{color:#764911;background:#fff4df}
+#annual-result{border-top:1px solid var(--line);margin-top:18px;padding-top:8px}
+#annual-navigation{margin-block:16px;align-items:end}
+#annual-navigation label{flex:1 1 340px}
+#annual-report textarea{width:100%;resize:vertical;margin:6px 0;line-height:1.6}
+#annual-replies{margin-top:18px}
+#annual-report small{color:var(--muted);font-size:14px}
+@media(max-width:1050px){
+ #annual-months{grid-template-columns:repeat(6,1fr)}
+ #annual-form{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:620px){
+ #annual-months{grid-template-columns:repeat(3,1fr)}
+ #annual-form{grid-template-columns:1fr}
+}
+#daily-flags{margin:20px 0}
+#daily-impact,#annual-form #annual-impact{height:18px;width:18px;accent-color:var(--teal);vertical-align:middle}
+#annual-form .annual-impact{display:flex;align-items:center;gap:9px;min-height:50px;grid-column:1/-2}
+#annual-form{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1050px){#annual-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){#annual-form{grid-template-columns:1fr}#annual-form .annual-impact{grid-column:auto}}

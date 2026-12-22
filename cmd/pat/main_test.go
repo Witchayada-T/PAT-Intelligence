@@ -242,7 +242,11 @@ func TestUserGuideOpensInlineAndPdfDownloads(t *testing.T) {
 }
 func TestScheduledJobDoesNotDuplicateActiveJob(t *testing.T) {
 	calls := 0
-	a := &app{busy: true, runner: func(args ...string) ([]byte, error) {
+	root := t.TempDir()
+	if err := os.Mkdir(filepath.Join(root, "data"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	a := &app{root: root, busy: true, runner: func(args ...string) ([]byte, error) {
 		calls++
 		if args[0] == "monitor-due" {
 			return []byte(`{"modules":["jetty_port"]}`), nil
@@ -255,7 +259,7 @@ func TestScheduledJobDoesNotDuplicateActiveJob(t *testing.T) {
 	}
 	a.busy = false
 	a.scheduledCollection()
-	if calls != 3 || a.busy {
+	if calls != 4 || a.busy {
 		t.Fatal("job state did not settle")
 	}
 }
@@ -385,5 +389,35 @@ func TestPartialCollectionFailureKeepsSuccessfulSummary(t *testing.T) {
 	a.scheduledCollection()
 	if a.busy || !strings.Contains(a.last, `"inserted":3`) {
 		t.Fatal("partial success hidden or job stuck")
+	}
+}
+
+func TestAnnualPromptOnlyOnDesktop(t *testing.T) {
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, "data"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	a := &app{root: root, runner: func(args ...string) ([]byte, error) {
+		if args[0] != "assistant" {
+			t.Fatalf("unexpected command %q", args[0])
+		}
+		return []byte(`{"batches":[]}`), nil
+	}}
+	for _, tc := range []struct {
+		site   *website
+		addr   string
+		status int
+	}{
+		{nil, "127.0.0.1:4200", 200}, {nil, "192.0.2.4:4200", 404}, {&website{}, "127.0.0.1:4200", 404},
+	} {
+		a.site = tc.site
+		r := httptest.NewRequest("POST", "http://localhost/api/assistant", strings.NewReader(`{"action":"annual_prompt","year":2025,"scope":"pat"}`))
+		r.Header.Set("X-PAT-Request", "local")
+		r.RemoteAddr = tc.addr
+		w := httptest.NewRecorder()
+		a.localHandler().ServeHTTP(w, r)
+		if w.Code != tc.status {
+			t.Errorf("site=%v, address=%s: got %d, want %d", tc.site, tc.addr, w.Code, tc.status)
+		}
 	}
 }

@@ -1,0 +1,16 @@
+.brief-flags{min-width:0;overflow-wrap:anywhere;margin-bottom:12px}
+.brief-flags [hidden],.brief-hidden[hidden]{display:none!important}
+.brief-flags h2{font-size:21px;margin:0}
+.brief-flags .flag-intro{font-size:15px;color:#51687b;margin:4px 0 12px}
+.flag-list>div{border-top:1px solid #d9e3e8;padding:14px 0}
+.flag-list label.check{display:flex;align-items:baseline;gap:11px;cursor:pointer;margin:0;color:#14334b}
+.flag-list input[type=checkbox]{width:17px;height:17px;min-height:0;flex-shrink:0;accent-color:#086b68;margin:0}
+.flag-list>div>div{display:flex;align-items:center;gap:4px 12px;margin:6px 0 0 28px;flex-wrap:wrap;color:#506574;font-size:14px}
+.flag-list span{color:#884711;background:#fff3df;border-radius:4px;padding:2px 7px}
+.flag-list a{color:#086b68;text-decoration:underline}
+.flag-question{display:block;font-size:16px;margin-top:6px}
+.flag-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.flag-actions button{margin:0;white-space:normal}
+.flag-actions .outline{color:#086b68;background:white;border:1px solid #086b68}
+.flag-actions .primary{color:white;background:#086b68}
+@media(max-width:650px){.flag-actions button{width:100%;padding-inline:8px}.flag-list>div>div{margin-left:0}}

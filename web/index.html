@@ -1,10 +1,20 @@
 <!doctype html>
-<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#14334b"><title>PAT Intelligence · ภาพรวมผลกระทบ</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/dashboard-overrides.css"><script src="/auth.js" defer></script><script src="/app.js" defer></script><script src="/extensions.js" defer></script><script src="/dashboard.js" defer></script></head>
+<html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#14334b"><title>PAT Intelligence · ภาพรวมผลกระทบ</title><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/dashboard-overrides.css"><script src="/auth.js" defer></script><script src="/app.js" defer></script><link rel="stylesheet" href="/highlights.css"><script src="/highlights.js" defer></script><script src="/extensions.js" defer></script><script src="/annual.js" defer></script><script src="/dashboard.js" defer></script></head>
 <body><header><div class="identity"><span class="mark">PAT</span><div><strong>INTELLIGENCE</strong><small>ศูนย์รวบรวมข่าวเชิงกลยุทธ์</small></div></div><span class="local">ข่าวและสรุปเพื่อการตัดสินใจ</span></header>
 <section id="connection-error" class="login-panel" hidden><h1>เปิด PAT Intelligence ไม่สำเร็จ</h1><p>ปิดแท็บนี้ แล้วดับเบิลคลิก pat-intelligence.exe อีกครั้ง หากยังไม่เปิดให้ดู background\data\pat-intelligence.log</p></section><main id="app-shell" hidden><div class="heading"><div><p class="eyebrow">PAT DECISION INTELLIGENCE</p><h1>ภาพรวมผลกระทบต่อ กทท.</h1><p>เริ่มจากรายได้ ต้นทุน ปริมาณสินค้า และชื่อเสียง พร้อมหลักฐานและเวลาที่ตรวจทานล่าสุด</p><p id="collection-freshness" class="meta" role="status"></p></div><div class="collection-actions"><label for="collection-depth">ระดับการตรวจข่าว</label><select id="collection-depth"><option value="overview">ภาพรวม · ตรวจสูงสุด 20 รายการ/แหล่ง</option><option value="standard" selected>ปานกลาง · ตรวจสูงสุด 50 รายการ/แหล่ง</option><option value="detailed">ละเอียด · ตรวจสูงสุด 200 รายการ/แหล่ง</option></select><small>เป็นจำนวนสูงสุดที่ตรวจจากแต่ละแหล่ง ไม่ใช่จำนวนข่าวผลลัพธ์ แหล่งข่าวอาจมีรายการน้อยกว่า ข่าวซ้ำและข่าวที่ไม่ผ่านเกณฑ์จะไม่เพิ่มผลลัพธ์</small><button id="collect">ตรวจข่าวใหม่ด้วย Python</button><p id="collection-result" class="meta" role="status"></p></div></div>
-<div class="notice"><strong>แอปทำงานในเครื่องนี้</strong> รวบรวมข่าว จัดแค็ตตาล็อก ประมาณการผลกระทบเชิงคุณภาพ และสร้าง Master Prompt · ไม่ต้องสร้างบัญชีหรือเข้าสู่ระบบ</div>
+<div id="mode-notice" class="notice"><strong>แอปทำงานในเครื่องนี้</strong> รวบรวมข่าว จัดแค็ตตาล็อก ประมาณการผลกระทบเชิงคุณภาพ และสร้าง Master Prompt · ไม่ต้องสร้างบัญชีหรือเข้าสู่ระบบ</div>
+<details id="site-connect" class="site-connect" hidden>
+  <summary>เชื่อมต่อเว็บไซต์</summary>
+  <p>รับข่าวจากคลังสาธารณะได้ทันที หากต้องการส่งข่าวจากแอป ให้เลือกไฟล์ PAT-Owner.patlink เฉพาะของคุณเพียงครั้งเดียว</p>
+  <p class="meta">เมื่อเชื่อมต่อแล้ว แอปจะส่งเฉพาะชื่อแหล่งข่าว พาดหัว วันเวลา และลิงก์ข่าวจากฟีดที่กำหนดหลังตรวจข่าว ไม่ส่งข้อมูลนำเข้า เอกสาร หรือบันทึกภายใน อย่าแชร์ไฟล์เชื่อมต่อ</p>
+  <label id="pair-label">ไฟล์เชื่อมต่อส่วนตัว <input type="file" id="pair-file" accept=".patlink"></label>
+  <button id="sync-site" type="button">ซิงก์ข่าวตอนนี้</button>
+  <button id="unlink-site" type="button" hidden>ยกเลิกการเชื่อมต่อ</button>
+  <a href="https://pat-intelligence.basicscarf512.chatgpt.site/" target="_blank" rel="noopener noreferrer">เปิดเว็บไซต์สาธารณะ</a>
+  <p id="sync-state" role="status"></p>
+</details>
 <div class="quick-start" aria-label="ขั้นตอนใช้งานหลัก"><span><b>1</b> ตรวจข่าวใหม่</span><span><b>2</b> เปิดแค็ตตาล็อก</span><span><b>3</b> สร้างสรุปตามช่วงวันที่</span></div>
-<section id="collection-progress" class="collection-progress" aria-live="polite" hidden><img src="/ship-collector.png" alt="เรือขนส่งการ์ตูนกำลังรวบรวมข่าว"><div><div class="progress-heading"><strong id="progress-title">กำลังตรวจข่าวด้วย Python</strong><span id="progress-percent">0%</span></div><progress id="progress-bar" max="100" value="0">0%</progress><p id="progress-detail">กำลังเตรียมแหล่งข่าว…</p><small>รวบรวมและคัดกรองด้วย Python ในเครื่องนี้</small></div></section>
+<section id="collection-progress" class="collection-progress" aria-live="polite" hidden><img src="/ship-collector.png" alt="เรือขนส่งการ์ตูนกำลังรวบรวมข่าว"><div><div class="progress-heading"><strong id="progress-title">กำลังตรวจข่าวด้วย Python</strong><span id="progress-percent">0%</span></div><progress id="progress-bar" max="100" value="0">0%</progress><p id="progress-detail">กำลังเตรียมแหล่งข่าว…</p><small>รวบรวมและคัดกรองด้วย Python</small></div></section>
 <div id="feedback" role="status" aria-live="polite"></div>
 <section class="stats" aria-label="ภาพรวมข้อมูล"><article><span>ข่าวที่จัดเก็บ</span><strong id="count">—</strong><small>รายการจริงในฐานข้อมูล</small></article><article><span>แหล่งข่าวที่เปิดใช้งาน</span><strong id="enabled">—</strong><small>ตรวจสอบสิทธิและการเข้าถึงก่อนเปิดใช้</small></article><article><span>ช่วงค้นย้อนหลัง</span><strong class="period">2558 – ปัจจุบัน</strong><small>ไม่ใช่คำยืนยันว่าข้อมูลครบทุกปี</small></article></section>
 <p id="signed-in" class="meta"></p><nav class="primary-nav" aria-label="มุมมองหลัก"><button data-view="executive" aria-pressed="true">ภาพรวม</button><button data-view="news" aria-pressed="false">แค็ตตาล็อกข่าว</button><button data-view="indicators" aria-pressed="false">ข้อมูลตลาด</button><button data-view="assistant" aria-pressed="false">สรุปตามช่วงวันที่</button><details class="tool-nav"><summary>เพิ่มเติม</summary><div><button data-view="economy" aria-pressed="false">ค้นเศรษฐกิจแบบละเอียด</button><button data-view="support" aria-pressed="false">นำเข้าข้อมูลประกอบ</button><button data-view="sources" aria-pressed="false">แหล่งข่าว</button><button data-view="archive" aria-pressed="false">สถานะการรวบรวม</button><a href="/api/user-guide" target="_blank" rel="noopener">วิธีใช้</a></div></details><button id="shutdown" class="shutdown-button" type="button" title="หยุดโปรแกรมในเครื่องนี้">ปิดโปรแกรม</button></nav>
@@ -12,10 +22,55 @@
 <section id="indicators" hidden><h2>ข้อมูลตลาดสำหรับท่าเทียบเรือและคลังสินค้า</h2><p>แสดงค่าที่เผยแพร่ล่าสุดพร้อมวันที่สังเกต ไม่ใช่ราคาซื้อขายทันทีหรือต้นทุนจริงของ กทท.</p><button id="refresh-indicators" type="button">ดึงราคาน้ำมันล่าสุด</button><div id="indicator-list" class="source-grid"></div></section><section id="news"><div class="section-title"><h2>แค็ตตาล็อกข่าว</h2><span>Python รวบรวมและจัดหมวด · ตัดกีฬา เกม และบันเทิงออก</span></div><div id="policy-source-reference" class="notice" hidden><strong>แหล่งข่าวนโยบายไทยทางการ</strong> <a href="https://www.thaigov.go.th/th/home" target="_blank" rel="noopener noreferrer">เว็บไซต์รัฐบาลไทย ↗</a><br><small>Python อัปเดตหัวข้อข่าวนโยบายจาก sitemap ทางการ · เว็บไซต์สาธารณะ เปิดอ่านต้นฉบับได้โดยไม่เข้าสู่ระบบ</small></div><div role="group" aria-label="แค็ตตาล็อกข่าว"><button type="button" data-catalog="all" aria-pressed="true">ข่าวทั้งหมดที่ผ่านเกณฑ์</button> <button type="button" data-catalog="pat_maritime_logistics" aria-pressed="false">กทท. / ท่าเรือ / โลจิสติกส์</button> <button type="button" data-catalog="energy_costs" aria-pressed="false">พลังงานและต้นทุน</button> <button type="button" data-catalog="thai_economy" aria-pressed="false">เศรษฐกิจไทย · ทุกอุตสาหกรรม</button> <button type="button" data-catalog="global_economy" aria-pressed="false">เศรษฐกิจโลก · ทุกอุตสาหกรรม</button> <button type="button" data-catalog="policy_announcements" aria-pressed="false">ประกาศและนโยบายรัฐ</button></div><form id="search" novalidate><label for="query">ค้นในแค็ตตาล็อกที่เลือก</label><div class="search-row"><input id="query" type="search" placeholder="เช่น แหลมฉบัง ค่าระวาง ราคาน้ำมัน ส่งออก กฎระเบียบ"><button type="button" id="clear" hidden aria-label="ล้างคำค้น">ล้าง</button><button type="submit">ค้นหา</button></div></form><div id="articles" aria-live="polite"></div><div class="pagination"><button id="prev">ก่อนหน้า</button><span id="range"></span><button id="next">ถัดไป</button></div></section>
 <section id="sources" hidden><h2>สถานะแหล่งข่าว</h2><p>เปลี่ยนการตั้งค่าใน config/sources.json หลังยืนยันช่องทางและสิทธิการใช้ข้อมูล</p><div id="source-list" class="source-grid"></div></section>
 <section id="archive" hidden><h2>ประวัติการรวบรวม</h2><p>นำเข้าไฟล์ JSONL จากคลังข่าวที่ได้รับอนุญาต ขนาดไม่เกิน 10 MB ข้อมูลต้องมีวันที่เผยแพร่และแหล่งอ้างอิง</p><form id="upload" novalidate><label for="file">ไฟล์คลังข่าว JSONL</label><input id="file" type="file" accept=".jsonl"><button type="submit" id="import">นำเข้าข้อมูล</button><p id="file-error" role="alert"></p></form><h3>สถานะงานล่าสุด</h3><pre id="job"></pre><div id="runs"></div></section>
-<section id="assistant" hidden><h2>สรุปข่าวตามช่วงวันที่</h2><p class="notice">เลือกประเภทข่าว วันที่เริ่มต้น วันที่สิ้นสุด และจำนวนข่าว แล้วสร้าง Master Prompt ระดับผู้บริหารจากข่าวที่จัดเก็บ ผลลัพธ์จะเริ่มด้วยพาดหัวต้นฉบับและแก่นข่าว 2–4 ประโยคของข่าวทุกหมายเลขก่อนรวมเป็นประเด็น สำหรับชุดข่าว กทท. จะสรุปเฉพาะข่าวที่อาจเกี่ยวข้องโดยไม่ประเมินผลต่อ กทท. พร้อมสร้าง HTML ที่มีสารบัญ อ่านง่ายบนมือถือและพิมพ์เป็น PDF ได้</p><div id="assistant-form"></div></section>
+<section id="assistant" hidden><h2>สรุปข่าวตามช่วงวันที่</h2>
+<div id="period-switch" role="group" aria-label="รูปแบบรายงาน" hidden>
+  <button type="button" id="period-range" aria-controls="range-report" aria-pressed="true">ตามช่วงวันที่</button>
+  <button type="button" id="period-year" aria-controls="annual-report" aria-pressed="false">สรุปข่าวรายปี</button>
+</div>
+<div id="range-report"><p class="notice">เลือกข่าวเด่นหรือกำหนดช่วงวันที่เอง ระบบจะสร้างคำสั่งพร้อมแหล่งข่าวโดยไม่ส่งข้อมูลไปยัง AI อัตโนมัติ</p><div id="assistant-form"></div></div>
+<section id="annual-report" class="story" hidden>
+  <h3>Master Prompt รายปี</h3>
+  <p>ใช้ข่าวในเครื่องตามปีปฏิทินและเวลาไทย หากเกินจำนวนต่อชุด ระบบจะแบ่งตามเดือนและสร้าง Prompt รวมรายปีให้ด้วย</p>
+  <form id="annual-form">
+    <label>ปีปฏิทิน<select id="annual-year" required></select></label>
+    <label>ประเภทข่าว<select id="annual-scope">
+      <option value="pat">ข่าวที่อาจเกี่ยวข้องกับ กทท.</option>
+      <option value="economy">เศรษฐกิจไทยและโลก</option>
+    </select></label>
+    <label>ข่าวต่อชุด (1–50)<input type="number" id="annual-limit" value="50" min="1" max="50" step="1" required></label>
+    <label>รูปแบบรายงาน<select id="annual-mode"><option value="important">ข่าวสำคัญเท่านั้น</option><option value="all">สรุปครบทุกข่าวที่เลือก</option></select></label>
+    <label class="annual-impact"><input type="checkbox" id="annual-impact"> วิเคราะห์ผลกระทบต่อ กทท.</label>
+    <button type="submit" id="annual-generate">สร้าง Master Prompt รายปี</button>
+  </form>
+  <p id="annual-status" role="status"></p>
+  <div id="annual-months" aria-label="จำนวนข่าวแต่ละเดือน"></div>
+  <div id="annual-result" hidden>
+    <p id="annual-guide"></p>
+    <div id="annual-navigation">
+      <label>เลือก Prompt<select id="annual-stage"></select></label>
+      <button type="button" class="secondary" id="annual-prev">ก่อนหน้า</button>
+      <button type="button" class="secondary" id="annual-next">ถัดไป</button>
+    </div>
+    <label id="annual-title" for="annual-output"></label>
+    <textarea id="annual-output" readonly rows="12"></textarea>
+    <div class="annual-actions">
+      <button type="button" id="annual-copy">คัดลอก Prompt</button>
+      <button type="button" class="secondary" id="annual-download">ดาวน์โหลดชุดนี้ .txt</button>
+      <button type="button" class="secondary" id="annual-all">ดาวน์โหลดทุกชุด .txt</button>
+    </div>
+    <div id="annual-replies">
+      <label for="annual-reply">วางผลสรุปชุดนี้เพื่อรวมรายปี (เลือกได้)</label>
+      <textarea id="annual-reply" rows="4" placeholder="วางคำตอบที่ได้จากเครื่องมือ AI พร้อมรหัสข่าวและลิงก์ที่นี่"></textarea>
+      <small>เก็บชั่วคราวในแท็บนี้เท่านั้น ดาวน์โหลดทุกชุดเพื่อเก็บคำตอบก่อนปิดหรือรีเฟรช</small>
+    </div>
+    <p id="annual-progress" role="status"></p>
+    <p id="annual-message" role="status"></p>
+    <small>แอปไม่ส่งข้อมูลไปยัง AI หรือเว็บไซต์โดยอัตโนมัติ ตรวจสอบเนื้อหาและลิงก์ก่อนนำไปใช้ภายนอก</small>
+  </div>
+</section></section>
 <section id="economy" hidden><h2>ข่าวเศรษฐกิจไทยและโลก</h2><p>ครอบคลุมทุกอุตสาหกรรม ข่าวเดียวอยู่ได้หลายหมวดโดยไม่จัดเก็บซ้ำ</p><div id="economy-form"></div><div id="economy-news"></div></section>
 
-<section id="support" hidden><h2>ข้อมูลเชิงปริมาณและเอกสารประกอบ</h2><p class="notice">Excel / CSV / PDF ที่มีสิทธิใช้ · ตรวจหน่วย ช่วงเวลา และแหล่งอ้างอิงก่อนยืนยัน · บันทึกชื่อผู้ตรวจทานในเครื่อง</p><div id="support-form"></div><div id="support-list"></div></section>
+<section id="support" hidden><h2>ข้อมูลเชิงปริมาณและเอกสารประกอบ</h2><p class="notice">Excel / CSV / PDF ที่มีสิทธิใช้ · ตรวจหน่วย ช่วงเวลา และแหล่งอ้างอิงก่อนยืนยัน · บันทึกชื่อผู้ตรวจทาน</p><div id="support-form"></div><div id="support-list"></div></section>
 
 
 <footer><span>เก็บข้อเท็จจริง แหล่งอ้างอิง และประวัติการเปลี่ยนแปลง · ไม่สร้างตัวเลขผลกระทบขึ้นเอง</span><small id="app-version"></small></footer></main></body></html>

@@ -1,0 +1,1 @@
+{"name":"pat-news-worker","private":true,"type":"module","scripts":{"build":"node build.mjs","test":"node --test *.test.mjs"},"dependencies":{"esbuild":"0.28.2","fast-xml-parser":"5.12.1","robots-parser":"3.1.2"},"devDependencies":{"jsdom":"^26.1.0"}}
