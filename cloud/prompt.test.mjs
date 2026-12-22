@@ -97,7 +97,7 @@ test('flag before prompting, include only checked links and require explicit imp
 });
 
 test('a keyword search refreshes public feeds and filters by the rolling publication time',async t=>{
-  const dom=new JSDOM(page('index.html'),{url:'https://example.org/',runScripts:'outside-only'});
+  const dom=new JSDOM(page('news.html'),{url:'https://example.org/',runScripts:'outside-only'});
   const w=dom.window;
   t.after(()=>w.close());
   const el=id=>w.document.getElementById(id);
@@ -128,7 +128,7 @@ test('a keyword search refreshes public feeds and filters by the rolling publica
 test('each page load collects immediately and shows a revised link in recent search',async t=>{
   const calls=[];
   const original=new Date(Date.now()-6*3600000).toISOString(), revision=new Date(Date.now()-60000).toISOString();
-  for(const file of ['index.html','index.html','master-prompt.html']){
+  for(const file of ['news.html','news.html','master-prompt.html']){
     const dom=new JSDOM(page(file),{url:'https://example.org/'+file+'?q=chip+export&hours=1',runScripts:'outside-only'});
     const w=dom.window;
     t.after(()=>w.close());
@@ -145,11 +145,32 @@ test('each page load collects immediately and shows a revised link in recent sea
     await new Promise(r=>setImmediate(r));
     assert.deepEqual(calls.at(-1),['/api/collect?limit=200','POST']);
     assert.match(el('sync-status').textContent,/อัปเดต 1/);
-    if (file==='index.html'){
+    if (file==='news.html'){
       assert.equal(el('stories').children.length,1);
       assert.match(el('stories').textContent,/New chip rules for export/);
       assert.match(el('latest-match').textContent,/อัปเดต/);
     }
   }
   assert.equal(calls.length,3);
+});
+
+test('home shows the eight newest stories with news, search and prompt shortcuts', async t=>{
+  const dom=new JSDOM(page('index.html'),{url:'https://site.example/',runScripts:'outside-only'});
+  const w=dom.window;
+  t.after(()=>w.close());
+  const doc=w.document;
+  w.archive={service:'',news:[story(10)]};
+  const calls=[];
+  w.fetch=async(url,options)=>{
+    calls.push([url,options.method]);
+    return {ok:true,json:async()=>({news:Array.from({length:10},(_,i)=>story(i+11)),sources:[{name:'test',ok:true}],checkedAt:Date.now()})}
+  };
+  w.eval(page('site.js'));
+  await new Promise(r=>setImmediate(r));
+  assert.deepEqual(calls,[['/api/collect?limit=50','POST']]);
+  assert.equal(doc.querySelectorAll('#front-stories article').length,8);
+  assert.equal(doc.querySelector('#front-stories h3 a').textContent,'Story 20');
+  assert.equal(doc.querySelector('form').getAttribute('action'),'news.html');
+  assert.equal(doc.querySelector('#bookmarks').getAttribute('href'),'news.html#saved');
+  assert.deepEqual([...doc.querySelectorAll('.shortcut')].map(a=>a.getAttribute('href')),['news.html','master-prompt.html']);
 });

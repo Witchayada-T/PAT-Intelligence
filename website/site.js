@@ -10,6 +10,7 @@ const topics = {
   policy_announcements: ['นโยบายภาครัฐ', 'policy']
 };
 const paths = {
+  arrow:'M4 12h16m-6-6 6 6-6 6',
   refresh:'M20 11a8 8 0 0 0-14-5L3 9m0-5v5h5M4 13a8 8 0 0 0 14 5l3-3m0 5v-5h-5',
   grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   ship: 'M3 17l-1-5 10-4 10 4-2 5M6 10V5h12v5M12 5V2m0 7v7M2 20q2 2 5 0t5 0 5 0 5 0',
@@ -43,15 +44,21 @@ let saved;
 try { saved = new Set(JSON.parse(localStorage.getItem('pat.saved') || '[]')); }
 catch { saved = new Set(); }
 const isPrompt = !!$('settings');
+const isFront = !!$('front-stories');
+const redirectCatalog=isFront && (location.hash==='#saved'||['catalog','q','hours','page'].some(k=>new URLSearchParams(location.search).has(k)));
+if(redirectCatalog) {
+  location.replace('news.html'+location.search+location.hash);
+}
 document.querySelector('header').innerHTML = `<div class="wrap line">
   <a class="brand" href="index.html"><img src="mark.svg" width="40" height="40" alt="">PAT Intelligence</a>
   <nav aria-label="เมนูหลัก">
-    <a id="home" href="index.html">${icon('news')}คลังข่าว</a>
-    <a id="bookmarks" href="index.html#saved">${icon('save')}บันทึกไว้</a>
+    <a id="home" href="news.html">${icon('news')}คลังข่าว</a>
+    <a id="bookmarks" href="news.html#saved">${icon('save')}บันทึกไว้</a>
     <a class="primary" href="master-prompt.html">${icon('file')}Master Prompt</a>
   </nav></div>`;
 document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = icon(el.dataset.icon));
 function coverage(){
+  if(isFront)return;
   document.querySelector('.coverage').innerHTML = !news.length ? 'ยังไม่มีข่าวเผยแพร่' : icon('calendar') +
   `ข่าวในคลัง ${dateText(first)} – ${dateText(last)} <i></i> ${sources.length} แหล่งข่าว`;
 }
@@ -324,7 +331,36 @@ function setupPrompt() {
 const service = archive.service ?? 'https://pat-intelligence.basicscarf512.chatgpt.site';
 const syncStatus = $('sync-status');
 let searchTimer, pendingSearch=false;
-const changed = isPrompt ? setupPrompt() : setupCatalog();
+function setupFront(){
+  const list=$('front-stories');
+  list.textContent='กำลังโหลดข่าวล่าสุด…';
+  for(const [key,[label,symbol]] of Object.entries(topics)){
+    if(key==='all') continue;
+    const link=document.createElement('a');
+    link.href='news.html?catalog='+key;
+    link.innerHTML=icon(symbol)+label;
+    $('by-topic').append(link);
+  }
+  return ()=>{
+    $('today').textContent=new Intl.DateTimeFormat('th-TH',{dateStyle:'full',timeZone:'Asia/Bangkok'}).format(new Date());
+    list.replaceChildren(...news.slice(0,8).map(item=>{
+      const article=document.createElement('article');
+      article.innerHTML='<div class="meta"><strong></strong><time></time></div><h3></h3><a class="tag"></a>';
+      article.querySelector('strong').textContent=item.source;
+      const time=article.querySelector('time');
+      time.dateTime=item.date;
+      time.textContent=stampText(item);
+      article.querySelector('h3').append(sourceLink(item));
+      const tag=article.querySelector('a.tag');
+      tag.href='news.html?catalog='+item.topic;
+      tag.textContent=topics[item.topic][0];
+      tag.classList.add(item.topic);
+      return article;
+    }));
+    if(!news.length)list.textContent='ยังไม่มีข่าวในคลัง';
+  };
+}
+const changed = isFront ? setupFront() : isPrompt ? setupPrompt() : setupCatalog();
 const sleep = ms => new Promise(resolve=>setTimeout(resolve,ms));
 let checking = false;
 
@@ -391,7 +427,10 @@ async function synchronize(manual=false,scheduled=false) {
       prefix+'ตรวจเมื่อ '+timeText(result.checkedAt)+' น. · สำเร็จ '+ok+'/'+result.sources.length+' แหล่ง';
     if(news.length)syncStatus.textContent+=' · '+(news[0].initial_date?'ข่าวล่าสุดอัปเดต ':'ข่าวล่าสุดเผยแพร่ ')+timeText(Date.parse(news[0].date))+' น. (เวลาไทย)';
     if(result.appSync) syncStatus.textContent+=' · ซิงก์จากแอป '+timeText(result.appSync)+' น.';
-    if(!isPrompt) {
+    if(isFront && ok && !failed && !result.running && result.checkedAt){
+      syncStatus.textContent='ตรวจเมื่อ '+timeText(result.checkedAt)+' น. (เวลาไทย) · สำเร็จ '+ok+'/'+result.sources.length+' แหล่ง';
+    }
+    if(!isPrompt && !isFront) {
       const report=$('feed-report');
       report.hidden=!result.sources.length;
       report.querySelector('ul').replaceChildren(...result.sources.map(s=>{
@@ -401,6 +440,7 @@ async function synchronize(manual=false,scheduled=false) {
       }));
     }
   } catch {
+    if(isFront)changed(false);
     syncStatus.textContent='เชื่อมต่อคลังออนไลน์ไม่ได้ · แสดงข่าวที่เก็บไว้';
   } finally {
     checking=false;
@@ -419,7 +459,8 @@ $('depth').addEventListener('change',()=>{
 });
 $('collect').onclick=()=>synchronize(true);
 if(isPrompt) changed(false);
-synchronize(true);
+if(isFront)$('today').textContent=new Intl.DateTimeFormat('th-TH',{dateStyle:'full',timeZone:'Asia/Bangkok'}).format(new Date());
+if(!redirectCatalog) synchronize(true);
 window.addEventListener('pageshow',event=>{if(event.persisted)synchronize(true)});
 setInterval(()=>{if(!document.hidden)synchronize(false,true)},5*60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)synchronize(false,true)});

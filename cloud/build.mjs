@@ -6,9 +6,13 @@ process.chdir(fileURLToPath(new URL('.',import.meta.url)));
 const target=resolve(process.argv[2]||'../dist/cloud');
 const files={};
 const types={html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml'};
-for(const f of ['highlights.js','highlights.css','index.html','master-prompt.html','site.css','site.js','archive.js','mark.svg','harbor.svg']){
+for(const f of ['highlights.js','highlights.css','index.html','news.html','master-prompt.html','site.css','site.js','archive.js','mark.svg','harbor.svg']){
   const text=await readFile('../dist/pages/PAT-Intelligence/'+f,'utf8');
   files['/'+f]={text:text+(f==='archive.js'?'\narchive.service = "";':''),type:types[f.split('.').pop()]};
+}
+for(const icon of ['apple-touch-icon.png','apple-touch-icon-167x167.png','apple-touch-icon-152x152.png']){
+  const data=await readFile('../dist/pages/PAT-Intelligence/'+icon);
+  files['/'+icon]={type:'image/png',base64:data.toString('base64')};
 }
 await mkdir(target+'/dist/server',{recursive:true});
 await mkdir(target+'/.openai',{recursive:true});

@@ -15,7 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "website"
 OUTPUT = ROOT / "dist" / "website"
 SHARED = ("highlights.css", "highlights.js")
-FILES = SHARED + ("index.html", "master-prompt.html", "site.css", "site.js", "harbor.svg", "mark.svg")
+FILES = SHARED + ("index.html", "news.html", "master-prompt.html", "site.css", "site.js", "harbor.svg", "mark.svg",
+                 "apple-touch-icon-152x152.png", "apple-touch-icon-167x167.png", "apple-touch-icon.png")
 
 def read_links(path):
     items = []

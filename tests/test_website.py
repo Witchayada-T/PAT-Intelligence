@@ -23,7 +23,7 @@ class PublicWebsite(unittest.TestCase):
                 self.assertEqual("ผลกระทบต่อ กทท." in prompt, key.endswith("-impact"))
                 self.assertEqual("ตารางตรวจความครบถ้วน" in prompt, "-all" in key)
             self.assertNotIn("hosted", payload)
-            for name in ("site.js", "index.html", "master-prompt.html"):
+            for name in ("site.js", "index.html", "news.html", "master-prompt.html"):
                 content = (out / name).read_text(encoding="utf8")
                 for forbidden in ("/review", "/logout", "เข้าสู่ระบบ", "/api/support", "/api/job"):
                     self.assertNotIn(forbidden, content)

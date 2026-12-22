@@ -66,7 +66,7 @@ func (s *website) handler(root string) http.Handler {
 		case "/favicon.ico":
 			w.WriteHeader(204)
 			return
-		case "/", "/index.html", "/master-prompt.html", "/site.css", "/site.js", "/highlights.js", "/highlights.css", "/mark.svg", "/harbor.svg":
+		case "/", "/index.html", "/news.html", "/master-prompt.html", "/site.css", "/site.js", "/highlights.js", "/highlights.css", "/mark.svg", "/harbor.svg", "/apple-touch-icon-152x152.png", "/apple-touch-icon-167x167.png", "/apple-touch-icon.png":
 			if path == "/" {
 				path = "/index.html"
 			}

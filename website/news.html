@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>คลังข่าว | PAT Intelligence</title>
+  <meta name="apple-mobile-web-app-title" content="PAT Intelligence">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#0b304d">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" sizes="152x152" href="apple-touch-icon-152x152.png">
+  <link rel="apple-touch-icon" sizes="167x167" href="apple-touch-icon-167x167.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="site.css">
+  <script defer src="archive.js"></script>
+  <script defer src="site.js"></script>
+</head>
+<body>
+<header></header>
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <p class="kicker">PORT &amp; TRADE NEWS</p>
+      <h1>คลังข่าวท่าเรือและเศรษฐกิจ</h1>
+      <p class="coverage"></p>
+    </div>
+  </section>
+  <nav id="topics" aria-label="หมวดข่าว"><div class="wrap"></div></nav>
+  <section class="wrap update-bar" aria-label="ค้นหาและตรวจข่าวใหม่">
+    <label class="search"><b>ค้นหาข่าวล่าสุด</b><span data-icon="search"></span><input type="search" id="q" form="filters" aria-label="ค้นหาข่าว" placeholder="ค้นหาข่าวหรือแหล่งข่าว"></label>
+    <label class="freshness"><span>เผยแพร่หรืออัปเดต</span>
+      <select id="recent" form="filters">
+        <option value="0">ทุกช่วงเวลา</option>
+        <option value="1">1 ชั่วโมงล่าสุด</option>
+        <option value="6">6 ชั่วโมงล่าสุด</option>
+        <option value="24">24 ชั่วโมงล่าสุด</option>
+        <option value="168">7 วันล่าสุด</option>
+      </select>
+    </label>
+    <label class="depth"><span>ระดับการตรวจข่าว</span>
+      <select id="depth" aria-label="จำนวนข่าวสูงสุดที่ตรวจต่อแหล่ง">
+        <option value="20">ภาพรวม · 20 ข่าวต่อแหล่ง</option>
+        <option value="50" selected>ปานกลาง · 50 ข่าวต่อแหล่ง</option>
+        <option value="200">ละเอียด · 200 ข่าวต่อแหล่ง</option>
+      </select>
+    </label>
+    <button class="primary" id="collect" type="button"><span data-icon="refresh"></span>ตรวจข่าวใหม่</button>
+    <div class="sync-info"><small>ตรวจ 8 แหล่งอัตโนมัติทุกครั้งที่เปิดหรือรีเฟรชหน้า และเมื่อพิมพ์คำค้นเสร็จ</small><span id="sync-status" role="status">กำลังตรวจสอบคลังข่าว</span>
+      <details id="feed-report" hidden><summary>สถานะแหล่งข่าว</summary><ul></ul></details>
+    </div>
+  </section>
+  <div class="wrap layout">
+    <form id="filters" class="panel">
+      <div class="line">
+        <h2><span data-icon="filter"></span>ตัวกรอง</h2>
+        <button type="reset" class="text">ล้างทั้งหมด</button>
+      </div>
+      <fieldset>
+        <legend>วันที่เผยแพร่หรืออัปเดต <small>(เวลาไทย)</small></legend>
+        <label class="date">จาก<input type="date" id="from"></label>
+        <label class="date">ถึง<input type="date" id="to"></label>
+      </fieldset>
+      <fieldset id="publishers"><legend>แหล่งข่าว</legend></fieldset>
+    </form>
+    <section id="results" aria-labelledby="heading">
+      <div class="line toolbar">
+        <h2 id="heading" aria-live="polite"></h2>
+        <div class="controls">
+          <button type="button" class="outline" id="toggle" aria-controls="filters" aria-expanded="false"><span data-icon="filter"></span>กรอง</button>
+          <label class="result-limit">แสดง
+            <select id="result-count" aria-label="จำนวนข่าวที่ต้องการแสดง">
+              <option value="0">ทั้งหมด</option><option>5</option><option>10</option>
+              <option>20</option><option>50</option><option>100</option><option>200</option>
+            </select>
+          </label>
+          <label class="sort"><span data-icon="sort"></span><select id="order" aria-label="เรียงข่าว"><option value="new">ใหม่สุดก่อน</option><option value="old">เก่าสุดก่อน</option></select></label>
+        </div>
+      </div>
+      <p id="latest-match" hidden></p>
+      <div id="stories"></div>
+      <nav id="pages" aria-label="หน้าข่าว"></nav>
+    </section>
+  </div>
+</main>
+<noscript>กรุณาเปิด JavaScript เพื่อดูคลังข่าว</noscript>
+<footer></footer>
+</body>
+</html>

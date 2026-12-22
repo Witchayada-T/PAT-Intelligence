@@ -207,3 +207,18 @@ test('legacy labels and later feed summaries change categories without fake revi
   assert.equal(result.added+result.revised,0);
   assert.ok(result.news.every(n=>!n.initial_date));
 });
+
+test('iPad home icons are binary PNG assets on the public site',async()=>{
+  const icon='apple-touch-icon-167x167.png';
+  const data=readFileSync(new URL('../website/'+icon,import.meta.url));
+  const site=makeWorker({['/'+icon]:{type:'image/png',base64:data.toString('base64')}});
+  const r=await site.fetch(new Request('https://site.example/'+icon),{},{});
+  assert.equal(r.headers.get('content-type'),'image/png');
+  assert.deepEqual(Buffer.from(await r.arrayBuffer()),data);
+  assert.equal(data.readUInt32BE(16),167);
+  for(const page of ['index.html','news.html','master-prompt.html']){
+    const html=readFileSync(new URL('../website/'+page,import.meta.url),'utf8');
+    assert.ok(html.includes('apple-mobile-web-app-title" content="PAT Intelligence"'));
+    assert.ok(html.includes('rel="apple-touch-icon" sizes="167x167" href="'+icon+'"'));
+  }
+});

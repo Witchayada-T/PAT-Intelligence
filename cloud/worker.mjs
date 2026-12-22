@@ -81,6 +81,10 @@ export function makeWorker(files) {
     }
     const file=files[path==='/'?'/index.html':path];
     if(!file || !Object.hasOwn(files,path==='/'?'/index.html':path)) return new Response('Not found',{status:404});
+    if(file.base64) {
+      const bytes=Uint8Array.from(atob(file.base64),ch=>ch.charCodeAt(0));
+      return new Response(request.method==='HEAD'?null:bytes,{headers:{...headers,'Content-Type':file.type}});
+    }
     // The page starts one explicit collection at its selected depth on every load.
     return new Response(request.method==='HEAD'?null:file.text,{headers:{...headers,'Content-Type':file.type+'; charset=utf-8'}});
   }};
