@@ -55,7 +55,13 @@ export function makeWorker(files) {
         let changed=false;
         const depth=manual?Number(new URL(request.url).searchParams.get('limit')||50):50;
         if(![20,50,200].includes(depth)) return Response.json({error:'depth'},{status:400,headers});
-        if(manual || path==='/api/check') changed=await refresh(env.DB,manual,fetch,Date.now(),depth);
+        if(manual || path==='/api/check') {
+          // A second reload can cancel the first HTTP request. Finish the shared
+          // collection even if its initiating browser disconnects.
+          const run=refresh(env.DB,manual,fetch,Date.now(),depth);
+          ctx?.waitUntil?.(run);
+          changed=await run;
+        }
         const result=await readNews(env.DB);
         if(path==='/api/check') {
           result.total=result.news.length;

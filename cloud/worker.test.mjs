@@ -133,3 +133,31 @@ test('Thai policy and solar stories can enter the catalog',()=>{
   assert.equal(parse(feeds[0],fixture('ครม. เห็นชอบงบประมาณ'),now).rows[0].topic,'policy_announcements');
   assert.equal(parse(feeds[0],fixture('ลงทะเบียนโซลาร์ภาคประชาชน'),now).rows[0].topic,'energy_costs');
 });
+
+test('a rapid reload joins the original background collection after disconnect',async t=>{
+  const db=database(),site=makeWorker({}),jobs=[];
+  const original=globalThis.fetch;
+  t.after(()=>{globalThis.fetch=original});
+  let release;
+  const ready=new Promise(resolve=>{release=resolve});
+  globalThis.fetch=async url=>{
+    await ready;
+    return new Response(url.endsWith('robots.txt')?'User-agent: *\nAllow: /':sample);
+  };
+  const call=signal=>site.fetch(new Request('https://site.example/api/collect?limit=50',{
+    method:'POST',headers:{'X-PAT-Request':'collect'},signal
+  }),{DB:db},{waitUntil:job=>jobs.push(job)});
+  const tab=new AbortController();
+  const first=call(tab.signal);
+  tab.abort();
+  const second=await (await call()).json();
+  release();
+  assert.equal(jobs.length,2);
+  assert.equal(second.running,true);
+  assert.equal(second.ran,false);
+  assert.deepEqual(await Promise.all(jobs),[true,false]);
+  await first;
+  const finished=await readNews(db);
+  assert.equal(finished.running,false);
+  assert.equal(finished.added,1);
+});
