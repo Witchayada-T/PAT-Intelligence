@@ -40,9 +40,14 @@
         <select id="mode"><option value="all">สรุปครบทุกข่าวที่เลือก</option><option value="important">ข่าวสำคัญเท่านั้น</option></select>
       </label>
       <div class="brief-guide">
-        <b>สรุป 7–9 ประโยคต่อข่าว</b>
+        <b>ประมาณ 7–9 ประโยคเมื่อมีข้อมูลเพียงพอ</b>
         <ol><li>สาระสำคัญและที่มาของเรื่อง</li><li>ตัวเลข เงื่อนไข และรายละเอียด</li><li>ผลที่เกิดขึ้นจริงเมื่อมีข้อมูลยืนยัน</li></ol>
       </div>
+      <details id="report-format" class="brief-update">
+        <summary>ดูโครงรายงาน HTML · 7 ส่วน</summary>
+        <ol><li>แก่นข่าวแยกรายการพร้อมลิงก์</li><li>ตารางภาพรวมประเด็น</li><li>บทสรุปผู้บริหาร</li><li>รายละเอียดแยกตามประเด็น</li><li>รายการติดตามข่าวต่อ</li><li>ตารางตรวจความครบถ้วน</li><li>แหล่งอ้างอิงและข้อจำกัด</li></ol>
+        <small>แม่แบบปรับตามช่วงวันที่และจำนวนข่าวที่เลือก รองรับมือถือและการพิมพ์ A4</small>
+      </details>
       <details class="brief-update">
       <summary>ตรวจข่าวจากแหล่งข่าว</summary>
       <label>ระดับการตรวจข่าว
@@ -73,7 +78,7 @@
       </div>
       <div id="preview-body" class="brief-hidden" hidden>
       <h2><span data-icon="file"></span>Master Prompt พร้อมแหล่งข่าว</h2>
-      <p>คัดลอกไปใช้กับ AI ที่เปิดลิงก์ต้นฉบับได้ เพื่อให้ได้รายละเอียดครบถ้วน</p>
+      <p>คัดลอก Prompt ไปใช้กับ AI ที่เปิดลิงก์และสร้างไฟล์ได้ เพื่อจัดทำรายงาน HTML ภาษาไทยตามรูปแบบที่เลือก</p>
       <details id="selection">
         <summary></summary>
         <ol></ol>

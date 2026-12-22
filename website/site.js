@@ -259,10 +259,46 @@ function setupCatalog() {
     render();
   };
 }
+const reportSections=['แก่นข่าวรายรายการ','ภาพรวมประเด็น','บทสรุปผู้บริหาร','รายละเอียดแยกตามประเด็น','รายการติดตามข่าวต่อ','ตรวจความครบถ้วน','แหล่งอ้างอิงและข้อจำกัดของข้อมูล'];
+const reportCSS="\n*{box-sizing:border-box}body{font:17px/1.75 Tahoma,\"Leelawadee UI\",sans-serif;color:#173345;margin:auto;max-width:1140px;padding:3%;overflow-wrap:anywhere}header{background:#10344b;color:white;border-top:6px solid #16a49c;padding:24px}h1,h2,h3,p{margin:0 0 .6em}h1{font-size:1.85em}h2{font-size:1.36em;margin-top:1.6em;border-bottom:2px solid #127673;color:#113f54}h3{font-size:1.09em;line-height:1.45}b,a{color:#006761}a{text-underline-offset:3px}nav{display:flex;flex-wrap:wrap;gap:6px 20px;padding:15px;background:#edf6f6;font-size:.92em}table{width:100%;border-collapse:collapse}td,th{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #cadadc}th{background:#17465a;color:white}tr:nth-child(even),article{background:#f4f8f9}td:first-child{font-weight:bold}table.news td:nth-child(2){width:64%}.news td:nth-child(3),.news td:last-child,small{font-size:.88em}article{padding:16px;margin:12px 0;border-left:3px solid #238680}li{margin:.6em 0}ul{padding-left:1.3em}:target{outline:2px solid #bc7a17;scroll-margin:12px}\n@media screen and (max-width:800px){body{font-size:16px}h1{font-size:1.5em}table,tbody,tr,td{display:block}thead{display:none}tr{border:1px solid #bdd4d7;margin:12px 0}td,table.news td:nth-child(2){width:100%;border:0;padding:6px 12px}td:first-child{background:#dceeee}}\n@page{size:A4;margin:14mm 12mm}@media print{body{font-size:10pt;line-height:1.48;padding:0}header,th,nav{color:#132f41;background:white;padding:5pt}td{padding:5pt}h2,h3,b{break-after:avoid}tr,article,li{break-inside:avoid}#s2,#s4{break-before:page}a{color:#164451}thead{display:table-header-group}#sources a[href^=http]::after{content:\"  \" attr(href);font-size:8pt}}\n";
+function reportTemplate(scope,from,to,count,matching){
+  const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+  const period=[from,to].map(day=>new Date(day+'T00:00:00+07:00').toLocaleDateString('th-TH',{dateStyle:'long',timeZone:'Asia/Bangkok'}));
+  const range=from===to?period[0]:period.join(' – ');
+  const label=matching==null?'ข่าวเด่นที่เลือก '+count+' ข่าว':'เลือก '+count+' จาก '+matching+' ข่าวที่ตรงเกณฑ์';
+  const nav=reportSections.map((s,i)=>'<a href="#s'+(i+1)+'">'+(i+1)+' '+s+'</a>').join(' ');
+  const parts=[
+    '<table class="news"><thead><tr><th>รหัสข่าว</th><th>พาดหัวต้นฉบับและแก่นข่าว</th><th>สำนักข่าวและวันที่เผยแพร่</th><th>ลิงก์ต้นฉบับ</th></tr></thead><tbody><tr id="nN"><td><a href="#aN">[N]</a></td><td><h3>{{พาดหัวเดิม}}</h3><b>ข่าวนี้เกี่ยวกับอะไร</b><p>{{เนื้อหา}}</p><b>ข้อมูลเชิงปริมาณหรือเชิงคุณภาพ</b><p>{{รายละเอียด}}</p><!-- เพิ่มผลที่เกิดขึ้นจากข่าวเมื่อยืนยันแล้วเท่านั้น --></td><td>{{สำนักข่าวและเวลาไทย}}</td><td><a href="{{URL}}">ต้นฉบับ [N]</a></td></tr></tbody></table>',
+    '<table><thead><tr><th>ประเด็น</th><th>การเปลี่ยนแปลงที่สำคัญ</th><th>รหัสข่าว</th></tr></thead><tbody>{{แถวประเด็น}}</tbody></table>',
+    '<p><b>{{ใจความหลัก}}</b> {{สถานการณ์พร้อมรหัสอ้างอิง}}</p>',
+    '<article id="pK"><h3>{{ประเด็น}}</h3><p>{{ลำดับเหตุการณ์และข้อมูลจากแต่ละแหล่ง}}</p>{{อ้างอิง}}</article>',
+    '<ul>{{กำหนดการเรียงตามเวลาพร้อมรหัส}}</ul>',
+    '<table><thead><tr><th>รหัสหลักฐาน</th><th>ตำแหน่งแก่นข่าว</th><th>ประเด็นในส่วนที่ 4</th><th>อ้างอิง</th></tr></thead><tbody>{{แถวตรวจนับ}}</tbody></table>',
+    '<ul id="sources"><li id="aN"><a href="#nN">[N]</a> {{สำนักข่าวและวันเผยแพร่}} <a href="{{URL}}">{{พาดหัวเดิม}}</a> {{ขอบเขตที่ตรวจได้}}</li></ul>'
+  ];
+  return '<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>รายงานสรุปข่าวระดับผู้บริหาร | '+range+'</title><style>'+reportCSS+'</style></head><body><header id="top">'+escape(scope)+'<h1>รายงานสรุปข่าวระดับผู้บริหาร</h1>'+range+' · เวลาไทย (Asia/Bangkok) · '+label+'</header><nav aria-label="สารบัญ"><b>สารบัญ</b> '+nav+'</nav>\n'+reportSections.map((s,i)=>'<h2 id="s'+(i+1)+'">0'+(i+1)+'　'+s+'</h2>'+parts[i]).join('\n')+'<a href="#top">กลับสู่สารบัญ</a></body></html>';
+}
+function reportInstructions(mode,scope,from,to,count,matching){
+  if(mode!=='all')return 'ใช้หัวรายงานสีน้ำเงินเข้ม #10344b และเส้นสีเขียวอมฟ้า #16a49c แสดงช่วงวันที่เป็น พ.ศ. ตามเวลาไทย พร้อมสารบัญลิงก์ภายในเฉพาะหัวข้อที่มีจริง';
+  return [
+    'ใช้แม่แบบ HTML ด้านล่างในการสร้างไฟล์ PAT_News_'+from+'_'+to+'.html คงสี รูปแบบ ตาราง และลำดับ 7 ส่วน ใช้ปี พ.ศ. ในเนื้อหา และระบุวันเผยแพร่พร้อมเวลาไทยตามหลักฐาน แยก Feed update จากวันเผยแพร่',
+    'สร้างแถวแก่นข่าวและแถวตรวจนับอย่างละ '+count+' แถว แทน N ด้วยรหัส 1 ถึง '+count+' และ K ด้วยลำดับประเด็น ทำซ้ำองค์ประกอบตามจำนวนจริง เชื่อม #nN #pK และ #aN ในตารางตรวจนับ พร้อมยอดรวม เชื่อมรหัสในทุกส่วนกลับไปยังแก่นข่าว',
+    'เติมข้อความแทนที่ทั้งหมดและลบความคิดเห็นในแม่แบบก่อนส่ง หากมีเพียงคำอธิบายลิงก์ให้ติดป้ายกำกับตามจริง ระบุแยกรายแหล่งว่าอ่านครบ อ่านได้บางส่วน หรือใช้เฉพาะข้อมูลในคลัง หากไม่มีรายการติดตามให้แจ้งสั้น ๆ ในส่วนนั้น',
+    'ใช้เฉพาะ URL ต้นฉบับจากหลักฐานใน href และลิงก์ภายในเท่านั้น เข้ารหัสอักขระ HTML ในข้อความและแอตทริบิวต์ ตรวจว่าไม่มีรหัสซ้ำ ลิงก์ภายในขาด หรือข้อความแม่แบบตกค้าง',
+    reportTemplate(scope,from,to,count,matching)
+  ].join('\n');
+}
+
 function setupPrompt() {
   const form=$('settings'), output=$('output');
   let customDates=false, selectedFlags=null, generatedDates='';
   const inScope=n=>$('scope').value==='pat' ? n.pat : n.topic!=='pat_maritime_logistics';
+  function showFormat(){
+    $('report-format').hidden=$('mode').value!=='all';
+    if($('report-format').hidden) $('report-format').open=false;
+  }
+  $('mode').addEventListener('change',showFormat);
+  showFormat();
   $('limit').value=archive.defaultLimit;
   $('limit').max=archive.maxLimit;
   function clearOutput(){
@@ -307,6 +343,7 @@ function setupPrompt() {
     ].join('\n')).join('\n\n');
     const key=$('scope').value+'-'+$('mode').value;
     output.value=[archive.prompts[key],'',
+      reportInstructions($('mode').value,$('scope').selectedOptions[0].textContent,from,to,items.length,picks?null:matching),'',
       'หลักฐานในคลังเป็นพาดหัวหรือคำอธิบายลิงก์ หากตรวจต้นฉบับไม่ได้ให้ระบุข้อจำกัด ห้ามแต่งพาดหัวหรือรายละเอียด',
       `ช่วงวันที่ข่าวตามเวลา Asia/Bangkok: ${from} ถึง ${to}`,
       'แค็ตตาล็อก: '+$('scope').selectedOptions[0].textContent,

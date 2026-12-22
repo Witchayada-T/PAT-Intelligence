@@ -39,6 +39,10 @@ test('Master Prompt uses current results, preserves selected dates, and refreshe
   el('generate').click();
   assert.match(el('output').value,/^PAT:/);
   assert.match(el('output').value,/Story 21/);
+  assert.equal(el('report-format').hidden,false);
+  assert.equal(el('report-format').querySelectorAll('li').length,7);
+  assert.match(el('output').value,/เลือก 1 จาก 2 ข่าวที่ตรงเกณฑ์/);
+  assert.match(el('output').value,/PAT_News_2026-12-15_2026-12-21\.html/);
   assert.doesNotMatch(el('output').value,/Story 20/);
   assert.equal(el('copy').disabled,false);
   news.push(story(22));
@@ -89,6 +93,7 @@ test('flag before prompting, include only checked links and omit PAT impact anal
   assert.match(el('use-flags').textContent,/Master Prompt จาก 2 ข่าวที่เลือก/);
   el('use-flags').click();
   assert.match(el('output').value,/^NEWS ONLY/);
+  assert.match(el('output').value,/ข่าวเด่นที่เลือก 2 ข่าว/);
   assert.match(el('output').value,/Port closure/);
   assert.doesNotMatch(el('output').value,/Tariffs|Holiday greeting|Old strike/);
   assert.equal(el('output').value.match(/^URL: /gm).length,2);
@@ -96,6 +101,9 @@ test('flag before prompting, include only checked links and omit PAT impact anal
   assert.equal(el('output').value,'');
   el('use-flags').click();
   assert.match(el('output').value,/^IMPORTANT ONLY/);
+  assert.doesNotMatch(el('output').value,/<!doctype html>/);
+  el('mode').dispatchEvent(new w.Event('change'));
+  assert.equal(el('report-format').hidden,true);
   el('use-range').click();
   assert.equal(el('output').value,'');
   assert.equal(el('custom-range').hidden,false);
@@ -201,4 +209,24 @@ test('Bangkok archive preset merges older links and exposes gaps in a custom ran
   el('recent').value='archive';el('recent').dispatchEvent(new w.Event('change'));
   assert.equal(el('to').value,'');
   assert.equal(el('stories').children.length,3);
+});
+
+test('full report template preserves Thai dates, section links and print layout',t=>{
+  const dom=new JSDOM(page('master-prompt.html'),{runScripts:'outside-only'});
+  const w=dom.window;
+  t.after(()=>w.close());
+  const js=page('site.js');
+  const template=w.eval(js.slice(js.indexOf('const reportSections'),js.indexOf('function setupPrompt'))+';reportTemplate');
+  for(const count of [1,5,50]){
+    const html=template('<script>','2026-12-21','2026-12-22',count,count+3);
+    const doc=new w.DOMParser().parseFromString(html,'text/html');
+    assert.equal(doc.querySelector('script'),null);
+    assert.ok(doc.querySelector('header').textContent.includes('เลือก '+count+' จาก '+(count+3)));
+    assert.match(doc.title,/22 ธันวาคม 2569/);
+    assert.equal(doc.querySelectorAll('h2').length,7);
+    const links=doc.querySelectorAll('nav a');
+    assert.equal(links.length,7);
+    for(const link of links) assert.equal(doc.querySelector(link.hash).tagName,'H2');
+    assert.match(doc.querySelector('style').textContent,/@media print/);
+  }
 });
