@@ -40,8 +40,8 @@ def read_links(path):
 def build(source=SOURCE, output=OUTPUT, *, hosted=False):
     payload = dict(
         news=read_links(source / "links.csv"),
-        prompts={scope+"-"+mode+("-impact" if impact else ""): daily_template(scope, {"mode":mode, "impact":impact})
-                 for scope in ("pat","economy") for mode in ("all","important") for impact in (False,True)},
+        prompts={scope+"-"+mode: daily_template(scope, {"mode":mode})
+                 for scope in ("pat","economy") for mode in ("all","important")},
         defaultLimit=DEFAULT_DAILY_NEWS_LIMIT, maxLimit=MAX_DAILY_NEWS_LIMIT,
     )
     output.parent.mkdir(parents=True, exist_ok=True)

@@ -26,9 +26,9 @@ window.PATBrief = (() => {
   }
   function picker(root, onPick, onRange, onChange) {
     root.classList.add('brief-flags');
-    root.innerHTML = '<h2>ข่าวเด่นที่ควรติดตาม</h2><p class="flag-intro"></p><div class="flag-list"></div>' +
-      '<strong class="flag-question">ต้องการสร้าง Master Prompt จากข่าวที่เลือก หรือเลือกช่วงวันที่เอง?</strong>' +
-      '<div class="flag-actions"><button type="button" class="primary" id="use-flags">สร้าง Master Prompt จากข่าวเด่น</button>' +
+    root.innerHTML = '<h2>ข่าวเด่นที่ระบบแนะนำ</h2><p class="flag-intro"></p><div class="flag-list"></div>' +
+      '<strong class="flag-question">เลือกข่าวจากรายการ หรือกำหนดช่วงวันที่เอง</strong>' +
+      '<div class="flag-actions"><button type="button" class="outline" id="use-flags">สร้าง Master Prompt จากข่าวที่เลือก</button>' +
       '<button type="button" class="outline" id="use-range">เลือกช่วงวันที่เอง</button></div>';
     const list=root.querySelector('.flag-list'), pick=root.querySelector('#use-flags');
     const note=root.querySelector('.flag-intro'), ask=root.querySelector('.flag-question');
@@ -36,30 +36,37 @@ window.PATBrief = (() => {
     const chosen=()=>candidates.filter((_,i)=>list.children[i].querySelector('input').checked).map(item=>item.row);
     pick.onclick=()=>{const picks=chosen();if(picks.length)onPick(picks)};
     root.querySelector('#use-range').onclick=onRange;
-    list.onchange=()=>{pick.disabled=!chosen().length;onChange()};
+    function updatePick(){
+      const count=chosen().length;
+      pick.disabled=!count;
+      pick.textContent=count?'สร้าง Master Prompt จาก '+count+' ข่าวที่เลือก':'สร้าง Master Prompt จากข่าวที่เลือก';
+    }
+    list.onchange=()=>{updatePick();onChange()};
     const formatter=new Intl.DateTimeFormat('th-TH',{timeZone:'Asia/Bangkok',dateStyle:'medium',timeStyle:'short'});
     return (rows,message='')=>{
       const next=rank(rows);
       const key=JSON.stringify([message,next]);
       if (signature===key) return false;
       signature=key;
+      const selected=new Set(chosen().map(row=>row.url));
       candidates=next;
       list.replaceChildren();
       pick.hidden=pick.disabled=ask.hidden=!next.length;
-      note.textContent=message || (next.length ? 'คัดจากวันที่และคำสำคัญในพาดหัวช่วง 7 วันล่าสุด · เลือกได้หลายข่าว' :
+      note.textContent=message || (next.length ? 'ระบบแนะนำจากคำสำคัญในพาดหัวช่วง 7 วันล่าสุด เลือกข่าวที่ต้องการเพื่อสร้างคำสั่งสำหรับนำไปใช้กับ AI' :
         'ยังไม่พบข่าวเด่นใน 7 วันล่าสุด ลองเปลี่ยนประเภทข่าวหรือเลือกช่วงวันที่เอง');
       for (const {row,reason} of next) {
         const item=document.createElement('div'), label=document.createElement('label');
         const check=document.createElement('input'), title=document.createElement('strong');
         const meta=document.createElement('div'), badge=document.createElement('span'), link=document.createElement('a');
-        check.type='checkbox';check.checked=true;
+        check.type='checkbox';check.checked=selected.has(row.url);
         title.textContent=row.title;
-        badge.textContent='⚑ '+reason;
+        badge.textContent='เหตุผลที่แนะนำ · '+reason;
         link.href=row.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent=row.source+' ↗';
         label.className='check';label.append(check,title);
         meta.append(badge,link,formatter.format(new Date(row.date))+' น.');
         item.append(label,meta);list.append(item);
       }
+      updatePick();
       return true;
     };
   }

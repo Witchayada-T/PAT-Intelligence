@@ -77,7 +77,7 @@ class AnnualTests(unittest.TestCase):
         self.c.execute("UPDATE articles SET excerpt=?", ("x"*700+" Important final condition",))
         default=self.report(mode="important", impact=False)["final"]
         self.assertIn("Important final condition",default)
-        self.assertIn("4–6 ประโยค",default)
+        self.assertIn("7–9 ประโยค",default)
         self.assertIn("เฉพาะข่าวสำคัญ",default)
         self.assertNotIn("เพิ่มหัวข้อ “ผลกระทบ", default)
         optional=self.report(mode="all",impact=True)["final"]
@@ -100,7 +100,7 @@ class AnnualTests(unittest.TestCase):
         self.assertIn(candidates[0]["url"],result["prompt"])
         self.assertNotIn(candidates[1]["url"],result["prompt"])
         self.assertNotIn("เพิ่มหัวข้อ “ผลกระทบ",result["prompt"])
-        self.assertIn("เพิ่มหัวข้อ “ผลกระทบ",daily_prompt(self.c,dict(options,impact=True))["prompt"])
+        self.assertNotIn("เพิ่มหัวข้อ “ผลกระทบ",daily_prompt(self.c,dict(options,impact=True))["prompt"])
         for ids in ([],[1,2],[False],[9999999]):
             with self.assertRaises(ValueError):
                 daily_prompt(self.c,dict(options,article_ids=ids))

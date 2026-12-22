@@ -50,6 +50,8 @@ def db(path):
  CREATE TABLE IF NOT EXISTS runs(id INTEGER PRIMARY KEY, source TEXT, started_at TEXT, finished_at TEXT, status TEXT, detail TEXT);
  CREATE TABLE IF NOT EXISTS site_queue(url TEXT PRIMARY KEY,source TEXT,title TEXT,date TEXT,sent INTEGER DEFAULT 0);
  CREATE TABLE IF NOT EXISTS site_status(id INTEGER PRIMARY KEY,detail TEXT);
+ CREATE INDEX IF NOT EXISTS articles_by_time ON articles(published_at DESC,id DESC);
+ CREATE TABLE IF NOT EXISTS archive_progress(source TEXT PRIMARY KEY,stage TEXT,page INTEGER,added INTEGER,message TEXT,updated INTEGER);
  CREATE TABLE IF NOT EXISTS checkpoints(job TEXT PRIMARY KEY, position INTEGER);
  ''')
  c.execute('CREATE TABLE IF NOT EXISTS screening_version(version TEXT)')
@@ -65,22 +67,32 @@ def db(path):
  init_accounts(c)
  return c
 
-def store(c, item):
+def store(c, item, *, feed=False):
  required = ('url','publisher','title','published_at','rights_basis','provenance')
  if any(not item.get(k) for k in required): raise ValueError('Missing required provenance/article fields')
  u, published = url(item['url']), date(item['published_at'])
  if not START <= published[:10] <= now()[:10]: return 'outside_window'
  title, excerpt = item['title'], item.get('excerpt','')
  if not isinstance(title,str) or not isinstance(excerpt,str): raise ValueError('Text fields must be strings')
- previous = c.execute('SELECT id,content_hash FROM articles WHERE url=?',(u,)).fetchone()
+ digest = hashlib.sha256((title+'\n'+excerpt).encode()).hexdigest()
+ if feed:
+  from .desktop_archive import key
+  u=key(u)
+  if published>now():return 'outside_window'
+ previous = c.execute('SELECT id,content_hash,published_at,provenance FROM articles WHERE url=?',(u,)).fetchone()
+ if feed and previous:
+  if previous['published_at']>published:return 'duplicate'
+  if previous['provenance']!=item['provenance'] and previous['published_at']==published:return 'duplicate'
+  if previous['content_hash']==digest and previous['published_at']<published:
+   c.execute('UPDATE articles SET published_at=?,retrieved_at=? WHERE id=?',(published,now(),previous['id']))
+   return 'updated'
  if excluded(title+' '+excerpt):
   if previous:c.execute('INSERT OR REPLACE INTO article_catalog VALUES(?,?)',(previous['id'],'excluded'))
   return 'excluded'
  classification, reasons = screen(title+' '+excerpt)
- digest = hashlib.sha256((title+'\n'+excerpt).encode()).hexdigest()
  if previous and previous['content_hash'] == digest: return 'duplicate'
  values = (u,item['publisher'],title,excerpt,published,now(),item.get('language') or ('th' if re.search('[\u0e00-\u0e7f]',title+excerpt) else 'und'),item['rights_basis'],item['provenance'],classification,json.dumps(reasons,ensure_ascii=False),digest)
- c.execute('''INSERT INTO articles(url,publisher,title,excerpt,published_at,retrieved_at,language,rights_basis,provenance,screening,reasons,content_hash) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(url) DO UPDATE SET title=excluded.title,excerpt=excluded.excerpt,retrieved_at=excluded.retrieved_at,screening=excluded.screening,reasons=excluded.reasons,content_hash=excluded.content_hash''',values)
+ c.execute('''INSERT INTO articles(url,publisher,title,excerpt,published_at,retrieved_at,language,rights_basis,provenance,screening,reasons,content_hash) VALUES(?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(url) DO UPDATE SET title=excluded.title,excerpt=excluded.excerpt,published_at=excluded.published_at,retrieved_at=excluded.retrieved_at,screening=excluded.screening,reasons=excluded.reasons,content_hash=excluded.content_hash''',values)
  ident = c.execute('SELECT id FROM articles WHERE url=?',(u,)).fetchone()[0]
  c.execute('INSERT OR IGNORE INTO revisions VALUES(?,?,?,?,?)',(ident,digest,now(),title,excerpt))
  from .economy import index_article
@@ -107,7 +119,7 @@ def parse_news_sitemap(body,source):
  root=ET.fromstring(body)
  ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9','n':'http://www.google.com/schemas/sitemap-news/0.9'}
  for entry in root.findall('s:url',ns):
-  yield dict(url=entry.findtext('s:loc',namespaces=ns),publisher=source['name'],title=entry.findtext('n:news/n:title',namespaces=ns),published_at=entry.findtext('n:news/n:publication_date',namespaces=ns),excerpt='',language='th',rights_basis=source['rights_basis'],provenance=source['feed_url'])
+  yield dict(url=entry.findtext('s:loc',namespaces=ns),publisher=source['name'],title=entry.findtext('n:news/n:title',namespaces=ns),published_at=entry.findtext('n:news/n:publication_date',namespaces=ns),excerpt='',language=entry.findtext('n:news/n:publication/n:language',namespaces=ns) or 'und',rights_basis=source['rights_basis'],provenance=source['feed_url'])
 
 def parse_thaigov_policy_sitemap(body):
  if b'<!DOCTYPE' in body.upper() or b'<!ENTITY' in body.upper(): raise ValueError('XML declarations not supported')
@@ -149,7 +161,7 @@ def fetch(address):
    time.sleep(2**attempt)
 
 def collect(c, sources, depth='standard'):
- limits={'overview':20,'standard':50,'detailed':200}
+ limits={'overview':20,'standard':50,'detailed':200,'all':None}
  if depth not in limits:raise ValueError('Invalid collection depth')
  item_limit=limits[depth]
  failed=False
@@ -173,7 +185,7 @@ def collect(c, sources, depth='standard'):
     if source.get('type')=='thaigov_policy_sitemap':
      entries=parse_thaigov_policy_sitemap(fetch(endpoint))
      for position,(address,lastmod) in enumerate(entries):
-      if position>=item_limit:break
+      if item_limit is not None and position>=item_limit:break
       counts['checked']+=1;summary['checked']+=1
       previous=c.execute('SELECT retrieved_at FROM articles WHERE url=?',(address,)).fetchone()
       if previous and lastmod and date(lastmod)<=previous['retrieved_at']:
@@ -184,14 +196,30 @@ def collect(c, sources, depth='standard'):
       c.commit()
     else:
      parser=parse_news_sitemap if source.get('type')=='news_sitemap' else parse_feed
-     for position,item in enumerate(parser(fetch(endpoint),source)):
-      if position>=item_limit:break
+     body=fetch(endpoint)
+     if source.get('type')=='archive_listing':
+      from .desktop_archive import read_listing
+      items,_=read_listing(source['name'],1,body)
+     else:
+      items=list(parser(body,source))
+     from .desktop_archive import key
+     def published(item):
+      try:return date(item['published_at'])
+      except (ValueError,TypeError,AttributeError):return ''
+     for position,item in enumerate(sorted(items,key=published,reverse=True)):
+      if item_limit is not None and position>=item_limit:break
       counts['checked']+=1;summary['checked']+=1
       # Use feed context transiently for metadata-only sources. Persist just the label.
       feed_summary=item.get('excerpt','')[:2000] if source.get('metadata_only') else ''
       if source.get('metadata_only'):item['excerpt']=''
-      result=store(c,item)
+      if not item.get('url') or not item.get('title') or not published(item):
+       counts['excluded']=counts.get('excluded',0)+1
+       continue
+      item['url']=key(item['url'])
+      result=store(c,item,feed=True)
       if result in ('inserted','updated','duplicate'):
+       if result != 'duplicate' and item.get('topic') and item['topic']!='general':
+        c.execute("UPDATE article_catalog SET catalog=? WHERE article_id=(SELECT id FROM articles WHERE url=?) AND catalog='general'", (item['topic'],item['url']))
        if feed_summary:
         from .economy import assign_catalog
         article=c.execute('SELECT id,title,excerpt,screening FROM articles WHERE url=?',(url(item['url']),)).fetchone()
@@ -228,7 +256,8 @@ def main():
  p.add_argument('--db',default='data/news.sqlite3')
  commands=p.add_subparsers(dest='command',required=True)
  for command in ('collect','watch'):
-  sub=commands.add_parser(command);sub.add_argument('--sources',default='config/sources.json');sub.add_argument('--modules',default='jetty_port,global_economy');sub.add_argument('--depth',choices=['overview','standard','detailed'],default='standard')
+  sub=commands.add_parser(command);sub.add_argument('--sources',default='config/sources.json');sub.add_argument('--modules',default='jetty_port,global_economy');sub.add_argument('--depth',choices=['overview','standard','detailed','all'],default='standard')
+ sub=commands.add_parser('desktop-archive');sub.add_argument('--offline',action='store_true')
  sub=commands.add_parser('import');sub.add_argument('file')
  sub=commands.add_parser('enqueue');sub.add_argument('file');sub.add_argument('--sources',default='config/sources.json')
  sub=commands.add_parser('crawl');sub.add_argument('--sources',default='config/sources.json');sub.add_argument('--limit',type=int,default=20)
@@ -252,9 +281,12 @@ def main():
  args=p.parse_args();c=db(args.db)
  if args.command in ('enqueue','crawl'):
   from .pages import enqueue,crawl
-  sources=json.loads(Path(args.sources).read_text())
+  sources=json.loads(Path(args.sources).read_text(encoding='utf-8'))
   if args.command=='enqueue': print(json.dumps({'queued':enqueue(c,args.file,sources)}))
   else: raise SystemExit(1 if crawl(c,sources,max(1,min(args.limit,100))) else 0)
+ elif args.command=='desktop-archive':
+  from .desktop_archive import run
+  run(c,'seed',json.loads(Path('config/sources.json').read_text(encoding='utf-8')),fetch,not args.offline)
  elif args.command=='import': print(json.dumps(import_archive(c,args.file)))
  elif args.command=='support':
   from .support import listing,import_document,save_metric,init
@@ -385,13 +417,13 @@ def main():
   where='('+predicate+') AND (a.title LIKE ? OR a.excerpt LIKE ?)'
   params=catalog_params+[term,term]
   total=c.execute('SELECT count(*) FROM articles a JOIN article_catalog ac ON ac.article_id=a.id WHERE '+where,params).fetchone()[0]
-  rows=c.execute('SELECT a.*,ac.catalog FROM articles a JOIN article_catalog ac ON ac.article_id=a.id WHERE '+where+' ORDER BY (a.language="th") DESC,a.published_at DESC LIMIT 20 OFFSET ?',params+[(page-1)*20])
+  rows=c.execute('SELECT a.*,ac.catalog FROM articles a JOIN article_catalog ac ON ac.article_id=a.id WHERE '+where+' ORDER BY a.published_at DESC,a.id DESC LIMIT 20 OFFSET ?',params+[(page-1)*20])
   items=[]
   for row in rows:
    item=dict(row);item['catalog_label']=CATALOGS[item['catalog']];items.append(item)
   print(json.dumps(dict(items=items,total=total,page=page,page_size=20,catalog=args.catalog,catalogs=CATALOGS),ensure_ascii=False))
  elif args.command=='search':
-  rows=c.execute("SELECT a.* FROM articles a JOIN article_catalog ac ON ac.article_id=a.id WHERE ac.catalog!='excluded' AND (a.title LIKE ? OR a.excerpt LIKE ?) ORDER BY (a.language='th') DESC,a.published_at DESC LIMIT ?",('%'+args.query+'%','%'+args.query+'%',min(500,max(1,args.limit))))
+  rows=c.execute("SELECT a.* FROM articles a JOIN article_catalog ac ON ac.article_id=a.id WHERE ac.catalog!='excluded' AND (a.title LIKE ? OR a.excerpt LIKE ?) ORDER BY a.published_at DESC,a.id DESC LIMIT ?",('%'+args.query+'%','%'+args.query+'%',min(500,max(1,args.limit))))
   print(json.dumps([dict(r) for r in rows],ensure_ascii=False,indent=2))
  elif args.command=='usage':
   from .analysis import usage
@@ -404,9 +436,9 @@ def main():
   successful=c.execute("SELECT source,finished_at,detail FROM runs WHERE status='success' ORDER BY id DESC LIMIT 1").fetchone()
   catalog_counts={r['catalog']:r['records'] for r in c.execute("SELECT catalog,count(*) records FROM article_catalog WHERE catalog IN ('pat_maritime_logistics','energy_costs','thai_economy','global_economy','economy_unspecified','policy_announcements') GROUP BY catalog")}
   catalog_counts['all']=sum(catalog_counts.values())
-  print(json.dumps({'coverage_is_complete':False,'collector_method':'Python HTTP collection from permitted RSS, news sitemaps and configured public pages','collection_uses_ai':False,'latest_article':dict(latest) if latest else None,'last_successful_collection':dict(successful) if successful else None,'catalog_counts':catalog_counts,'observed_records_by_publisher_year':[dict(r) for r in c.execute("SELECT a.publisher,substr(a.published_at,1,4) year,count(*) records FROM articles a JOIN article_catalog ac ON ac.article_id=a.id WHERE ac.catalog IN ('pat_maritime_logistics','energy_costs','thai_economy','global_economy','economy_unspecified','policy_announcements') GROUP BY a.publisher,year")],'runs':[dict(r) for r in c.execute('SELECT * FROM runs ORDER BY id DESC LIMIT 30')]},ensure_ascii=False,indent=2))
+  print(json.dumps({'archive_progress':[dict(r) for r in c.execute('SELECT * FROM archive_progress ORDER BY source')],'coverage_is_complete':False,'collector_method':'Python HTTP collection from permitted RSS, news sitemaps and configured public pages','collection_uses_ai':False,'latest_article':dict(latest) if latest else None,'last_successful_collection':dict(successful) if successful else None,'catalog_counts':catalog_counts,'observed_records_by_publisher_year':[dict(r) for r in c.execute("SELECT a.publisher,substr(a.published_at,1,4) year,count(*) records FROM articles a JOIN article_catalog ac ON ac.article_id=a.id WHERE ac.catalog IN ('pat_maritime_logistics','energy_costs','thai_economy','global_economy','economy_unspecified','policy_announcements') GROUP BY a.publisher,year")],'runs':[dict(r) for r in c.execute('SELECT * FROM runs ORDER BY id DESC LIMIT 30')]},ensure_ascii=False,indent=2))
  else:
-  sources=json.loads(Path(args.sources).read_text())
+  sources=json.loads(Path(args.sources).read_text(encoding='utf-8'))
   while True:
    failed=collect(c,sources,args.depth)
    if not failed:

@@ -45,7 +45,9 @@ try { saved = new Set(JSON.parse(localStorage.getItem('pat.saved') || '[]')); }
 catch { saved = new Set(); }
 const isPrompt = !!$('settings');
 const isFront = !!$('front-stories');
-const redirectCatalog=isFront && (location.hash==='#saved'||['catalog','q','hours','page'].some(k=>new URLSearchParams(location.search).has(k)));
+const archiveStart='2026-09-24';
+const bangkokToday=()=>new Date(Date.now()+7*3600000).toISOString().slice(0,10);
+const redirectCatalog=isFront && (location.hash==='#saved'||['catalog','q','hours','page','from','to'].some(k=>new URLSearchParams(location.search).has(k)));
 if(redirectCatalog) {
   location.replace('news.html'+location.search+location.hash);
 }
@@ -54,7 +56,7 @@ document.querySelector('header').innerHTML = `<div class="wrap line">
   <nav aria-label="เมนูหลัก">
     <a id="home" href="news.html">${icon('news')}คลังข่าว</a>
     <a id="bookmarks" href="news.html#saved">${icon('save')}บันทึกไว้</a>
-    <a class="primary" href="master-prompt.html">${icon('file')}Master Prompt</a>
+    <a ${isPrompt?'aria-current="page"':'class="primary"'} href="master-prompt.html">${icon('file')}Master Prompt</a>
   </nav></div>`;
 document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = icon(el.dataset.icon));
 function coverage(){
@@ -80,7 +82,41 @@ function setupCatalog() {
   let page = Math.max(1,parseInt(params.get('page'),10)||1);
   const filters = $('filters');
   $('q').value = params.get('q') || '';
-  if(['1','6','24','168'].includes(params.get('hours'))) $('recent').value=params.get('hours');
+  const preset='archive';
+  for(const id of ['from','to']) $(id).value=params.get(id)||'';
+  if($('from').value===archiveStart && !$('to').value) $('recent').value=preset;
+  else if(!$('from').value && !$('to').value && ['1','6','24','168'].includes(params.get('hours'))) $('recent').value=params.get('hours');
+  function rangeInfo(start,end,matches){
+    const panel=$('period-info');
+    panel.hidden=!start || !end || start>end;
+    if(panel.hidden)return;
+    const days=new Set(matches.map(item=>item.date.slice(0,10)));
+    const months=new Map();
+    const gap=[];
+    const length=Math.round((Date.parse(end)-Date.parse(start))/86400000)+1;
+    panel.hidden=length>3660 || length<1 || !Number.isFinite(length);
+    if(panel.hidden)return;
+    for(let i=0;i<length;i++){
+      const day=new Date(Date.parse(start)+i*86400000).toISOString().slice(0,10);
+      if(!days.has(day)) gap.push(dateText(day));
+      const key=day.slice(0,7);
+      if(!months.has(key))months.set(key,{from:day,count:0});
+      months.get(key).to=day;
+    }
+    for(const row of matches)months.get(row.date.slice(0,7)).count++;
+    $('period-stat').textContent=dateText(start)+' – '+dateText(end)+' · พบข่าว '+days.size+' จาก '+length+' วัน';
+    $('period-months').replaceChildren();
+    const monthName=new Intl.DateTimeFormat('th-TH',{month:'short',year:'2-digit',timeZone:'Asia/Bangkok'});
+    if(months.size>1 && months.size<=24)for(const month of months.values()){
+      const b=document.createElement('button');
+      b.type='button';
+      b.textContent=monthName.format(new Date(month.from))+' · '+month.count;
+      b.onclick=()=>{$('recent').value='0';$('from').value=month.from;$('to').value=month.to;refresh()};
+      $('period-months').append(b);
+    }
+    $('period-gaps').hidden=!gap.length;
+    $('period-gaps').querySelector('span').textContent=gap.join(' · ');
+  }
   for (const [key, [name, symbol]] of Object.entries(topics)) {
     const button = document.createElement('button');
     button.innerHTML = icon(symbol) + name;
@@ -151,8 +187,8 @@ function setupCatalog() {
     const selected = [...filters.querySelectorAll(':checked')].map(el=>el.value);
     const query = $('q').value.trim();
     const words=searchable(query).split(/\s+/).filter(Boolean);
-    const start = $('from').value, end = $('to').value;
-    const hours=Number($('recent').value);
+    const start = $('from').value, end = $('to').value || (start?bangkokToday():'');
+    const hours=Number($('recent').value)||0;
     const since=Date.now()-hours*3600000;
     const matches = news.filter(item =>
       (!hours || Date.parse(item.date)>=since) &&
@@ -165,6 +201,7 @@ function setupCatalog() {
     const latest=$('latest-match');
     latest.hidden=!filtered || !matches.length;
     latest.textContent=latest.hidden?'':'ล่าสุดที่ตรงกับตัวกรอง · '+stampText(matches[0])+' (เวลาไทย)';
+    rangeInfo(start,end,matches);
     if ($('order').value==='old') matches.reverse();
     const total=matches.length;
     const maximum=Number($('result-count').value);
@@ -174,6 +211,8 @@ function setupCatalog() {
     const state = new URLSearchParams({catalog:topic,page});
     if (query) state.set('q',query);
     if (hours) state.set('hours',hours);
+    if (start) state.set('from',start);
+    if ($('to').value) state.set('to',end);
     if (location.protocol!=='file:') history.replaceState(null,'','?'+state+location.hash);
     $('heading').innerHTML = (onlySaved?'บันทึกไว้':'รายการข่าว')+` <small>${matches.length<total?matches.length+" จาก "+total:total} รายการ</small>`;
     $('stories').replaceChildren(...matches.slice((page-1)*20,page*20).map(story));
@@ -204,7 +243,12 @@ function setupCatalog() {
   $('q').onkeydown = e => {
     if (e.key==='Enter' && !e.isComposing) {e.preventDefault();synchronize(true)}
   };
-  $('recent').onchange = refresh;
+  $('recent').onchange = ()=>{
+    $('from').value=$('recent').value===preset?archiveStart:'';
+    $('to').value='';
+    refresh();
+  };
+  $('from').oninput=$('to').oninput=()=>{$('recent').value='0'};
   $('q').oninput = filters.oninput = $('result-count').onchange = $('order').onchange = window.onhashchange = refresh;
   filters.onreset = () => { clearTimeout(searchTimer); $('result-count').value='0';topic='all'; setTimeout(refresh); };
   $('toggle').onclick = () => $('toggle').setAttribute('aria-expanded',filters.classList.toggle('open'));
@@ -224,7 +268,7 @@ function setupPrompt() {
   function clearOutput(){
     output.value=$('message').textContent='';
     $('download').disabled=$('copy').disabled=true;
-    $('preview-body').hidden=$('custom-range').hidden;
+    $('preview-body').hidden=true;
   }
   function updateDates(){
     if (!last || customDates) return;
@@ -248,6 +292,7 @@ function setupPrompt() {
       return li;
     }));
     $('generate').disabled=!items.length;
+    $('generate').lastChild.textContent='สร้าง Master Prompt'+(items.length?' · '+items.length+' ข่าว':'');
     return {items,matching:matches.length};
   }
   function generate(picks=null,focus=true){
@@ -260,7 +305,7 @@ function setupPrompt() {
       `[${i+1}] Publisher: ${n.source}`, 'Published: '+(n.initial_date||n.date), ...(n.initial_date?['Feed update: '+n.date]:[]), 'Catalog: '+topics[n.topic][0],
       'คำอธิบายลิงก์: '+n.title, 'URL: '+n.url
     ].join('\n')).join('\n\n');
-    const key=$('scope').value+'-'+$('mode').value+($('impact').checked?'-impact':'');
+    const key=$('scope').value+'-'+$('mode').value;
     output.value=[archive.prompts[key],'',
       'หลักฐานในคลังเป็นพาดหัวหรือคำอธิบายลิงก์ หากตรวจต้นฉบับไม่ได้ให้ระบุข้อจำกัด ห้ามแต่งพาดหัวหรือรายละเอียด',
       `ช่วงวันที่ข่าวตามเวลา Asia/Bangkok: ${from} ถึง ${to}`,
@@ -270,20 +315,32 @@ function setupPrompt() {
     $('preview-body').hidden=false;
     $('download').disabled=$('copy').disabled=false;
     $('message').textContent='สร้าง Master Prompt แล้ว กรุณาตรวจสอบก่อนนำไปใช้';
-    if(focus)output.focus();
+    if(focus){
+      $('copy').focus({preventScroll:true});
+      $('preview-body').scrollIntoView?.({block:'start'});
+    }
   }
   function chooseRange(){
     selectedFlags=null;
     $('custom-range').hidden=false;
     select();
-    $('from').focus();
+    $('custom-range').scrollIntoView?.({block:'start'});
+    $('from').focus({preventScroll:true});
   }
   const flags=PATBrief.picker($('flagged'),picks=>{
     selectedFlags=picks;
     $('custom-range').hidden=true;
     generate(picks);
   },chooseRange,()=>{if(selectedFlags){selectedFlags=null;clearOutput()}});
-  form.oninput=e=>{
+  for(const b of document.querySelectorAll('[data-days]')){
+    b.onclick=()=>{
+      const today=new Date(Date.now()+7*3600000);
+      $('to').value=today.toISOString().slice(0,10);
+      $('from').value=b.dataset.days==='archive'?archiveStart:new Date(today-(Number(b.dataset.days)-1)*86400000).toISOString().slice(0,10);
+      customDates=true;select();
+    };
+  }
+  form.oninput=$('custom-range').oninput=e=>{
     if(e.target.id==='depth')return;
     if(['from','to'].includes(e.target.id))customDates=true;
     if(e.target.id==='scope'){
@@ -405,7 +462,22 @@ async function synchronize(manual=false,scheduled=false) {
       await sleep(1800);
     }
     if(!Array.isArray(result.news)) throw Error('No snapshot');
-    const merged=new Map(archive.news.map(row=>[row.url,row]));
+    let incomplete=false;
+    if(!isFront){
+      let page=result;
+      while(page.hasMore && page.news.length){
+        const tail=page.news.at(-1);
+        const cursor=new URLSearchParams({before:tail.date,afterUrl:tail.url});
+        try{
+          const response=await fetch(service+'/api/news?'+cursor,{credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(26000)});
+          if(!response.ok)throw Error('Archive unavailable');
+          page=await response.json();
+          if(!Array.isArray(page.news) || page.news.at(-1)?.url===tail.url)throw Error('Invalid page');
+          result.news.push(...page.news);
+        }catch{incomplete=true;break}
+      }
+    }
+    const merged=new Map((incomplete?news:archive.news).map(row=>[row.url,row]));
     for(const row of result.news){
       if(!row || !Object.hasOwn(topics,row.topic) || row.topic==='all' || !/^https:\/\//.test(row.url)
         || typeof row.title!=='string' || typeof row.source!=='string' || !Number.isFinite(Date.parse(row.date))) continue;
@@ -427,9 +499,10 @@ async function synchronize(manual=false,scheduled=false) {
       prefix+'ตรวจเมื่อ '+timeText(result.checkedAt)+' น. · สำเร็จ '+ok+'/'+result.sources.length+' แหล่ง';
     if(news.length)syncStatus.textContent+=' · '+(news[0].initial_date?'ข่าวล่าสุดอัปเดต ':'ข่าวล่าสุดเผยแพร่ ')+timeText(Date.parse(news[0].date))+' น. (เวลาไทย)';
     if(result.appSync) syncStatus.textContent+=' · ซิงก์จากแอป '+timeText(result.appSync)+' น.';
-    if(isFront && ok && !failed && !result.running && result.checkedAt){
-      syncStatus.textContent='ตรวจเมื่อ '+timeText(result.checkedAt)+' น. (เวลาไทย) · สำเร็จ '+ok+'/'+result.sources.length+' แหล่ง';
+    if((isFront||isPrompt) && ok && !failed && !result.running && result.checkedAt){
+      syncStatus.textContent=(isPrompt&&(result.added||result.revised)?'ข่าวใหม่ '+(result.added||0)+' · อัปเดต '+(result.revised||0)+' · ':'')+'ตรวจเมื่อ '+timeText(result.checkedAt)+' น. (เวลาไทย) · สำเร็จ '+ok+'/'+result.sources.length+' แหล่ง';
     }
+    if(incomplete)syncStatus.textContent+=' · โหลดคลังย้อนหลังได้บางส่วน กรุณาลองอีกครั้ง';
     if(!isPrompt && !isFront) {
       const report=$('feed-report');
       report.hidden=!result.sources.length;

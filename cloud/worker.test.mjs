@@ -222,3 +222,19 @@ test('iPad home icons are binary PNG assets on the public site',async()=>{
     assert.ok(html.includes('rel="apple-touch-icon" sizes="167x167" href="'+icon+'"'));
   }
 });
+
+test('collection retains older links past 1500, cursor respects ties and new arrivals',async()=>{
+  const db=database();
+  const stamp=new Date(Date.now()-90*86400000).toISOString();
+  db.prepare(`WITH RECURSIVE nums(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM nums WHERE n<1502)
+    INSERT INTO news_links SELECT 'https://container-news.com/'||n,'Container News','Port opens',?,'pat_maritime_logistics',1,NULL,1 FROM nums`).bind(stamp).run();
+  await refresh(db,true,async u=>new Response(u.endsWith('robots.txt')?'':sample));
+  const one=await readNews(db);
+  assert.equal(one.news.length,1500);
+  assert.ok(one.hasMore);
+  const last=one.news.at(-1);
+  const link='https://example.org/api/news?'+new URLSearchParams({before:last.date,afterUrl:last.url});
+  const two=await (await makeWorker({}).fetch(new Request(link),{DB:db},{})).json();
+  assert.equal(two.hasMore,false);
+  assert.equal(new Set([...one.news,...two.news].filter(r=>r.date===stamp).map(r=>r.url)).size,1502);
+});

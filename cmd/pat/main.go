@@ -32,7 +32,7 @@ type app struct {
 	shutdown     chan struct{}
 }
 
-const appVersion = "2026.12.22.4"
+const appVersion = "2026.12.22.5"
 
 func (a *app) command(args ...string) ([]byte, error) {
 	if a.runner != nil {
@@ -473,7 +473,7 @@ func (a *app) localHandler() http.Handler {
 		if depth == "" {
 			depth = "standard"
 		}
-		if depth != "overview" && depth != "standard" && depth != "detailed" {
+		if depth != "overview" && depth != "standard" && depth != "detailed" && depth != "all" {
 			a.mu.Lock()
 			a.busy = false
 			a.jobKind = ""
@@ -618,7 +618,7 @@ func (a *app) scheduledCollection() {
 		a.mu.Unlock()
 		return
 	}
-	out, err := a.command("collect", "--modules", strings.Join(due.Modules, ","))
+	out, err := a.command("collect", "--modules", strings.Join(due.Modules, ","), "--depth", "all")
 	collectionOutput := append([]byte(nil), out...)
 	if a.site == nil {
 		a.syncAfterCollection()
@@ -1032,7 +1032,28 @@ func main() {
 		}
 	}
 	a := &app{site: site, root: absolute, python: *python, last: "No collection job started", shutdown: make(chan struct{}, 1)}
-	if _, err := os.Stat(filepath.Join(absolute, "data", "news.sqlite3")); os.IsNotExist(err) {
+	if site == nil && !oldInstance {
+		// Initialize and migrate once before running either writer in parallel.
+		if _, err := a.command("status"); err != nil {
+			startupFailure(absolute, fmt.Errorf("local database setup failed: %w", err))
+			return
+		}
+		archiveCtx, stopArchive := context.WithCancel(context.Background())
+		defer stopArchive()
+		archiveArgs := []string{"-X", "utf8", "-m", "collector", "desktop-archive"}
+		if *interval == 0 {
+			archiveArgs = append(archiveArgs, "--offline")
+		}
+		archive := exec.CommandContext(archiveCtx, a.python, archiveArgs...)
+		archive.Dir = a.root
+		hideProcess(archive)
+		archive.Stderr = log.Writer()
+		if err := archive.Start(); err != nil {
+			log.Printf("Cannot start archive merge: %v", err)
+		} else {
+			defer func() { stopArchive(); _ = archive.Wait() }()
+		}
+	} else if _, err := os.Stat(filepath.Join(absolute, "data", "news.sqlite3")); site != nil && os.IsNotExist(err) {
 		seed := filepath.Join(absolute, "seed", "collected-news.jsonl")
 		if _, err := os.Stat(seed); err == nil {
 			if _, err := a.command("import", seed); err != nil {

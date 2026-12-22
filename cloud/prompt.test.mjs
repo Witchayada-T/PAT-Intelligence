@@ -27,7 +27,7 @@ test('Master Prompt uses current results, preserves selected dates, and refreshe
     assert.deepEqual(errors,[]);
     assert.match(el('sync-status').textContent,/1\/1/);
   };
-  win.archive={service:'',news:[story(10)],prompts:{'pat-important':'PAT:','economy-important':'ECON:'},defaultLimit:10,maxLimit:50};
+  win.archive={service:'',news:[story(10)],prompts:{'pat-all':'PAT:','economy-all':'ECON:'},defaultLimit:10,maxLimit:50};
   win.eval(readFileSync(new URL('../web/highlights.js',import.meta.url),'utf8'));
   win.eval(page('site.js'));
   await wait();
@@ -62,7 +62,7 @@ test('Master Prompt uses current results, preserves selected dates, and refreshe
   assert.equal(el('download').disabled,true);
 });
 
-test('flag before prompting, include only checked links and require explicit impact opt-in',async t=>{
+test('flag before prompting, include only checked links and omit PAT impact analysis',async t=>{
   const dom=new JSDOM(page('master-prompt.html'),{url:'https://example.org/master-prompt.html',runScripts:'outside-only'});
   const w=dom.window;
   t.after(()=>w.close());
@@ -72,25 +72,30 @@ test('flag before prompting, include only checked links and require explicit imp
   }));
   w.fetch=async()=>({ok:true,json:async()=>({news,checkedAt:Date.now(),sources:[{ok:true}]})});
   w.archive={news:[],service:'',defaultLimit:10,maxLimit:50,prompts:{
-    'pat-important':'NEWS ONLY','pat-all-impact':'ALL WITH ANALYSIS'
+    'pat-all':'NEWS ONLY','pat-important':'IMPORTANT ONLY'
   }};
   w.eval(readFileSync(new URL('../web/highlights.js',import.meta.url),'utf8'));
   w.eval(page('site.js'));
   await new Promise(r=>setImmediate(r));
   assert.equal(el('output').value,'');
-  assert.equal(el('impact').checked,false);
+  assert.equal(el('impact'),null);
+  assert.equal(el('mode').value,'all');
   const flags=w.document.querySelectorAll('#flagged input');
   assert.equal(flags.length,3);
-  flags[1].click();
+  assert.ok([...flags].every(flag=>!flag.checked));
+  assert.ok(el('use-flags').disabled);
+  assert.equal(el('use-flags').className,el('use-range').className);
+  flags[0].click();flags[2].click();
+  assert.match(el('use-flags').textContent,/Master Prompt จาก 2 ข่าวที่เลือก/);
   el('use-flags').click();
   assert.match(el('output').value,/^NEWS ONLY/);
   assert.match(el('output').value,/Port closure/);
   assert.doesNotMatch(el('output').value,/Tariffs|Holiday greeting|Old strike/);
   assert.equal(el('output').value.match(/^URL: /gm).length,2);
-  el('mode').value='all';el('impact').click();
+  el('mode').value='important';el('mode').dispatchEvent(new w.Event('input',{bubbles:true}));
   assert.equal(el('output').value,'');
   el('use-flags').click();
-  assert.match(el('output').value,/^ALL WITH ANALYSIS/);
+  assert.match(el('output').value,/^IMPORTANT ONLY/);
   el('use-range').click();
   assert.equal(el('output').value,'');
   assert.equal(el('custom-range').hidden,false);
@@ -173,4 +178,27 @@ test('home shows the eight newest stories with news, search and prompt shortcuts
   assert.equal(doc.querySelector('form').getAttribute('action'),'news.html');
   assert.equal(doc.querySelector('#bookmarks').getAttribute('href'),'news.html#saved');
   assert.deepEqual([...doc.querySelectorAll('.shortcut')].map(a=>a.getAttribute('href')),['news.html','master-prompt.html']);
+});
+
+test('Bangkok archive preset merges older links and exposes gaps in a custom range',async t=>{
+  const dom=new JSDOM(page('news.html'),{url:'https://example.org/news.html?from=2026-09-24',runScripts:'outside-only'});
+  const w=dom.window;
+  t.after(()=>w.close());
+  const el=id=>w.document.getElementById(id);
+  const dated=(n,date)=>({...story(n),date:date+'T00:01:00+07:00'});
+  w.archive={news:[dated(1,'2026-09-23'),dated(2,'2026-09-24')],service:''};
+  w.fetch=async url=>({ok:true,json:async()=>url.includes('before=')?
+    {news:[dated(3,'2026-09-26')]}:{news:[dated(4,'2026-10-02')],hasMore:true,checkedAt:Date.now(),sources:[{ok:true}]}});
+  w.eval(page('site.js'));
+  await new Promise(r=>setImmediate(r));
+  assert.equal(el('recent').value,'archive');
+  assert.equal(el('stories').children.length,3);
+  el('period-months').firstChild.click();
+  assert.equal(el('stories').children.length,2);
+  assert.match(el('period-stat').textContent,/2 จาก 7 วัน/);
+  assert.equal(el('period-gaps').hidden,false);
+  assert.match(w.location.search,/to=2026-09-30/);
+  el('recent').value='archive';el('recent').dispatchEvent(new w.Event('change'));
+  assert.equal(el('to').value,'');
+  assert.equal(el('stories').children.length,3);
 });

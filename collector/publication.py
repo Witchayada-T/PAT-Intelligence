@@ -9,6 +9,8 @@ from .economy import BANGKOK, CATALOGS
 from .screening import excluded, screen
 
 PUBLISHERS = {
+    "www.dailynews.co.th": "Daily News",
+    "www.port.co.th": "PAT",
     "www.thaigov.go.th": "รัฐบาลไทย",
     "www.bbc.com": "BBC",
     "www.bbc.co.uk": "BBC",

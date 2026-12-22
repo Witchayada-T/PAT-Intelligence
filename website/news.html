@@ -35,6 +35,7 @@
         <option value="6">6 ชั่วโมงล่าสุด</option>
         <option value="24">24 ชั่วโมงล่าสุด</option>
         <option value="168">7 วันล่าสุด</option>
+        <option value="archive">24 ก.ย. 69 – วันนี้</option>
       </select>
     </label>
     <label class="depth"><span>ระดับการตรวจข่าว</span>
@@ -75,6 +76,11 @@
           </label>
           <label class="sort"><span data-icon="sort"></span><select id="order" aria-label="เรียงข่าว"><option value="new">ใหม่สุดก่อน</option><option value="old">เก่าสุดก่อน</option></select></label>
         </div>
+      </div>
+      <div id="period-info" hidden>
+        <strong id="period-stat"></strong>
+        <div id="period-months"></div>
+        <details id="period-gaps" hidden><summary>วันที่ไม่พบข่าวตามตัวกรอง</summary><span></span></details>
       </div>
       <p id="latest-match" hidden></p>
       <div id="stories"></div>

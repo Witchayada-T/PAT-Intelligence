@@ -6,11 +6,34 @@
 .flag-list label.check{display:flex;align-items:baseline;gap:11px;cursor:pointer;margin:0;color:#14334b}
 .flag-list input[type=checkbox]{width:17px;height:17px;min-height:0;flex-shrink:0;accent-color:#086b68;margin:0}
 .flag-list>div>div{display:flex;align-items:center;gap:4px 12px;margin:6px 0 0 28px;flex-wrap:wrap;color:#506574;font-size:14px}
-.flag-list span{color:#884711;background:#fff3df;border-radius:4px;padding:2px 7px}
+.flag-list span{color:#506574}
 .flag-list a{color:#086b68;text-decoration:underline}
 .flag-question{display:block;font-size:16px;margin-top:6px}
 .flag-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .flag-actions button{margin:0;white-space:normal}
-.flag-actions .outline{color:#086b68;background:white;border:1px solid #086b68}
-.flag-actions .primary{color:white;background:#086b68}
+.brief-flags .flag-actions .outline{color:#14334b;background:white;border:1px solid #93adbc;padding:10px 12px;border-radius:7px;font-weight:600}
+.brief-flags .flag-actions .outline:hover:not(:disabled){background:#f1f7f9;border-color:#45667c}
+.brief-flags .flag-actions .outline:disabled{color:#607484;background:#f5f7f9;border-color:#d9e3e8;opacity:1;cursor:default}
 @media(max-width:650px){.flag-actions button{width:100%;padding-inline:8px}.flag-list>div>div{margin-left:0}}
+.brief-guide{padding:15px 16px;color:#195551;background:#eaf7f4;border-radius:8px;line-height:1.65;font-size:15px}
+.brief-guide ol{margin:6px 0 0;padding-left:20px}
+.brief-guide li{margin:2px 0}
+.brief-flags .flag-question{font-size:15px;font-weight:500;color:#536579}
+.brief-flags .flag-actions button{min-height:46px;flex:1 1 185px;font-size:16px}
+.brief-flags .flag-list>div{padding:16px 0}
+.brief-flags .flag-list label.check{align-items:flex-start;font-size:17px;line-height:1.55}
+.brief-flags .flag-list input[type=checkbox]{width:21px;height:21px;margin-top:3px}
+.brief-flags .flag-list>div>div{margin-left:32px}
+.brief-flags .flag-list>div:last-child{border-bottom:1px solid #d9e3e8;margin-bottom:14px}
+#daily-preview,#preview-body,#custom-range{scroll-margin-top:15px}
+#daily-preview textarea{display:block;width:100%;line-height:1.7;max-height:410px}
+#daily-preview button{margin:5px 8px 10px 0}
+#assistant-form .brief-options{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 20px}
+#assistant-form .brief-options label{grid-row:1;margin:0}
+#assistant-form .brief-options select{width:100%;min-width:0;margin:0}
+#assistant-form .brief-guide{margin:16px 0 25px}
+@media(max-width:650px){
+ #assistant-form .brief-options{display:flex;flex-direction:column}
+ .brief-flags .flag-list>div>div{margin-left:0}
+ .brief-flags .flag-actions button{flex:1 1 100%}
+}

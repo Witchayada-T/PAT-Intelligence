@@ -88,8 +88,8 @@ def pull(c):
             if not url or row["topic"] not in CATALOGS or not 0 < len(row["title"]) <= 150:
                 continue
             existing = c.execute(
-                "SELECT id,title,provenance FROM articles WHERE url=? OR instr(url,?||'?')=1",
-                (url, url)).fetchone()
+                "SELECT id,title,provenance FROM articles WHERE url=? OR (url>=? AND url<?)",
+                (url, url+"?", url+"@")).fetchone()
             if existing:
                 # A feed summary can clarify the region after the link was downloaded.
                 # Leave local imports, edited headlines and excluded stories intact.

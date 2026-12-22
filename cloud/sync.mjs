@@ -29,8 +29,9 @@ export function batches(db,rows,fromPublisher=false,legacy=[]) {
           topic<>json_extract(j.value,'$[3]') OR pat<>json_extract(j.value,'$[4]'))`).bind(JSON.stringify(data)));
     }
   }
-  writes.push(db.prepare(`DELETE FROM news_links WHERE url IN
-    (SELECT url FROM news_links ORDER BY date DESC,url LIMIT -1 OFFSET 1500)`));
+  // A busy day must not evict the previous month. Store a year of feed links.
+  const cutoff=new Date(Date.now()+7*3600000-365*86400000).toISOString().slice(0,10);
+  writes.push(db.prepare('DELETE FROM news_links WHERE date<?').bind(cutoff));
   return writes;
 }
 

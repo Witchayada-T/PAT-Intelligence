@@ -8,14 +8,14 @@ function filters(parent,withQuestion=false){const f=node('form');const values={}
 function bangkokDay(offset=0){const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(Date.now()+offset*86400000)).filter(x=>x.type!=='literal').map(x=>[x.type,x.value]));return parts.year+'-'+parts.month+'-'+parts.day}
 function setupDailyPrompt(){
  const card=node('article',undefined,'story');
- const scope=choice(card,'ประเภทข่าว','pat',{pat:'ข่าวที่อาจเกี่ยวข้องกับ กทท.',economy:'เศรษฐกิจไทยและโลก · ทุกอุตสาหกรรม'});
- const mode=choice(card,'รูปแบบรายงาน','important',{important:'ข่าวสำคัญเท่านั้น',all:'สรุปครบทุกข่าวที่เลือก'});
- const impact=node('input');impact.type='checkbox';impact.id='daily-impact';
- const option=node('label');option.append(impact,' วิเคราะห์ผลกระทบต่อ กทท.');
+ const form=node('div',undefined,'brief-options');card.append(form);
+ const scope=choice(form,'ประเภทข่าว','pat',{pat:'ข่าวที่อาจเกี่ยวข้องกับ กทท.',economy:'เศรษฐกิจไทยและโลก · ทุกอุตสาหกรรม'});
+ const mode=choice(form,'รูปแบบรายงาน','all',{all:'สรุปครบทุกข่าวที่เลือก',important:'ข่าวสำคัญเท่านั้น'});
  const flags=node('div'), range=node('div'), preview=node('div');
  flags.id='daily-flags';range.id='daily-range';
  preview.hidden=range.hidden=true;
- card.append(option,node('p','สรุปประมาณ 4–6 ประโยคต่อเรื่องเมื่อมีข้อมูลเพียงพอ · ตรวจสอบข้อความก่อนนำไปใช้กับ AI','meta'),flags,range,preview);
+ card.append(node('p','สรุป 7–9 ประโยคต่อข่าว ครอบคลุมสาระสำคัญ ตัวเลขหรือรายละเอียด และผลที่เกิดขึ้นจริงเมื่อมีหลักฐานยืนยัน','brief-guide'),flags,range,preview);
+ preview.id='daily-preview';
  const from=field(range,'วันที่เริ่มต้น (เวลาไทย)',bangkokDay(-6),false);from.type='date';from.max=bangkokDay();
  const to=field(range,'วันที่สิ้นสุด (เวลาไทย)',bangkokDay(),false);to.type='date';to.max=bangkokDay();
  const limit=field(range,'จำนวนข่าวสูงสุดที่ต้องการสรุป (1–50)','10',false);limit.type='number';limit.min='1';limit.max='50';limit.step='1';limit.inputMode='numeric';
@@ -34,13 +34,13 @@ function setupDailyPrompt(){
   if(!start||!end||start>end)throw Error('กรุณาตรวจสอบช่วงวันที่');
   if(!Number.isInteger(count)||count<1||count>50)throw Error('กรุณาระบุจำนวนข่าวตั้งแต่ 1 ถึง 50');
   const result=await post('assistant',{action:'daily_prompt',from:start,to:end,scope:scope.value,mode:mode.value,
-    impact:impact.checked,limit:count,article_ids:picks?.map(row=>row.id)});
+    limit:count,article_ids:picks?.map(row=>row.id)});
   if(task!==generation)return;
   if(!result.news_count){feedback('ไม่พบข่าวที่ตรงเกณฑ์ ลองเปลี่ยนช่วงวันที่หรือประเภทข่าว');return}
   filename='PAT-master-prompt-'+start+'-'+end+'.txt';
   output.value=result.prompt;preview.hidden=false;
   status.textContent=result.catalog_label+' · '+start+' ถึง '+end+' · เลือกข่าว '+result.news_count+' จาก '+result.matching_news+' รายการ';
-  output.scrollIntoView({behavior:'smooth',block:'center'});
+  preview.scrollIntoView({block:'start'});
   feedback('สร้าง Master Prompt แล้ว โปรดตรวจสอบหลักฐานก่อนนำไปใช้');
  }
  const showFlags=PATBrief.picker(flags,picks=>{
@@ -58,11 +58,11 @@ function setupDailyPrompt(){
  showFlags([],'กำลังตรวจข่าวเด่นในเครื่อง…');
  document.querySelector('[data-view="assistant"]').addEventListener('click',refreshFlags);
  scope.onchange=()=>{clear();showFlags([],'กำลังตรวจข่าวเด่นในเครื่อง…');refreshFlags()};
- for(const control of [mode,impact,from,to,limit])control.oninput=clear;
- addButton(range,'1. สร้าง Master Prompt',()=>generate());
- addButton(preview,'2. คัดลอก Prompt',async()=>{try{await navigator.clipboard.writeText(output.value)}catch{output.select();document.execCommand('copy')}feedback('คัดลอก Master Prompt แล้ว')});
+ for(const control of [mode,from,to,limit])control.oninput=clear;
+ addButton(range,'สร้าง Master Prompt',()=>generate());
+ addButton(preview,'คัดลอก Prompt',async()=>{try{await navigator.clipboard.writeText(output.value)}catch{output.select();document.execCommand('copy')}feedback('คัดลอก Master Prompt แล้ว')});
  addButton(preview,'ดาวน์โหลด .txt',()=>downloadData(filename,output.value,'text/plain;charset=utf-8'));
- preview.append(status);$('assistant-form').append(card);
+ preview.prepend(status,...preview.querySelectorAll('button'));$('assistant-form').append(card);
 }
 function setupAssistant(){setupDailyPrompt()}
 let economyPage=1,economyFilter;

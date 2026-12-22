@@ -17,10 +17,12 @@ class PublicWebsite(unittest.TestCase):
             build(output=out)
             self.assertEqual({p.name for p in out.iterdir()}, set(FILES) | {"archive.js"})
             payload = json.loads((out / "archive.js").read_text(encoding="utf8").split(" = ", 1)[1].rstrip(";\n"))
-            self.assertEqual(len(payload["prompts"]), 8)
+            self.assertEqual(len(payload["prompts"]), 4)
             for key, prompt in payload["prompts"].items():
-                self.assertIn("4–6 ประโยค", prompt)
-                self.assertEqual("ผลกระทบต่อ กทท." in prompt, key.endswith("-impact"))
+                self.assertIn("7–9 ประโยค", prompt)
+                self.assertNotIn("ผลกระทบต่อ กทท.", prompt)
+                for heading in ("ข่าวนี้เกี่ยวกับอะไร", "ข้อมูลเชิงปริมาณหรือเชิงคุณภาพ", "ผลที่เกิดขึ้นจากข่าว", "ให้งดทั้งหัวข้อและเนื้อหา"):
+                    self.assertIn(heading, prompt)
                 self.assertEqual("ตารางตรวจความครบถ้วน" in prompt, "-all" in key)
             self.assertNotIn("hosted", payload)
             for name in ("site.js", "index.html", "news.html", "master-prompt.html"):

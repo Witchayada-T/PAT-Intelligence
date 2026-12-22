@@ -15,9 +15,13 @@ Use only **[downloads/PAT-Intelligence-Windows.zip](downloads/PAT-Intelligence-W
 3. Double-click `pat-intelligence.exe`.
 4. The dashboard opens automatically. No terminal, Docker, Ubuntu, account, password, or admin setup is required.
 
-The main folder contains only `pat-intelligence.exe` and `background`. Open only the executable; supporting files and local data stay under `C:\PAT\background`. The app runs only while the executable is open. To stop it, press the separate **ปิดโปรแกรม** button in the main navigation and confirm. Version: `2026.12.22.4`.
+The main folder contains only `pat-intelligence.exe` and `background`. Open only the executable; supporting files and local data stay under `C:\PAT\background`. The app runs only while the executable is open. To stop it, press the separate **ปิดโปรแกรม** button in the main navigation and confirm. Version: `2026.12.22.5`.
 
 For Excel/PDF import, run `background\Install-Import-Tools.bat` once. If news collection has a problem, run `background\Check-Collector.bat`; its result is saved to `background\data\collector-check.json`.
+
+## Background archive on Windows
+
+Keep the executable open while the archive is growing. On startup the application merges bundled public links into the local database in batches, including on upgrades. It then visits permitted dated listings from Daily News, Thai PBS and PAT as far back as the publisher provides or January 2015. It saves progress locally and resumes interrupted pages on the next launch. Existing imports and reviews stay in place. A missing date means no matching evidence was collected. No archive or private data is uploaded by this job. The public site has a separate database.
 
 ## Annual Master Prompt on Windows
 
@@ -29,10 +33,10 @@ For Excel/PDF import, run `background\Install-Import-Tools.bat` once. If news co
 ## Simple daily workflow
 
 1. Open `pat-intelligence.exe`.
-2. The Python collector checks due sources at startup and every 30 minutes while the app is open. Choose **ภาพรวม**, **ปานกลาง**, or **ละเอียด**, then press **ตรวจข่าวใหม่ด้วย Python**. The levels inspect up to 20, 50, or 200 feed items per source. This is a ceiling, not a guaranteed result count: a feed may expose fewer items, and duplicate or excluded items do not increase the catalog total. The progress panel reports inspected, new, updated, duplicate, and excluded counts.
+2. The Python collector checks due sources at startup and every 30 minutes while the app is open. The default checks all available entries in each current feed. Choose **ภาพรวม**, **ปานกลาง** or **ละเอียด** to limit checks to 20, 50 or 200 items per source. This is a ceiling, not a guaranteed result count: a feed may expose fewer items, and duplicate or excluded items do not increase the catalog total. The progress panel reports inspected, new, updated, duplicate, and excluded counts.
 3. Open **แค็ตตาล็อกข่าว**. It starts with **ข่าวทั้งหมดที่ผ่านเกณฑ์**, followed by filters for PAT/maritime/logistics, energy/operating costs, the Thai economy across all industries, the global economy across all industries, and Thai/global government policy.
 4. Sports, games, and entertainment are excluded before storage and from existing catalog results.
-5. Open **สรุปตามช่วงวันที่**. Review up to three recent flags based on headline keywords and publication date. Tick the stories you want and press **สร้าง Master Prompt จากข่าวเด่น**, or choose **เลือกช่วงวันที่เอง** to specify dates and 1–50 stories. The default report covers important news only. Use **สรุปครบทุกข่าวที่เลือก** for a full report. Both modes request 4–6 sentences per story where the evidence permits. Enable **วิเคราะห์ผลกระทบต่อ กทท.** for a separate assessment of documented and possible effects. These choices also apply to the annual report. No prompt is sent automatically.
+5. Open **สรุปตามช่วงวันที่**. Review up to three recent flags based on headline keywords and publication date. Suggested stories start unchecked. Tick the stories you want and press **สร้าง Master Prompt จาก … ข่าวที่เลือก**, or choose **เลือกช่วงวันที่เอง** to specify dates and 1–50 stories. The default covers every selected story. **ข่าวสำคัญเท่านั้น** lets the writer prioritize the most important events. Both modes request 7–9 sentences per story when supported, with the main event, figures or qualitative details and any verified outcome. Omit unknown results. Only the annual workflow offers separate PAT impact analysis.
 6. Review the cited headlines and links, then copy or download the Master Prompt for use with a text-analysis tool approved by the organization. The app does not send it automatically.
 7. When finished, press the separate **ปิดโปรแกรม** button, confirm, wait for the closed message, and then close the browser tab. Closing only the tab does not stop the local application.
 

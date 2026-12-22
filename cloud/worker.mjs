@@ -3,7 +3,8 @@ import { collect, contentTopic } from './feeds.mjs';
 
 const minute=60000;
 const snapshot='SELECT started,finished,success,details,depth,added,revised,app_sync FROM collection WHERE id=1';
-const newest='SELECT url,source,title,date,initial_date,topic,pat,topic_version FROM news_links ORDER BY date DESC,url LIMIT 1500';
+const columns='SELECT url,source,title,date,initial_date,topic,pat,topic_version FROM news_links';
+const order=' ORDER BY date DESC,url LIMIT 1501';
 export async function refresh(db,manual,fetcher=fetch,now=Date.now(),depth=50) {
   // A single conditional SQLite write elects one collector across all visitors.
   // Only periodic checks have a cooldown. Reloads and explicit searches join active work or run now.
@@ -28,14 +29,18 @@ export async function refresh(db,manual,fetcher=fetch,now=Date.now(),depth=50) {
   return true;
 }
 
-export async function readNews(db) {
-  const [status,items]=await db.batch([db.prepare(snapshot),db.prepare(newest)]);
+export async function readNews(db,cursor=null) {
+  // Stable for ties and new arrivals while the client fetches older pages.
+  const page=cursor?db.prepare(columns+' WHERE date<? OR (date=? AND url>?)'+order)
+    .bind(cursor.date,cursor.date,cursor.url):db.prepare(columns+order);
+  const [status,items]=await db.batch([db.prepare(snapshot),page]);
   const state=status.results[0]||{};
   return {
     limit:state.depth, added:state.added||0, revised:state.revised||0, appSync:state.app_sync||null, checkedAt:state.finished || null, lastSuccess:state.success || null,
     running:!!state.started && (!state.finished || state.finished<state.started) && Date.now()-state.started<60000,
     sources:JSON.parse(state.details||'[]'),
-    news:items.results.map(({topic_version,...item})=>topic_version
+    hasMore:items.results.length>1500,
+    news:items.results.slice(0,1500).map(({topic_version,...item})=>topic_version
       ? {...item,pat:Boolean(item.pat)}
       : {...item,...contentTopic(item.title,'',true)})
   };
@@ -68,7 +73,15 @@ export function makeWorker(files) {
           ctx?.waitUntil?.(run);
           changed=await run;
         }
-        const result=await readNews(env.DB);
+        const query=new URL(request.url).searchParams;
+        let cursor=null;
+        if(path==='/api/news' && query.has('before')){
+          cursor={date:query.get('before'),url:query.get('afterUrl')||''};
+          if(!Number.isFinite(Date.parse(cursor.date)) || cursor.date.length>35 ||
+              !cursor.url.startsWith('https://') || cursor.url.length>1500)
+            return Response.json({error:'cursor'},{status:400,headers});
+        }
+        const result=await readNews(env.DB,cursor);
         if(path==='/api/check') {
           result.total=result.news.length;
           delete result.news;
