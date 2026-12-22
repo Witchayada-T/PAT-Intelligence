@@ -60,7 +60,7 @@ def highlight_candidates(c,request):
 def scope_filter(scope):
  if scope=="pat":
   return "ac.catalog!='excluded' AND (a.screening IN ('direct','industry_candidate') OR ac.catalog IN ('pat_maritime_logistics','energy_costs'))",[]
- return "ac.catalog IN ('energy_costs','thai_economy','global_economy','policy_announcements')",[]
+ return "ac.catalog IN ('energy_costs','thai_economy','global_economy','economy_unspecified','policy_announcements')",[]
 
 
 def daily_prompt(c,request):
@@ -112,7 +112,7 @@ def daily_prompt(c,request):
   )))
  if scope=='pat':label='ข่าวที่อาจเกี่ยวข้องกับ กทท.'
  elif scope=='economy':label='ข่าวเศรษฐกิจไทยและโลก · ทุกอุตสาหกรรม'
- else:label='รวมทั้ง 5 แค็ตตาล็อก' if catalog=='all' else CATALOGS[catalog]
+ else:label='รวมทุกแค็ตตาล็อก' if catalog=='all' else CATALOGS[catalog]
  master_prompt=daily_template(scope or 'pat',request)
  coverage=f'ช่วงวันที่ข่าวตามเวลา Asia/Bangkok: {start_day.isoformat()} ถึง {end_day.isoformat()}\nแค็ตตาล็อก: {label}\nผู้ใช้กำหนดจำนวนสูงสุด: {limit} ข่าว (ค่าที่แนะนำ {DEFAULT_DAILY_NEWS_LIMIT} ข่าว)\nเลือกหลักฐานจริง {len(records)} จาก {total} ข่าวที่ตรงเกณฑ์ในช่วงวันที่เลือก'
  prompt=master_prompt+'\n\n'+coverage+'\n\n<DAILY_NEWS_EVIDENCE>\n'+('\n\n'.join(evidence) if evidence else '(ไม่มีข่าวที่ตรงเกณฑ์ในข้อมูลที่จัดเก็บ)')+'\n</DAILY_NEWS_EVIDENCE>'

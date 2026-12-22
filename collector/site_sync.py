@@ -87,7 +87,16 @@ def pull(c):
             url = public_url(row["url"], row["source"])
             if not url or row["topic"] not in CATALOGS or not 0 < len(row["title"]) <= 150:
                 continue
-            if c.execute("SELECT 1 FROM articles WHERE url=? OR instr(url,?||'?')=1", (url,url)).fetchone():
+            existing = c.execute(
+                "SELECT id,title,provenance FROM articles WHERE url=? OR instr(url,?||'?')=1",
+                (url, url)).fetchone()
+            if existing:
+                # A feed summary can clarify the region after the link was downloaded.
+                # Leave local imports, edited headlines and excluded stories intact.
+                if existing["provenance"] == SITE+"/api/news" and existing["title"] == row["title"]:
+                    c.execute("UPDATE article_catalog SET catalog=? WHERE article_id=? "
+                              "AND catalog NOT IN ('excluded',?)",
+                              (row["topic"], existing["id"], row["topic"]))
                 continue
             result = store(c, dict(url=url, title=row["title"], published_at=row["date"],
                                    publisher=row["source"], excerpt="", provenance=SITE+"/api/news",

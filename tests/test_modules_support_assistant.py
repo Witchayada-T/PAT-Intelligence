@@ -132,7 +132,7 @@ class LocalModulesTests(unittest.TestCase):
   company=dict(self.base,url='https://example.org/company',publisher='BBC Business',title='Healthcare company reports revenue growth')
   store(self.c,company);self.c.commit()
   article=self.c.execute('SELECT id FROM articles WHERE url=?',(company['url'],)).fetchone()[0]
-  self.assertEqual(economy.catalog(self.c,article),'global_economy')
+  self.assertEqual(economy.catalog(self.c,article),'economy_unspecified')
   economic=assistant.daily_prompt(self.c,dict(day=self.today,scope='economy'))
   pat=assistant.daily_prompt(self.c,dict(day=self.today,scope='pat'))
   self.assertIn(company['title'],economic['prompt']);self.assertNotIn(company['title'],pat['prompt'])

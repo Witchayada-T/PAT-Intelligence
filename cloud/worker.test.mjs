@@ -10,6 +10,7 @@ export function database(){
   conn.exec(readFileSync(new URL('./drizzle/0000_news.sql',import.meta.url),'utf8'));
   conn.exec(readFileSync(new URL('./drizzle/0001_depth.sql',import.meta.url),'utf8'));
   conn.exec(readFileSync(new URL('./drizzle/0002_revisions.sql',import.meta.url),'utf8'));
+  conn.exec(readFileSync(new URL('./drizzle/0003_content_topics.sql',import.meta.url),'utf8'));
   return {
     prepare(sql){
       const stmt=conn.prepare(sql);
@@ -160,4 +161,49 @@ test('a rapid reload joins the original background collection after disconnect',
   const finished=await readNews(db);
   assert.equal(finished.running,false);
   assert.equal(finished.added,1);
+});
+
+test('publisher, language and publisher boilerplate do not assign economic scope',()=>{
+  for(const feed of [feeds[1],feeds[2],feeds[4]]) {
+    const host=feed.hosts?.[0]||new URL(feed.url).host;
+    for(const [title,summary,topic] of [
+      ['US lawmakers pass chip export restrictions aimed at China','Bangkok Post','global_economy'],
+      ['สหรัฐฯ จำกัดการส่งออกชิปไปจีน','','global_economy'],
+      ['Thai exports to China hit a record','US demand also rose','thai_economy'],
+      ['ธปท. คงอัตราดอกเบี้ย','','thai_economy'],
+      ['US inflation falls','Analysts in Thailand commented','global_economy'],
+      ['Exports rebound','<b>Thailand</b> sold more goods abroad.','thai_economy'],
+      ['Exports rebound','Japan reported an increase.','global_economy'],
+      ['Revenue grows','Bangkok Post','economy_unspecified'],
+      ['Oil prices climb in Tokyo','','energy_costs']
+    ]) {
+      const body=item(title,host).replace('</item>','<description><![CDATA['+summary+']]></description></item>');
+      const [row]=parse(feed,'<rss><channel>'+body+'</channel></rss>',now).rows;
+      assert.equal(row.topic,topic,feed.name+' / '+title);
+      assert.equal(row.pat,topic==='energy_costs');
+      assert.ok(!('summary' in row));
+    }
+  }
+});
+
+test('legacy labels and later feed summaries change categories without fake revisions',async()=>{
+  const db=database();
+  const title='US lawmakers pass chip export restrictions aimed at China';
+  db.prepare("INSERT INTO news_links VALUES(?,?,?,?,?,?,NULL,0)").bind(
+    'https://www.bangkokpost.com/example','Bangkok Post',title,'2026-12-22T13:45:00+07:00','thai_economy',0).run();
+  assert.equal((await readNews(db)).news[0].topic,'global_economy');
+  let place='Thailand';
+  const mock=async url=>new Response(url.endsWith('robots.txt')?'User-agent: *\nAllow: /':
+    '<rss><channel>'+item('Exports rebound').replace('</item>','<description>Exports from '+place+' increased.</description></item>')+'</channel></rss>');
+  await refresh(db,true,mock,now);
+  const row=db.prepare("SELECT topic,initial_date FROM news_links WHERE source='Bangkok Post'").first();
+  assert.equal(row.topic,'global_economy');
+  assert.equal(row.initial_date,null);
+  assert.equal((await readNews(db)).news.find(n=>n.title==='Exports rebound').topic,'thai_economy');
+  place='Japan';
+  await refresh(db,true,mock,now+1);
+  const result=await readNews(db);
+  assert.equal(result.news.find(n=>n.title==='Exports rebound').topic,'global_economy');
+  assert.equal(result.added+result.revised,0);
+  assert.ok(result.news.every(n=>!n.initial_date));
 });

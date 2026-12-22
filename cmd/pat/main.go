@@ -32,7 +32,7 @@ type app struct {
 	shutdown     chan struct{}
 }
 
-const appVersion = "2026.12.22.3"
+const appVersion = "2026.12.22.4"
 
 func (a *app) command(args ...string) ([]byte, error) {
 	if a.runner != nil {
@@ -432,7 +432,7 @@ func (a *app) localHandler() http.Handler {
 		if catalog == "" {
 			catalog = "pat_maritime_logistics"
 		}
-		if catalog != "pat_maritime_logistics" && catalog != "energy_costs" && catalog != "thai_economy" && catalog != "global_economy" && catalog != "policy_announcements" && catalog != "all" {
+		if catalog != "pat_maritime_logistics" && catalog != "energy_costs" && catalog != "thai_economy" && catalog != "global_economy" && catalog != "economy_unspecified" && catalog != "policy_announcements" && catalog != "all" {
 			respond(w, 400, map[string]string{"error": "Invalid news catalog"})
 			return
 		}

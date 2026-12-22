@@ -1,0 +1,1 @@
+ALTER TABLE news_links ADD COLUMN topic_version INTEGER NOT NULL DEFAULT 0;

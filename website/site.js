@@ -6,6 +6,7 @@ const topics = {
   energy_costs: ['พลังงานและต้นทุน', 'bolt'],
   thai_economy: ['เศรษฐกิจไทย', 'chart'],
   global_economy: ['เศรษฐกิจโลก', 'globe'],
+  economy_unspecified: ['เศรษฐกิจทั่วไป', 'news'],
   policy_announcements: ['นโยบายภาครัฐ', 'policy']
 };
 const paths = {

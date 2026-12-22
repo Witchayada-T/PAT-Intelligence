@@ -1,4 +1,4 @@
-const $=id=>document.getElementById(id);let page=Number(new URLSearchParams(location.search).get('page'))||1;let sequence=0;let busy=false;const catalogOptions=['all','pat_maritime_logistics','energy_costs','thai_economy','global_economy','policy_announcements'];let catalog=catalogOptions.includes(new URLSearchParams(location.search).get('catalog'))?new URLSearchParams(location.search).get('catalog'):'all';
+const $=id=>document.getElementById(id);let page=Number(new URLSearchParams(location.search).get('page'))||1;let sequence=0;let busy=false;const catalogOptions=['all','pat_maritime_logistics','energy_costs','thai_economy','global_economy','economy_unspecified','policy_announcements'];let catalog=catalogOptions.includes(new URLSearchParams(location.search).get('catalog'))?new URLSearchParams(location.search).get('catalog'):'all';
 $('query').value=new URLSearchParams(location.search).get('q')||'';
 function node(tag,text,cls){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n}
 function feedback(text){$('feedback').textContent=text}

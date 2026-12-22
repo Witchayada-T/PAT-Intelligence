@@ -1,3 +1,4 @@
+import patterns from '../config/news-topics.json' with {type:'json'};
 import robotsParser from 'robots-parser';
 import { XMLParser } from 'fast-xml-parser';
 
@@ -5,30 +6,42 @@ const agent = 'PATIntelligenceCollector';
 const xml = new XMLParser({parseTagValue:false,processEntities:false,ignoreAttributes:true});
 const list = v => v == null ? [] : Array.isArray(v) ? v : [v];
 const excluded = /กีฬา|ฟุตบอล|บันเทิง|ดารา|โอลิมปิก|เกม|ภาพยนตร์|นักแสดง|คอนเสิร์ต|เทนนิส|\b(?:sports?|football|soccer|basketball|celebrit(?:y|ies)|films?|movies?|tennis|olympics|gaming|esports|games?|music|premier league)\b/i;
-const port = /ท่าเรือ|แหลมฉบัง|กทท\.|เดินเรือ|ขนส่ง|ตู้สินค้า|โลจิสติกส์|ค่าระวาง|เรือขน|ทะเลแดง|ฮอร์มุซ|\b(?:ports?|shipp?ing|ships?|maritime|terminal[s]?|vessels?|tankers?|containers?|logistics|freight|cargo|hormuz|suez|seafarers?|red sea|supply chains?)\b/i;
-const energy = /น้ำมัน|ก๊าซ|เชื้อเพลิง|พลังงาน|ค่าไฟ|โซลาร์|ไฟฟ้าแสงอาทิตย์|พลังงานแสงอาทิตย์|\b(?:oil|crude|gas|diesel|fuel|energy|petrol|electricity|bunker|lng|brent)\b/i;
-const economy = /เศรษฐกิจ|ส่งออก|นำเข้า|การค้า|ลงทุน|สินค้า|ภาษี|อุตสาหกรรม|เงินเฟ้อ|ธนาคาร|ดอกเบี้ย|เงินบาท|หุ้น|ธุรกิจ|ค่าแรง|จีดีพี|งบประมาณ|หนี้สาธารณะ|งบกลาง|กระทรวงการคลัง|อัตราแลกเปลี่ยน|พันธบัตร|ตลาดทุน|รถไฟฟ้า|โครงสร้างพื้นฐาน|\b(?:econom\w*|exports?|imports?|trade|tariffs?|gdp|inflation|markets?|manufactur\w*|banks?|rates?|investment|industry|tax|baht|business)\b/i;
-const policy = /ครม\.|มาตรการ|งบประมาณ|กรมศุลกากร|นโยบาย|ประกาศรัฐบาล|\b(?:tariffs?|sanctions?|regulations?|customs|cabinet|policy|legislation)\b/i;
-function categorize(title,feed) {
-  if (excluded.test(title)) return null;
-  const maritime = port.test(title) || feed.maritime;
-  const costs = energy.test(title);
-  if (!maritime && !costs && !economy.test(title) && !feed.business && !policy.test(title)) return null;
-  if (policy.test(title)) return 'policy_announcements';
-  if (maritime) return 'pat_maritime_logistics';
-  if (costs) return 'energy_costs';
-  return feed.thai || /\b(?:thai|thailand|baht)\b/i.test(title) ? 'thai_economy':'global_economy';
+const rules=Object.fromEntries(Object.entries(patterns).map(([name,pattern])=>[name,new RegExp(pattern,'i')]));
+function geography(text) {
+  if (rules.thai.test(text)) return 'thai_economy';
+  if (/\bUS\b/.test(text)||rules.world.test(text)) return 'global_economy';
+  return null;
+}
+
+// Keep source identity out of the decision. A specific headline outranks
+// incidental references in the feed summary. No summaries are published.
+export function contentTopic(title,summary='',knownEconomic=false) {
+  const text=title+' '+summary;
+  const pat=rules.port.test(text)||rules.energy.test(text);
+  if(rules.policy_context.test(title) && (pat || rules.economy.test(text)))
+    return {topic:'policy_announcements',pat};
+  for(const part of [title,summary]) {
+    if(rules.policy.test(part)) return {topic:'policy_announcements',pat};
+    if(rules.energy.test(part)) return {topic:'energy_costs',pat};
+    if(rules.port.test(part)) return {topic:'pat_maritime_logistics',pat};
+    if(rules.economy.test(part)) {
+      knownEconomic=true;
+      break;
+    }
+  }
+  if(!knownEconomic) return null;
+  return {topic:geography(title)||geography(summary)||'economy_unspecified',pat};
 }
 
 export const feeds = [
-  {name:'Thai PBS',url:'https://www.thaipbs.or.th/sitemap/sitemap_news.xml',thai:true,sitemap:true},
-  {name:'Bangkok Post',url:'https://www.bangkokpost.com/rss/data/business.xml',thai:true,business:true},
-  {name:'BBC Business',url:'https://feeds.bbci.co.uk/news/business/rss.xml',hosts:['www.bbc.com','www.bbc.co.uk'],business:true},
+  {name:'Thai PBS',url:'https://www.thaipbs.or.th/sitemap/sitemap_news.xml',sitemap:true},
+  {name:'Bangkok Post',url:'https://www.bangkokpost.com/rss/data/business.xml'},
+  {name:'BBC Business',url:'https://feeds.bbci.co.uk/news/business/rss.xml',hosts:['www.bbc.com','www.bbc.co.uk']},
   {name:'BBC World',url:'https://feeds.bbci.co.uk/news/world/rss.xml',hosts:['www.bbc.com','www.bbc.co.uk']},
-  {name:'Container News',url:'https://container-news.com/feed/',maritime:true},
-  {name:'Port Technology',url:'https://www.porttechnology.org/feed/',maritime:true},
-  {name:'Splash247',url:'https://splash247.com/feed/',maritime:true},
-  {name:'gCaptain',url:'https://gcaptain.com/feed/',maritime:true}
+  {name:'Container News',url:'https://container-news.com/feed/'},
+  {name:'Port Technology',url:'https://www.porttechnology.org/feed/'},
+  {name:'Splash247',url:'https://splash247.com/feed/'},
+  {name:'gCaptain',url:'https://gcaptain.com/feed/'}
 ];
 
 function clean(value) {
@@ -38,14 +51,15 @@ function clean(value) {
     .replace(/\s+/g,' ').trim();
 }
 
-export function classify(feed,title,address,raw,now) {
+export function classify(feed,title,address,raw,now,summary='') {
     const hosts=feed.hosts || [new URL(feed.url).hostname];
     if(typeof raw!=='string'||address.length>1500) return null;
     const time=Date.parse(raw);
     if (!title || /[<>]/.test(title) || !/(Z|GMT|UTC|[+-]\d\d:?\d\d)$/i.test(raw) ||
         !Number.isFinite(time) || time>now || time<now-45*86400000) return null;
-    const topic=categorize(title,feed);
-    if(!topic) return null;
+    if(excluded.test(title)) return null;
+    const result=contentTopic(title,summary);
+    if(!result) return null;
     let link;
     try {link=new URL(address)} catch {return null}
     if(link.protocol!=='https:' || link.username || link.password || !hosts.includes(link.host) || link.pathname==='/') return null;
@@ -53,8 +67,7 @@ export function classify(feed,title,address,raw,now) {
     const url=link.origin+link.pathname;
     const date=new Date(time+7*3600000).toISOString().slice(0,19)+'+07:00';
     const label=title.length>130?title.slice(0,128).trimEnd()+'…':title;
-    return {url,date,topic,title:label,source:feed.name,
-      pat: Boolean(feed.maritime || port.test(title) || energy.test(title))};
+    return {url,date,...result,title:label,source:feed.name};
 }
 
 export function parse(feed, body, now,limit=50) {
@@ -70,7 +83,9 @@ export function parse(feed, body, now,limit=50) {
   }).filter(({time})=>Number.isFinite(time) && time<=now).sort((a,b)=>b.time-a.time);
   for (const {entry,raw} of ordered.slice(0,limit)) {
     const title=clean(entry['news:news']?.['news:title'] ?? entry.title);
-    const row=classify(feed,title,clean(entry.loc ?? entry.link),raw,now);
+    const summary=clean(entry.description ?? entry.summary).slice(0,2000)
+      .replace(/<[^>]*>/g,' ').replace(/https?:\/\/\S+/gi,' ').replace(/\s+/g,' ').trim();
+    const row=classify(feed,title,clean(entry.loc ?? entry.link),raw,now,summary);
     if(row)rows.push(row);
   }
   return {rows,checked:Math.min(ordered.length,limit),

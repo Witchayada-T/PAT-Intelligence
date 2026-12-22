@@ -187,9 +187,15 @@ def collect(c, sources, depth='standard'):
      for position,item in enumerate(parser(fetch(endpoint),source)):
       if position>=item_limit:break
       counts['checked']+=1;summary['checked']+=1
+      # Use feed context transiently for metadata-only sources. Persist just the label.
+      feed_summary=item.get('excerpt','')[:2000] if source.get('metadata_only') else ''
       if source.get('metadata_only'):item['excerpt']=''
       result=store(c,item)
       if result in ('inserted','updated','duplicate'):
+       if feed_summary:
+        from .economy import assign_catalog
+        article=c.execute('SELECT id,title,excerpt,screening FROM articles WHERE url=?',(url(item['url']),)).fetchone()
+        assign_catalog(c,article,feed_summary)
        from .site_sync import queue_feed
        queue_feed(c,item)
       counts[result]=counts.get(result,0)+1
@@ -227,7 +233,7 @@ def main():
  sub=commands.add_parser('enqueue');sub.add_argument('file');sub.add_argument('--sources',default='config/sources.json')
  sub=commands.add_parser('crawl');sub.add_argument('--sources',default='config/sources.json');sub.add_argument('--limit',type=int,default=20)
  sub=commands.add_parser('search');sub.add_argument('query');sub.add_argument('--limit',type=int,default=50)
- sub=commands.add_parser('list');sub.add_argument('--query',default='');sub.add_argument('--page',type=int,default=1);sub.add_argument('--catalog',choices=['pat_maritime_logistics','energy_costs','thai_economy','global_economy','policy_announcements','all'],default='pat_maritime_logistics')
+ sub=commands.add_parser('list');sub.add_argument('--query',default='');sub.add_argument('--page',type=int,default=1);sub.add_argument('--catalog',choices=['pat_maritime_logistics','energy_costs','thai_economy','global_economy','economy_unspecified','policy_announcements','all'],default='pat_maritime_logistics')
  sub=commands.add_parser('brief');sub.add_argument('--day');sub.add_argument('--period',choices=['active','24h','7d','30d','year'],default='active');sub.add_argument('--port',choices=['all','laem_chabang','bangkok','regional'],default='all')
  sub=commands.add_parser('auth');sub.add_argument('--input',required=True)
  sub=commands.add_parser('site-sync');sub.add_argument('--input',required=True)
@@ -394,11 +400,11 @@ def main():
   from .economy import due
   print(json.dumps(due(c)))
  elif args.command=='status':
-  latest=c.execute("SELECT a.publisher,a.title,a.published_at,a.retrieved_at,a.url FROM articles a JOIN article_catalog ac ON ac.article_id=a.id WHERE ac.catalog IN ('pat_maritime_logistics','energy_costs','thai_economy','global_economy','policy_announcements') ORDER BY a.published_at DESC LIMIT 1").fetchone()
+  latest=c.execute("SELECT a.publisher,a.title,a.published_at,a.retrieved_at,a.url FROM articles a JOIN article_catalog ac ON ac.article_id=a.id WHERE ac.catalog IN ('pat_maritime_logistics','energy_costs','thai_economy','global_economy','economy_unspecified','policy_announcements') ORDER BY a.published_at DESC LIMIT 1").fetchone()
   successful=c.execute("SELECT source,finished_at,detail FROM runs WHERE status='success' ORDER BY id DESC LIMIT 1").fetchone()
-  catalog_counts={r['catalog']:r['records'] for r in c.execute("SELECT catalog,count(*) records FROM article_catalog WHERE catalog IN ('pat_maritime_logistics','energy_costs','thai_economy','global_economy','policy_announcements') GROUP BY catalog")}
+  catalog_counts={r['catalog']:r['records'] for r in c.execute("SELECT catalog,count(*) records FROM article_catalog WHERE catalog IN ('pat_maritime_logistics','energy_costs','thai_economy','global_economy','economy_unspecified','policy_announcements') GROUP BY catalog")}
   catalog_counts['all']=sum(catalog_counts.values())
-  print(json.dumps({'coverage_is_complete':False,'collector_method':'Python HTTP collection from permitted RSS, news sitemaps and configured public pages','collection_uses_ai':False,'latest_article':dict(latest) if latest else None,'last_successful_collection':dict(successful) if successful else None,'catalog_counts':catalog_counts,'observed_records_by_publisher_year':[dict(r) for r in c.execute("SELECT a.publisher,substr(a.published_at,1,4) year,count(*) records FROM articles a JOIN article_catalog ac ON ac.article_id=a.id WHERE ac.catalog IN ('pat_maritime_logistics','energy_costs','thai_economy','global_economy','policy_announcements') GROUP BY a.publisher,year")],'runs':[dict(r) for r in c.execute('SELECT * FROM runs ORDER BY id DESC LIMIT 30')]},ensure_ascii=False,indent=2))
+  print(json.dumps({'coverage_is_complete':False,'collector_method':'Python HTTP collection from permitted RSS, news sitemaps and configured public pages','collection_uses_ai':False,'latest_article':dict(latest) if latest else None,'last_successful_collection':dict(successful) if successful else None,'catalog_counts':catalog_counts,'observed_records_by_publisher_year':[dict(r) for r in c.execute("SELECT a.publisher,substr(a.published_at,1,4) year,count(*) records FROM articles a JOIN article_catalog ac ON ac.article_id=a.id WHERE ac.catalog IN ('pat_maritime_logistics','energy_costs','thai_economy','global_economy','economy_unspecified','policy_announcements') GROUP BY a.publisher,year")],'runs':[dict(r) for r in c.execute('SELECT * FROM runs ORDER BY id DESC LIMIT 30')]},ensure_ascii=False,indent=2))
  else:
   sources=json.loads(Path(args.sources).read_text())
   while True:

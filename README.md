@@ -15,7 +15,7 @@ Use only **[downloads/PAT-Intelligence-Windows.zip](downloads/PAT-Intelligence-W
 3. Double-click `pat-intelligence.exe`.
 4. The dashboard opens automatically. No terminal, Docker, Ubuntu, account, password, or admin setup is required.
 
-The main folder contains only `pat-intelligence.exe` and `background`. Open only the executable; supporting files and local data stay under `C:\PAT\background`. The app runs only while the executable is open. To stop it, press the separate **ปิดโปรแกรม** button in the main navigation and confirm. Version: `2026.12.22.3`.
+The main folder contains only `pat-intelligence.exe` and `background`. Open only the executable; supporting files and local data stay under `C:\PAT\background`. The app runs only while the executable is open. To stop it, press the separate **ปิดโปรแกรม** button in the main navigation and confirm. Version: `2026.12.22.4`.
 
 For Excel/PDF import, run `background\Install-Import-Tools.bat` once. If news collection has a problem, run `background\Check-Collector.bat`; its result is saved to `background\data\collector-check.json`.
 
